@@ -1,4 +1,4 @@
-status: todo
+status: blocked
 needs: drone, scrcpy; последний приоритет
 files: reports/T11.md
 
