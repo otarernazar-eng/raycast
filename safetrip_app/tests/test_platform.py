@@ -802,5 +802,63 @@ class TestStatic(PlatformCase):
         self.assertEqual(mounted, (self.main.STATIC / "3d").is_dir() and os.environ.get("SAFETRIP_3D", "1") != "0")
 
 
+class TestDroneStateTimezoneCompare(PlatformCase):
+    def test_utc_finding_after_local_mission_sets_match_found(self):
+        main = self.main
+        h = self.token()
+        # Mission created at 15:00 local (+05:00) == 10:00 UTC
+        mission = {
+            "id": 1,
+            "status": "searching",
+            "description": "красная куртка",
+            "target_lat": 43.4,
+            "target_lon": 54.0,
+            "created_at": "2026-11-30T15:00:00+05:00",
+            "updated_at": "2026-11-30T15:00:00+05:00",
+        }
+        main._write_json_atomic(main.ACTIVE_MISSION_FILE, mission)
+        # Finding detected 5 minutes LATER in UTC: 10:05:00+00:00 (string [:19] '2026-11-30T10:05:00' < '2026-11-30T15:00:00')
+        alerts = [
+            {
+                "timestamp": "2026-11-30T10:05:00+00:00",
+                "description": "красная куртка",
+                "confidence": 92,
+                "provider": "Gemini",
+                "coordinates": {"lat": 43.4, "lon": 54.0, "maps_url": "u"},
+            }
+        ]
+        (self.t / "esp32" / "alerts.json").write_text(json.dumps(alerts), encoding="utf-8")
+        st = self.client.get("/api/drone/state", headers=h).json()
+        self.assertTrue(st["active_mission"]["match_found"])
+
+    def test_naive_utc_finding_before_local_mission_does_not_set_match_found(self):
+        main = self.main
+        h = self.token()
+        # Mission created at 15:00 local (+05:00) == 10:00 UTC
+        mission = {
+            "id": 2,
+            "status": "searching",
+            "description": "синяя куртка",
+            "target_lat": 43.4,
+            "target_lon": 54.0,
+            "created_at": "2026-11-30T15:00:00+05:00",
+            "updated_at": "2026-11-30T15:00:00+05:00",
+        }
+        main._write_json_atomic(main.ACTIVE_MISSION_FILE, mission)
+        # Finding detected earlier at 09:50:00 naive (treated as UTC: 09:50 UTC < 10:00 UTC)
+        alerts = [
+            {
+                "timestamp": "2026-11-30T09:50:00",
+                "description": "синяя куртка",
+                "confidence": 85,
+                "provider": "Offline-Color",
+                "coordinates": {"lat": 43.4, "lon": 54.0, "maps_url": "u"},
+            }
+        ]
+        (self.t / "esp32" / "alerts.json").write_text(json.dumps(alerts), encoding="utf-8")
+        st = self.client.get("/api/drone/state", headers=h).json()
+        self.assertFalse(st["active_mission"]["match_found"])
+
+
 if __name__ == "__main__":
     unittest.main()

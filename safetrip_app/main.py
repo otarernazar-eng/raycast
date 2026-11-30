@@ -1244,12 +1244,27 @@ def api_drone_state() -> Dict[str, Any]:
     if active_mission is not None:
         matched_flag = active_mission.get("status") == "matched"
         if not matched_flag and active_mission.get("status") == "searching" and active_mission.get("updated_at"):
-            m_ts = str(active_mission["updated_at"])[:19]
-            for mt in matches:
-                dt = str(mt.get("detected_at") or "")[:19]
-                if dt >= m_ts:
-                    matched_flag = True
-                    break
+            def _parse_ts_utc(raw: Any) -> Optional[datetime]:
+                s = str(raw or "").strip()
+                if not s:
+                    return None
+                if s.endswith("Z"):
+                    s = s[:-1] + "+00:00"
+                try:
+                    dt = datetime.fromisoformat(s)
+                except ValueError:
+                    return None
+                if dt.tzinfo is None:
+                    dt = dt.replace(tzinfo=timezone.utc)
+                return dt.astimezone(timezone.utc)
+
+            m_dt = _parse_ts_utc(active_mission["updated_at"])
+            if m_dt is not None:
+                for mt in matches:
+                    d_dt = _parse_ts_utc(mt.get("detected_at"))
+                    if d_dt is not None and d_dt >= m_dt:
+                        matched_flag = True
+                        break
         active_mission["match_found"] = matched_flag
 
     for mt in matches:
