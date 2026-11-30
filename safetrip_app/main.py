@@ -1248,7 +1248,13 @@ def api_drone_state() -> Dict[str, Any]:
                     p_b64 = None
                     p_path = item.get("photo_path")
                     if p_path:
-                        pp = Path(p_path)
+                        pp = Path(str(p_path).replace("\\", "/"))
+                        if not pp.exists() and not pp.is_absolute():
+                            cand_pp = ESP32_ALERTS_FILE.parent / pp
+                            if cand_pp.exists():
+                                pp = cand_pp
+                            elif (ESP32_DIR / pp).exists():
+                                pp = ESP32_DIR / pp
                         if pp.exists():
                             try:
                                 p_b64 = base64.b64encode(pp.read_bytes()).decode("ascii")

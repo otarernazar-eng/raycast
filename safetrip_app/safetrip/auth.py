@@ -132,7 +132,7 @@ def verify_token(
     p64, sig = token.split(".", 1)
     try:
         expected = _sign(p64, secret if secret is not None else get_secret())
-        if not hmac.compare_digest(sig.encode("ascii"), expected.encode("ascii")):
+        if not hmac.compare_digest(sig.strip().lower().encode("ascii"), expected.encode("ascii")):
             return None
         payload = json.loads(_b64d(p64).decode("utf-8"))
     except Exception:

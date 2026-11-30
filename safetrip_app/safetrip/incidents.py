@@ -93,6 +93,21 @@ def full_view(rec: Dict[str, Any]) -> Dict[str, Any]:
     return {k: rec.get(k) for k in ALL_FIELDS}
 
 
+def _ts_epoch(v: Any) -> float:
+    s = str(v or "").strip()
+    if not s:
+        return 0.0
+    if s.endswith("Z"):
+        s = s[:-1] + "+00:00"
+    try:
+        dt = datetime.fromisoformat(s)
+        if dt.tzinfo is None:
+            dt = dt.replace(tzinfo=timezone.utc)
+        return dt.timestamp()
+    except Exception:
+        return 0.0
+
+
 def merge_records(a: Optional[Dict[str, Any]], b: Optional[Dict[str, Any]]) -> Optional[Dict[str, Any]]:
     """Two replicas of the same uid -> one: higher rev wins, status is the furthest one, rev/updated_at the max."""
     if a is None or b is None:
@@ -102,7 +117,8 @@ def merge_records(a: Optional[Dict[str, Any]], b: Optional[Dict[str, Any]]) -> O
     if status_rank(other.get("status")) > status_rank(out.get("status")):
         out["status"] = other["status"]
     out["rev"] = max(int(a.get("rev") or 0), int(b.get("rev") or 0))
-    out["updated_at"] = max(str(a.get("updated_at") or ""), str(b.get("updated_at") or ""))
+    ua, ub = str(a.get("updated_at") or ""), str(b.get("updated_at") or "")
+    out["updated_at"] = ua if _ts_epoch(ua) >= _ts_epoch(ub) else ub
     for f in MUTABLE_FIELDS:
         if out.get(f) is None and other.get(f) is not None:
             out[f] = other[f]
@@ -208,7 +224,7 @@ class IncidentStore:
             local = self._read()
         for uid, r in local.items():
             by[uid] = merge_records(r, by.get(uid))  # type: ignore[assignment]
-        out = sorted(by.values(), key=lambda r: str(r.get("created_at") or ""), reverse=True)
+        out = sorted(by.values(), key=lambda r: (_ts_epoch(r.get("created_at")), str(r.get("created_at") or "")), reverse=True)
         return out[:limit]
 
     def create(self, uid: Optional[str] = None, kind: str = "lost", **fields: Any) -> Tuple[Dict[str, Any], bool]:

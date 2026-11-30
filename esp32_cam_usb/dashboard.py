@@ -16,7 +16,7 @@ if str(BASE_DIR) not in sys.path:
     sys.path.insert(0, str(BASE_DIR))
 
 import db  # noqa: E402
-from core import authorize_delete, dashboard_port  # noqa: E402
+from core import authorize_delete, dashboard_port, redact  # noqa: E402
 from db import ensure_schema, get_database_url  # noqa: E402
 
 app = FastAPI(title="ESP32-CAM AI Incidents Dashboard")
@@ -56,7 +56,7 @@ def api_incidents(limit: int = 100) -> dict[str, Any]:
         items = fetch_incidents(limit=min(max(limit, 1), 500))
         return {"ok": True, "count": len(items), "incidents": items}
     except Exception as exc:
-        raise HTTPException(status_code=500, detail=str(exc)) from exc
+        raise HTTPException(status_code=500, detail=redact(exc)) from exc
 
 
 @app.delete("/api/incidents/{incident_id}")
@@ -318,6 +318,7 @@ HTML_PAGE = """<!DOCTYPE html>
 
   <script>
     let allIncidents = [];
+    const esc = (s) => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 
     function fmtDate(iso) {
       if (!iso) return "—";
@@ -374,25 +375,25 @@ HTML_PAGE = """<!DOCTYPE html>
 
       container.innerHTML = `<div class="grid">${filtered.map(item => {
         const imgSrc = item.photo_base64
-          ? `data:${item.photo_mime || "image/jpeg"};base64,${item.photo_base64}`
+          ? `data:${esc(item.photo_mime || "image/jpeg")};base64,${esc(item.photo_base64)}`
           : "";
         return `
           <article class="card">
             <div class="photo-wrap" onclick="${imgSrc ? `openZoom('${imgSrc}')` : ""}">
-              ${imgSrc ? `<img src="${imgSrc}" alt="Инцидент #${item.id}" />` : `<span style="color:#64748b">Нет фото</span>`}
-              <span class="badge">#${item.id} • ${item.confidence}%</span>
-              <span class="provider-badge">${item.provider || "AI"}</span>
+              ${imgSrc ? `<img src="${imgSrc}" alt="Инцидент #${esc(item.id)}" />` : `<span style="color:#64748b">Нет фото</span>`}
+              <span class="badge">#${esc(item.id)} • ${esc(item.confidence)}%</span>
+              <span class="provider-badge">${esc(item.provider || "AI")}</span>
             </div>
             <div class="body">
-              <div class="desc">${item.description || "Без описания"}</div>
-              <div class="reason">${item.reason || ""}</div>
+              <div class="desc">${esc(item.description || "Без описания")}</div>
+              <div class="reason">${esc(item.reason || "")}</div>
               <div class="meta">
-                <div>🕒 ${fmtDate(item.detected_at)}</div>
+                <div>🕒 ${esc(fmtDate(item.detected_at))}</div>
                 <div>📍 ${Number(item.lat).toFixed(6)}, ${Number(item.lon).toFixed(6)}</div>
               </div>
               <div class="actions">
-                <a href="${item.maps_url}" target="_blank" rel="noopener">Открыть на карте</a>
-                <button class="del" onclick="deleteIncident(${item.id})">Удалить</button>
+                <a href="${esc(item.maps_url)}" target="_blank" rel="noopener">Открыть на карте</a>
+                <button class="del" onclick="deleteIncident(${Number(item.id)})">Удалить</button>
               </div>
             </div>
           </article>

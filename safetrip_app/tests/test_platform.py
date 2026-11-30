@@ -954,5 +954,48 @@ class TestCriticalReviewFixes(PlatformCase):
         self.assertEqual(active["status"], "searching")
 
 
+class TestImportantReviewFixes(PlatformCase):
+    def test_windows_backslash_relative_photo_path_resolved_against_esp32_dir(self):
+        matches_dir = self.t / "esp32" / "matches"
+        matches_dir.mkdir(parents=True, exist_ok=True)
+        img_file = matches_dir / "MATCH_win_test.jpg"
+        img_file.write_bytes(b"\xff\xd8\xff\xe0FAKEJPEG")
+        alerts = [
+            {
+                "timestamp": "2026-11-30T12:00:00+00:00",
+                "description": "красная куртка",
+                "confidence": 91,
+                "provider": "Gemini",
+                "photo_path": r"matches\MATCH_win_test.jpg",
+                "coordinates": {"lat": 43.4, "lon": 54.0, "maps_url": "u"},
+            }
+        ]
+        (self.t / "esp32" / "alerts.json").write_text(json.dumps(alerts), encoding="utf-8")
+        st = self.client.get("/api/drone/state", headers=self.token()).json()
+        self.assertEqual(len(st["matches"]), 1)
+        self.assertIsNotNone(st["matches"][0]["photo_base64"])
+
+    def test_verify_token_accepts_uppercase_hex_signature(self):
+        tok, exp = auth.issue_token("Оператор", now=1000, secret=TEST_SECRET)
+        p64, sig = tok.split(".")
+        upper_tok = f"{p64}.{sig.upper()}"
+        payload = auth.verify_token(upper_tok, now=1001, secret=TEST_SECRET)
+        self.assertIsNotNone(payload)
+        self.assertEqual(payload["exp"], exp)
+
+    def test_incident_merge_records_timezone_aware_updated_at(self):
+        from safetrip.incidents import merge_records
+        # a updated at 15:00+05:00 (10:00 UTC), b updated at 10:05+00:00 (10:05 UTC, later!)
+        a = {"uid": "inc_tz_1", "kind": "sos", "status": "new", "rev": 2, "updated_at": "2026-11-30T15:00:00+05:00"}
+        b = {"uid": "inc_tz_1", "kind": "sos", "status": "assigned", "rev": 2, "updated_at": "2026-11-30T10:05:00+00:00"}
+        merged = merge_records(a, b)
+        self.assertEqual(merged["updated_at"], "2026-11-30T10:05:00+00:00")
+
+    def test_index_html_escapes_sos_map_tooltip_and_relay_checkin(self):
+        html = (self.main.BASE / "web" / "index.html").read_text(encoding="utf-8")
+        self.assertNotIn("m.bindTooltip(`#${a.id}: ${a.incident.slice(0, 48)}`", html)
+        self.assertIn("esc(a.incident.slice(0, 48))", html)
+
+
 if __name__ == "__main__":
     unittest.main()

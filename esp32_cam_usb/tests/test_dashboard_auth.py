@@ -52,3 +52,22 @@ def test_secret_mode_requires_valid_token(client, monkeypatch):
     assert c.delete("/api/incidents/7", headers={"X-Shift-Token": good}).status_code == 200
     old = core.make_token("s3", time.time() - 1)
     assert c.delete("/api/incidents/7", headers={"X-Shift-Token": old}).status_code == 401
+
+
+def test_dashboard_redacts_db_error_and_escapes_html(client, monkeypatch):
+    import dashboard
+
+    monkeypatch.setenv("DATABASE_URL", "postgresql://user:SuperSecretPass123@ep-host/neondb")
+    monkeypatch.setattr(
+        dashboard,
+        "fetch_incidents",
+        lambda limit=100: (_ for _ in ()).throw(RuntimeError("failed connecting to postgresql://user:SuperSecretPass123@ep-host/neondb")),
+    )
+    c = client("127.0.0.1")
+    r = c.get("/api/incidents")
+    assert r.status_code == 500
+    assert "SuperSecretPass123" not in r.text
+    assert "***" in r.text
+    html = c.get("/").text
+    assert "esc(item.description" in html
+    assert "esc(item.reason" in html

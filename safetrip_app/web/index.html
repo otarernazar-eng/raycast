@@ -1993,7 +1993,7 @@ function setSosCoords(lat, lon, src) {
 function renderRelay() {
   if (!LAST || LAST.status !== "ok") { $("relay").textContent = T("noroute"); return; }
   const t = LAST.trip, ret = $("ret").value;
-  $("relay").innerHTML = `${T("relay")}:<br>${t.nodes.map(pname).map(esc).join(" → ")} · ${t.start_at.slice(0, 16).replace("T", " ")}${ret ? `<br>${T("checkin")}: ${ret.replace("T", " ")}` : ""}`;
+  $("relay").innerHTML = `${T("relay")}:<br>${t.nodes.map(pname).map(esc).join(" → ")} · ${esc(t.start_at.slice(0, 16).replace("T", " "))}${ret ? `<br>${T("checkin")}: ${esc(ret.replace("T", " "))}` : ""}`;
 }
 $("ret").onchange = renderRelay;
 $("lat").onchange = () => { if ($("lat").value && $("lon").value) setSosCoords(+$("lat").value, +$("lon").value, "manual"); };
@@ -2186,7 +2186,7 @@ function renderRescueSos() {
       const m = L.marker([a.lat, a.lon], {
         icon: L.divIcon({ className: "car-icon", html: `<div class="${cls}"></div>`, iconSize: [18, 18], iconAnchor: [9, 9] })
       }).addTo(RES_SOS_LAYER);
-      m.bindTooltip(`#${a.id}: ${a.incident.slice(0, 48)}`, { direction: "top", offset: [0, -8] });
+      m.bindTooltip(`#${esc(a.id)}: ${esc(a.incident.slice(0, 48))}`, { direction: "top", offset: [0, -8] });
       m.on("click", () => takeSosToDrone(a.id));
     });
     if (pts.length) RES_SOS_MAP.fitBounds(pts, { padding: [30, 30], maxZoom: 10 });
