@@ -561,6 +561,9 @@ def _write_local_sos(rows: List[Dict[str, Any]]) -> None:
 def _normalize_sos_row(r: Dict[str, Any]) -> Dict[str, Any]:
     lat = r.get("lat")
     lon = r.get("lon")
+    has_coords = lat is not None and lon is not None
+    lat_f = float(lat) if has_coords else None
+    lon_f = float(lon) if has_coords else None
     created_at = r.get("created_at")
     if hasattr(created_at, "isoformat"):
         created_at = created_at.isoformat()
@@ -570,9 +573,11 @@ def _normalize_sos_row(r: Dict[str, Any]) -> Dict[str, Any]:
         "uid": r.get("uid") or r.get("incident_uid"),
         "incident_uid": r.get("incident_uid") or r.get("uid"),
         "created_at": created_at or "",
-        "lat": float(lat) if lat is not None else 43.6532,
-        "lon": float(lon) if lon is not None else 51.1975,
-        "maps_url": r.get("maps_url") or f"https://maps.google.com/?q={float(lat or 43.6532):.5f},{float(lon or 51.1975):.5f}",
+        "lat": lat_f,
+        "lon": lon_f,
+        "maps_url": r.get("maps_url") or (f"https://maps.google.com/?q={lat_f:.5f},{lon_f:.5f}" if has_coords else ""),
+        "loc_kind": r.get("loc_kind") or ("exact" if has_coords else "unknown"),
+        "location_is_estimate": bool(r.get("location_is_estimate", not has_coords)),
         "people": int(r.get("people") or 1),
         "vehicle": str(r.get("vehicle") or "4WD"),
         "water_l": float(r.get("water_l") or 0),
@@ -1037,17 +1042,28 @@ def api_create_drone_mission(f: DroneMissionForm) -> Dict[str, Any]:
     desc = f.description.strip()
     if not desc:
         return {"ok": False, "error": "description_required"}
-    tlat = float(f.target_lat) if f.target_lat is not None else 43.6532
-    tlon = float(f.target_lon) if f.target_lon is not None else 51.1975
+    tlat: Optional[float] = float(f.target_lat) if f.target_lat is not None else None
+    tlon: Optional[float] = float(f.target_lon) if f.target_lon is not None else None
     now_iso = datetime.now(TZ_LOCAL).isoformat(timespec="seconds")
 
     inc_uid: Optional[str] = f.incident_uid if valid_uid(f.incident_uid) else None
-    if inc_uid is None and f.sos_id is not None:
+    if f.sos_id is not None:
         with _SOS_LOCK:
             for r in _read_local_sos():
                 if _sos_matches(r, f.sos_id, None):
-                    inc_uid = r.get("incident_uid") or r.get("uid")
+                    if inc_uid is None:
+                        inc_uid = r.get("incident_uid") or r.get("uid")
+                    if tlat is None and r.get("lat") is not None:
+                        tlat = float(r["lat"])
+                    if tlon is None and r.get("lon") is not None:
+                        tlon = float(r["lon"])
                     break
+    if (tlat is None or tlon is None) and inc_uid:
+        inc_rec = INCIDENTS.get(inc_uid)
+        if inc_rec and inc_rec.get("lat") is not None and inc_rec.get("lon") is not None:
+            tlat = float(inc_rec["lat"])
+            tlon = float(inc_rec["lon"])
+    has_target = tlat is not None and tlon is not None
 
     with _MISSIONS_LOCK:
         local_missions = _read_local_missions()
@@ -1098,8 +1114,10 @@ def api_create_drone_mission(f: DroneMissionForm) -> Dict[str, Any]:
             "incident_uid": inc_uid,
             "rescuer": f.rescuer,
             "description": desc,
-            "target_lat": round(tlat, 5),
-            "target_lon": round(tlon, 5),
+            "target_lat": round(tlat, 5) if has_target and tlat is not None else None,
+            "target_lon": round(tlon, 5) if has_target and tlon is not None else None,
+            "loc_kind": "sector_center" if has_target else "unknown",
+            "location_is_estimate": True,
             "status": "searching",
             "created_at": now_iso,
             "updated_at": now_iso,
@@ -1260,6 +1278,13 @@ def api_drone_state() -> Dict[str, Any]:
                                 p_b64 = base64.b64encode(pp.read_bytes()).decode("ascii")
                             except Exception:
                                 p_b64 = None
+                    raw_lat = coords.get("lat")
+                    raw_lon = coords.get("lon")
+                    has_c = raw_lat is not None and raw_lon is not None
+                    raw_kind = loc.get("kind", item.get("loc_kind"))
+                    cell_id_val = loc.get("cell_id", item.get("cell_id"))
+                    if not raw_kind:
+                        raw_kind = "cell" if cell_id_val else ("sector_center" if has_c else "unknown")
                     matches.append({
                         "id": item.get("neon_id") or idx,
                         "detected_at": item.get("timestamp") or "",
@@ -1267,13 +1292,13 @@ def api_drone_state() -> Dict[str, Any]:
                         "confidence": int(item.get("confidence") or 0),
                         "reason": item.get("reason") or "",
                         "provider": item.get("provider") or "AI",
-                        "lat": float(coords.get("lat") or 43.6532),
-                        "lon": float(coords.get("lon") or 51.1975),
+                        "lat": float(raw_lat) if has_c else None,
+                        "lon": float(raw_lon) if has_c else None,
                         "maps_url": coords.get("maps_url") or "",
                         "photo_mime": "image/jpeg",
                         "photo_base64": p_b64,
-                        "cell_id": loc.get("cell_id", item.get("cell_id")),
-                        "loc_kind": loc.get("kind", item.get("loc_kind")),
+                        "cell_id": cell_id_val,
+                        "loc_kind": raw_kind,
                         "incident_uid": item.get("incident_uid"),
                     })
         except Exception:
@@ -1307,7 +1332,8 @@ def api_drone_state() -> Dict[str, Any]:
 
     for mt in matches:
         # A finding has no GPS (ESP32-CAM): its place is a search cell / the sector centre, i.e. an ESTIMATE.
-        mt["loc_kind"] = mt.get("loc_kind") or "sector_center"
+        has_mt_c = mt.get("lat") is not None and mt.get("lon") is not None
+        mt["loc_kind"] = mt.get("loc_kind") or ("cell" if mt.get("cell_id") else ("sector_center" if has_mt_c else "unknown"))
         mt["cell_id"] = mt.get("cell_id")
         mt["location_is_estimate"] = mt["loc_kind"] != "exact"
 

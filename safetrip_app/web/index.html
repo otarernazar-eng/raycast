@@ -2180,7 +2180,7 @@ function renderRescueSos() {
   if (RES_SOS_LAYER && RES_SOS_MAP) {
     RES_SOS_LAYER.clearLayers();
     const pts = [];
-    alerts.filter(a => a.status !== "resolved").forEach(a => {
+    alerts.filter(a => a.status !== "resolved" && a.lat != null && a.lon != null).forEach(a => {
       pts.push([a.lat, a.lon]);
       const cls = a.status === "searching" ? "sos-pin-blue" : "sos-pin-pulse";
       const m = L.marker([a.lat, a.lon], {
@@ -2207,7 +2207,8 @@ function renderRescueSos() {
     const stLbl = st === "resolved" ? T("st_resolved") : (st === "searching" ? T("st_searching") : T("st_new"));
     const stIc = st === "resolved" ? "ok" : (st === "searching" ? "drone" : "danger");   // статус = цвет + слово + форма значка
     const uid3 = alertUid(a);
-    const href3d = url3dLost(a.lat, a.lon, hoursSince(a.created_at), uid3);
+    const hasCoords = a.lat != null && a.lon != null && isFinite(a.lat) && isFinite(a.lon);
+    const href3d = hasCoords ? url3dLost(a.lat, a.lon, hoursSince(a.created_at), uid3) : "";
     const hint = esc(a.search_query || extractClothingHint(a.incident) || "человек в черной футболке");
     return `
       <div class="soscard ${st}" data-uid="${esc(uid3)}" data-sid="${a.id}">
@@ -2224,7 +2225,7 @@ function renderRescueSos() {
           ${a.search_query ? `<i style="background:#D3E2F1;border-color:#1560A8">${ic("drone")} «${esc(a.search_query)}»</i>` : ""}
         </div>
         <div style="margin-top:8px;font-size:12px;font-weight:700">
-          <a href="${esc(a.maps_url)}" target="_blank" rel="noopener" style="color:var(--navy-2)">${ic("pin")} ${Number(a.lat).toFixed(5)}, ${Number(a.lon).toFixed(5)} · ${T("openmap")}</a>
+          ${hasCoords ? `<a href="${esc(a.maps_url)}" target="_blank" rel="noopener" style="color:var(--navy-2)">${ic("pin")} ${Number(a.lat).toFixed(5)}, ${Number(a.lon).toFixed(5)} · ${T("openmap")}</a>` : `<span class="findloc est">${ic("caution")} ${esc(T("find_unknown"))}</span>`}
         </div>
         ${st !== "resolved" ? `
           <div class="sosquick">
@@ -2237,7 +2238,7 @@ function renderRescueSos() {
           </div>
         ` : ""}
         <div class="g2" style="margin-top:8px">
-          ${HAS_3D ? `<a class="ghost" target="_blank" rel="noopener" href="${esc(href3d)}" data-zone3d="${a.id}">${T("zone3d")}</a>` : `<span></span>`}
+          ${HAS_3D && hasCoords ? `<a class="ghost" target="_blank" rel="noopener" href="${esc(href3d)}" data-zone3d="${a.id}">${T("zone3d")}</a>` : `<span></span>`}
           <button class="ghost solid" data-plan="${a.id}">${T("plan_btn")}</button>
         </div>
       </div>`;
@@ -2397,7 +2398,7 @@ function renderDroneState() {
         </div>
         <div style="font-size:17px;font-weight:800;margin-top:8px">Запрос на дроне: «${esc(active.description)}»</div>
         <div style="font-size:12px;color:var(--st-on-brand);margin-top:4px;font-weight:600">${camStatus}</div>
-        <div style="font-size:12px;color:var(--st-on-brand);margin-top:3px">${ic("pin")} ${T("sector")}: ${Number(active.target_lat).toFixed(5)}, ${Number(active.target_lon).toFixed(5)}${active.sos_id ? ` · SOS #${active.sos_id}` : ""}</div>
+        <div style="font-size:12px;color:var(--st-on-brand);margin-top:3px">${ic("pin")} ${T("sector")}: ${active.target_lat != null && active.target_lon != null ? `${Number(active.target_lat).toFixed(5)}, ${Number(active.target_lon).toFixed(5)}` : esc(T("find_unknown"))}${active.sos_id ? ` · SOS #${active.sos_id}` : ""}</div>
         ${telem.preview_b64 ? `<img class="drone-preview" src="data:image/jpeg;base64,${telem.preview_b64}" alt="Live drone view" />` : ""}
       </div>`;
     $("stopDroneBtn").onclick = () => stopDroneMission(active.id);

@@ -997,5 +997,41 @@ class TestImportantReviewFixes(PlatformCase):
         self.assertIn("esc(a.incident.slice(0, 48))", html)
 
 
+class TestNoSilentAktauCoordinates(PlatformCase):
+    def test_normalize_sos_row_without_coords_returns_none_and_estimate_flag(self):
+        norm = self.main._normalize_sos_row({"id": 99, "uid": "inc_nocoords_1", "incident": "без координат"})
+        self.assertIsNone(norm["lat"])
+        self.assertIsNone(norm["lon"])
+        self.assertEqual(norm["maps_url"], "")
+        self.assertEqual(norm["loc_kind"], "unknown")
+        self.assertTrue(norm["location_is_estimate"])
+
+    def test_create_drone_mission_without_coords_does_not_substitute_aktau(self):
+        res = self.main.api_create_drone_mission(self.main.DroneMissionForm(description="тест без координат"))
+        m = res["mission"]
+        self.assertIsNone(m["target_lat"])
+        self.assertIsNone(m["target_lon"])
+        self.assertEqual(m["loc_kind"], "unknown")
+        self.assertTrue(m["location_is_estimate"])
+
+    def test_drone_state_alert_without_coords_is_unknown_not_aktau(self):
+        alerts = [
+            {
+                "timestamp": "2026-11-30T20:00:00+00:00",
+                "description": "находка без координат",
+                "confidence": 85,
+                "provider": "Offline-Color",
+                "coordinates": {},
+            }
+        ]
+        (self.t / "esp32" / "alerts.json").write_text(json.dumps(alerts), encoding="utf-8")
+        st = self.client.get("/api/drone/state", headers=self.token()).json()
+        mt = st["matches"][0]
+        self.assertIsNone(mt["lat"])
+        self.assertIsNone(mt["lon"])
+        self.assertEqual(mt["loc_kind"], "unknown")
+        self.assertTrue(mt["location_is_estimate"])
+
+
 if __name__ == "__main__":
     unittest.main()

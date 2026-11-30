@@ -1,4 +1,4 @@
-status: doing
+status: review
 needs: none
 files: safetrip_app/main.py (три места из reports/T07.md), safetrip_app/web/index.html (подписи)
 
