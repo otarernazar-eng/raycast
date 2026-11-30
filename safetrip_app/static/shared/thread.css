@@ -15,3 +15,9 @@
 /* телефон: подпись только у текущего шага, остальные узлы — точки (все подписи есть в aria-label) */
 @media (max-width:640px){.thread li:not(.now) span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}}
 @media (prefers-reduced-motion:reduce){.thread li i,.thread li::after{transition:none}}
+/* десктоп-пульт: шапка в одну строку, нити даём собственную ширину, подписи не налезают */
+@media (min-width:900px){
+  .shell:has(#rescuerNav:not(.hidden)) .thread{flex:0 1 520px;margin:0 auto;padding:0;align-self:center;min-width:420px}
+  .shell:has(#rescuerNav:not(.hidden)) .thread li span{white-space:nowrap}
+  .shell:has(#rescuerNav:not(.hidden)) .thread li:not(.now) span{position:static;width:auto;height:auto;clip:auto}
+}

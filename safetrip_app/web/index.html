@@ -8,6 +8,8 @@
 <link rel="preload" href="/static/shared/fonts/golos-text-cyrillic-500-normal.woff2" as="font" type="font/woff2" crossorigin />
 <link rel="preload" href="/static/shared/fonts/golos-text-cyrillic-600-normal.woff2" as="font" type="font/woff2" crossorigin />
 <link rel="stylesheet" href="/static/shared/safetrip.css" />
+<link rel="stylesheet" href="/static/shared/tourist.css" />
+<link rel="stylesheet" href="/static/shared/console.css" />
 <link rel="stylesheet" href="/static/shared/thread.css" />
 <title>SafeTrip Mangystau</title>
 <link rel="stylesheet" href="/static/leaflet/leaflet.css" />
@@ -1014,7 +1016,7 @@ const P_L10N = {
     cs_pending: "ожидает", cs_flying: "летит", cs_done: "готово", cs_skipped: "пропущено",
     act_fly: "Лечу", act_done: "Готово", act_skip: "Пропустить",
     plan_no_mission: "Кнопки ячеек работают после запуска дрона для этого инцидента.",
-    est_zone: "Зона вероятного нахождения (оценка) — это не зона охвата дрона", th_prevent: "Профилактика", th_field: "В поле", th_console: "Пульт 112", th_drone: "Дрон", th_find: "Находка", th_label: "Путь инцидента", dpos_unknown: "Положение дрона неизвестно: на борту нет GPS, ориентир — отметки ячеек пилотом", cell_failed: "Не удалось записать отметку ячейки",
+    est_zone: "Зона вероятного нахождения (оценка) — это не зона охвата дрона", needs_net: "Telegram и WhatsApp работают только при интернете. SMS и звонок 112 — без него.", th_prevent: "Профилактика", th_field: "В поле", th_console: "Пульт 112", th_drone: "Дрон", th_find: "Находка", th_label: "Путь инцидента", dpos_unknown: "Положение дрона неизвестно: на борту нет GPS, ориентир — отметки ячеек пилотом", cell_failed: "Не удалось записать отметку ячейки",
     drone_no_gps: "Положение дрона неизвестно (нет бортового GPS)",
     find_in_cell: (c, r, age) => `Находка в ячейке ${c} · центр ±${r} м${age ? ` · отметка ${age} назад` : ""}`,
     find_unknown: "Положение неизвестно: показан центр сектора (оценка)",
@@ -1061,7 +1063,7 @@ const P_L10N = {
     cs_pending: "күтуде", cs_flying: "ұшуда", cs_done: "дайын", cs_skipped: "өткізілді",
     act_fly: "Ұшамын", act_done: "Дайын", act_skip: "Өткізу",
     plan_no_mission: "Ұяшық батырмалары осы оқиға үшін дрон іске қосылғаннан кейін жұмыс істейді.",
-    est_zone: "Табылуы ықтимал аймақ (бағалау) — дронның қамту аймағы емес", th_prevent: "Алдын алу", th_field: "Жолда", th_console: "112 пульті", th_drone: "Дрон", th_find: "Табылған", th_label: "Оқиға жолы", dpos_unknown: "Дронның орны белгісіз: бортта GPS жоқ, бағдар — ұшқыштың ұяшық белгілері", cell_failed: "Ұяшық белгісін жазу мүмкін болмады",
+    est_zone: "Табылуы ықтимал аймақ (бағалау) — дронның қамту аймағы емес", needs_net: "Telegram және WhatsApp тек интернетпен жұмыс істейді. 112-ге SMS және қоңырау — интернетсіз.", th_prevent: "Алдын алу", th_field: "Жолда", th_console: "112 пульті", th_drone: "Дрон", th_find: "Табылған", th_label: "Оқиға жолы", dpos_unknown: "Дронның орны белгісіз: бортта GPS жоқ, бағдар — ұшқыштың ұяшық белгілері", cell_failed: "Ұяшық белгісін жазу мүмкін болмады",
     drone_no_gps: "Дронның орны белгісіз (борттық GPS жоқ)",
     find_in_cell: (c, r, age) => `${c} ұяшығындағы табылған нысан · орталық ±${r} м${age ? ` · белгі ${age} бұрын` : ""}`,
     find_unknown: "Орны белгісіз: сектор орталығы көрсетілген (бағалау)",
@@ -1107,7 +1109,7 @@ const P_L10N = {
     cs_pending: "pending", cs_flying: "flying", cs_done: "done", cs_skipped: "skipped",
     act_fly: "Flying", act_done: "Done", act_skip: "Skip",
     plan_no_mission: "Cell buttons work after the drone is dispatched for this incident.",
-    est_zone: "Probable location zone (estimate) — not the drone coverage area", th_prevent: "Prevention", th_field: "In the field", th_console: "Console 112", th_drone: "Drone", th_find: "Found", th_label: "Incident path", dpos_unknown: "Drone position unknown: no onboard GPS, use the pilot's cell marks", cell_failed: "Could not save the cell mark",
+    est_zone: "Probable location zone (estimate) — not the drone coverage area", needs_net: "Telegram and WhatsApp need internet. SMS and calling 112 work without it.", th_prevent: "Prevention", th_field: "In the field", th_console: "Console 112", th_drone: "Drone", th_find: "Found", th_label: "Incident path", dpos_unknown: "Drone position unknown: no onboard GPS, use the pilot's cell marks", cell_failed: "Could not save the cell mark",
     drone_no_gps: "Drone position unknown (no onboard GPS)",
     find_in_cell: (c, r, age) => `Finding in cell ${c} · centre ±${r} m${age ? ` · marked ${age} ago` : ""}`,
     find_unknown: "Position unknown: sector centre shown (estimate)",
@@ -1287,7 +1289,8 @@ function renderSosBlock(it) {
         <a class="ghost solid" href="sms:112?body=${encodeURIComponent(shareText)}">${T("sms")}</a>
         <button class="ghost" id="cp">${T("copy")}</button>
       </div>
-      <div class="g2" style="margin-top:8px">
+      <p class="netnote" style="font-size:12px;margin:10px 0 0;color:var(--st-ink-2)">${T("needs_net")}</p>
+      <div class="g2" style="margin-top:6px">
         <a class="ghost" target="_blank" rel="noopener" href="${tgUrl}">Telegram</a>
         <a class="ghost" target="_blank" rel="noopener" href="${waUrl}">WhatsApp</a>
       </div>
@@ -1299,6 +1302,7 @@ function renderSosBlock(it) {
     safeCopy(shareText).then(() => { $("shareGeo").textContent = T("copied"); }, () => {});
   };
   renderSosState(it.uid, it); renderGeoNote();
+  if (window.__sosScrolled !== it.uid) { window.__sosScrolled = it.uid; const sc = $("s-sos"); if (sc && sc.scrollTo) sc.scrollTo({ top: 0, behavior: "smooth" }); }
 }
 
 function geoWarnHtml(src, acc) {
@@ -1509,7 +1513,7 @@ function renderPlanPanel() {
     html += `<p class="plan-sum">${esc(T("plan_sum")({ n: nBat, r: cov.radius_m ?? 150, cells: cov.cells_total ?? cells.length, perb: cov.cells_per_battery ?? "—", r1: cov.covered_by_one_battery_radius_m ?? "—" }))}</p>`;
     html += `<div class="plan-cov"><b>${esc(T("plan_cov")(done, cells.length, cells.length ? Math.round(done / cells.length * 100) : 0))}</b><div class="bar plan-bar"><i style="width:${cells.length ? done / cells.length * 100 : 0}%"></i></div></div>`;
     html += `<p class="note-warn">${ic("caution")} ${T("plan_cov_note")}</p>`;
-    html += `<div class="plan-legend">${["pending", "flying", "done", "skipped"].map(s => `<span class="cl ${s}">${ic(CELL_IC[s])} ${T("cs_" + s)}</span>`).join("")}<span class="cl est">${T("est_zone")}</span></div>`;
+    html += `<div class="plan-legend">${["pending", "flying", "done", "skipped"].map(s => `<span class="cl ${s}">${ic(CELL_IC[s])} ${T("cs_" + s)}</span>`).join("")}</div>`;
     if (!(DRONE_STATE && DRONE_STATE.active_mission)) html += `<p class="note-warn">${ic("caution")} ${T("plan_no_mission")}</p>`;
     if (PLAN.err2) html += `<div class="note-bad">${ic("danger")} ${esc(PLAN.err2)}</div>`;
     const dis = (DRONE_STATE && DRONE_STATE.active_mission) ? "" : "disabled";
@@ -2322,7 +2326,8 @@ function takeSosToDrone(sosId) {
 /* PLATFORM:thread — «нить инцидента»: где сейчас инцидент (турист: профилактика → в поле; пульт: консоль → дрон → находка).
    Только отображение: считается из уже имеющегося состояния, ничего не пишет на сервер. */
 function threadNow() {
-  if (SESSION) {
+  const rn = $("rescuerNav");
+  if (rn && !rn.classList.contains("hidden")) {   // пульт спасателя (у туриста тоже есть SESSION, поэтому смотрим на видимую навигацию роли)
     if (DRONE_STATE && (DRONE_STATE.matches || []).length) return "find";
     const act = DRONE_STATE && DRONE_STATE.active_mission;
     if (act && (act.status === "searching" || act.status === "matched")) return act.status === "matched" ? "find" : "drone";

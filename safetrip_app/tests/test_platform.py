@@ -1102,6 +1102,17 @@ class TestT20CloseIncidentFromConsole(PlatformCase):
         self.assertIn("/api/incidents/", html)
         self.assertIn("res_outbox", html)
 
+    def test_design_layers_and_incident_thread(self):
+        html = (self.main.BASE / "web" / "index.html").read_text(encoding="utf-8")
+        for css in ("safetrip.css", "tourist.css", "console.css", "thread.css"):
+            self.assertIn(f"/static/shared/{css}", html)
+            self.assertTrue((self.main.BASE / "static" / "shared" / css).exists(), css)
+        self.assertIn('id="thread"', html)
+        for step in ("prevent", "field", "console", "drone", "find"):
+            self.assertIn(f'data-step="{step}"', html)
+            self.assertEqual(html.count(f'th_{step}:'), 3)   # RU/KK/EN
+        # у туриста тоже есть SESSION: роль определяется по видимой навигации спасателя
+        self.assertIn('$("rescuerNav")', html[html.index("function threadNow"):][:400])
 
 if __name__ == "__main__":
     unittest.main()
