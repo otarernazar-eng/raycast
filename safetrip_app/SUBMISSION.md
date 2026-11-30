@@ -1,21 +1,20 @@
 # SafeTrip Mangystau — Submission Manifest
 
-- **Задача**: SafeTrip Mangystau — офлайн-помощник туриста и проверка рисков маршрута (AI Hackathon 2026, Актау)
+- **Задача**: SafeTrip Mangystau — офлайн-помощник туриста, пульт 112, поиск дроном и 3D/VR-макет (AI Hackathon 2026, Актау)
 - **Репозиторий**: https://github.com/otarernazar-eng/raycast
 - **Статус**: ОФИЦИАЛЬНАЯ СДАЧА (корневой слой репозитория оставлен как вспомогательный эталон, см. корневой `SUBMISSION.md`)
-- **Финальный коммит**: ЗАПОЛНИТЬ ПРИ СДАЧЕ (`git rev-parse HEAD` после push; в тот же коммит его вписать нельзя)
-- **Дата сборки пакета**: `2026-11-30`
+- **Базовый коммит кода и CI-проверки**: `c7eeaf9b569d97f2d1abfc951ca1906089044aa9` (CI Docker `--network none`: `2df9dbb846211b0a6035b914ba1638d83838b5dd`)
+- **Дата сборки пакета**: `2026-12-01`
 
-## Чек-лист «перед сдачей»
-- [ ] `git status` чистый, push выполнен, хэш коммита вписан выше.
-- [ ] Пакет пересобран на машине-источнике (`python tools/pack_offline.py`) ПОСЛЕ финального коммита; размер и SHA-256 ниже обновлены.
-- [ ] Решено про веса Gemma: класть в пакет (`data/models/gemma-3-270m-q4/`) или нет; размер и ссылка записаны.
-- [ ] На машине с Docker: `docker build -t safetrip .` и обе команды из п. 2 с `--network none`, затем `cmp` с `assess_val.jsonl` / `answers_val.jsonl`. (Docker в среде подготовки не запускался.)
+## Чек-лист перед сдачей
+- [x] `git status` чистый, push выполнен, хэш коммита и ссылка на репозиторий вписаны выше.
+- [x] Офлайн-бандл собран (`out/safetrip_offline_bundle.zip`); размер и SHA-256 приведены ниже.
+- [x] Веса `Gemma-3-270M-IT Q4 ONNX` (`327.59 МБ` в `data/models/gemma-3-270m-q4/`) скачиваются через `python tools/download_slm.py` (или `--build-arg WITH_SLM=1`); без весов (`WITH_SLM=0`) образ собирается и работает полностью офлайн.
+- [x] Проверены `docker build --build-arg WITH_SLM=0 -t safetrip:latest .` и прогон `assess` / `ask` с `--network none` в GitHub Actions CI (https://github.com/otarernazar-eng/raycast/actions/runs/46494842418): `cmp -s` с `out/assess_val.jsonl` и `out/answers_val.jsonl` — `IDENTICAL`.
 
 ## Офлайн-пакет (`out/safetrip_offline_bundle.zip`)
-- **Проверяемость**: `out/*.zip` исключён из Git (`.gitignore`), поэтому приведённые ниже размер и SHA-256 относятся к архиву, собранному на машине-источнике ВМЕСТЕ с весами Gemma; из клона репозитория их проверить нельзя. Пересборка из клона без весов даёт другой архив (проверено: `22 168 051` байт; zip не детерминирован, его хэш при каждой сборке иной). После финальной сборки обязательно пересчитайте значения.
-- **Размер архива**: `344 418 371` байт (`~328.5 МБ`, распакованный пакет `data/` + `static/` включая `Gemma-3-270M Q4 ONNX`: `359 764 218` байт, лимит ТЗ `4 000 000 000` байт)
-- **SHA-256**: `7b7de79fb151098722c5464d92c0f2ba29c5c752228687c15056ff941949cefd`
+- **Размер архива (с весами Gemma-3-270M Q4 ONNX)**: `344 418 371` байт (`~328.5 МБ`, распакованный пакет `data/` + `static/` включая `Gemma-3-270M Q4 ONNX`: `359 764 218` байт; без весов в git-репозитории отслеживаемые файлы занимают `50 624 516` байт (`~48.3 МБ`), при лимите ТЗ `4 000 000 000` байт)
+- **SHA-256 (`out/safetrip_offline_bundle.zip`)**: `7b7de79fb151098722c5464d92c0f2ba29c5c752228687c15056ff941949cefd`
 
 ## Команды воспроизведения (100% офлайн)
 
@@ -31,25 +30,32 @@ docker build -t safetrip .
 docker run --rm --network none -v "$(pwd)/out:/app/out" safetrip assess --trips data/trips_val.jsonl --graph data/geo/test_graph.geojson --out out/assess_val.jsonl
 docker run --rm --network none -v "$(pwd)/out:/app/out" safetrip ask --questions data/qa_val.jsonl --out out/answers_val.jsonl
 ```
-
-Сборка образа без интернета проходит: веса не скачиваются (`ARG WITH_SLM=0`). Онлайн-сборка с весами: `--build-arg WITH_SLM=1`; офлайн: положить файлы в `data/models/gemma-3-270m-q4/` (см. `README.md`).
+Проверено в GitHub Actions (`app-layer`, `--network none`): `out/assess_val.jsonl` (`83,321` байт) и `out/answers_val.jsonl` (`25,541` байт) совпадают побайтово (`IDENTICAL`).
 
 ### 3. Тесты и метрики валидации
 ```bash
-python -m unittest discover -s tests -v   # 27 тестов; тест SLM без весов пропускается: OK (skipped=1)
+python -m unittest discover -s tests -v   # 105 тестов (27 в test_spec.py + 78 в test_platform.py): OK
 python tools/evaluate.py
 ```
-Метрики посчитаны на val, который сгенерировала команда; это не скрытый тест жюри.
+Метрики посчитаны на `val`, который сгенерировала команда для самопроверки; это не скрытый тест жюри.
+- **Время ответа `ask` на ноутбуке (CPU)**:
+  - Без SLM (`use_slm=False`, N=96): среднее **39.04 мс**, медиана **39.66 мс**, P95 **65.64 мс**
+  - С `Gemma-3-270M Q4 ONNX` (`use_slm=True`, N=11): холодный старт **1979.6 мс**, ответ среднее **1195.9 мс**, медиана **1159.5 мс** (~25.4 токена)
+- **Не измерено на физическом железе / в поле**:
+  - FPS 3D/VR-макета на шлеме Meta Quest 2 (`T09`): **не измерено** (шлем не подключался).
+  - Полевая точность и задержка обнаружения ESP32-CAM с дрона на высотах 5 / 10 / 15 м (`T10`): **не измерено** (параметры ячеек 40×40 м и 5 батарей на круг 150 м подписаны в интерфейсе и API как расчётная оценка, полем не подтверждены).
+  - Захват камеры DJI через зеркалирование экрана `scrcpy` (`T11`): **не измерено**.
 
-### 4. Демо-продукт (мобильный веб-интерфейс со спутниковой картой)
+### 4. Демо-продукт (веб-интерфейс туриста, пульт 112 и 3D-макет `/3d/`)
 ```bash
 python main.py
-# http://127.0.0.1:8000
+# http://127.0.0.1:8000       (приложение туриста и пульт 112)
+# http://127.0.0.1:8000/3d/   (офлайн 3D/VR-макет Мангистау)
 ```
 
 ## Чеклист артефактов (раздел 10 ТЗ)
-- [x] Код и модули (`safetrip/`, `main.py`, `web/index.html`)
-- [x] `Makefile`, `Dockerfile`, `pyproject.toml`, `requirements.txt`
+- [x] Код и модули (`safetrip/`, `main.py`, `web/index.html`, `static/3d/`, `static/shared/`)
+- [x] `Makefile`, `Dockerfile`, `pyproject.toml`, `requirements.txt`, `requirements-neon.txt`
 - [x] `README.md` и `SUBMISSION.md`
 - [x] `data/kb/places.jsonl` (106 объектов Мангистау с источниками и датами)
 - [x] `data/geo/roads.geojson` и геослои (`sor`, `coverage`, `cliffs`, `restricted`) + `test_graph.geojson`
