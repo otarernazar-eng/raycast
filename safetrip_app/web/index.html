@@ -1508,8 +1508,9 @@ function renderPlanPanel() {
         return `<div class="cellrow ${s}" data-row="${esc(c.id)}"><span class="cid">${esc(c.id)}</span><span class="cst">${ic(CELL_IC[s])} ${T("cs_" + s)}</span>` +
           [["flying", "act_fly"], ["done", "act_done"], ["skipped", "act_skip"]].map(([x, lk]) => `<button class="ghost${s === x ? " solid" : ""}" ${dis} aria-pressed="${s === x}" data-cell="${esc(c.id)}" data-act="${x}">${T(lk)}</button>`).join("") + `</div>`;
       }).join("");
-      const meta = Array.isArray(d.batteries) && d.batteries[bi] && typeof d.batteries[bi] === "object" ? d.batteries[bi] : {};
-      const mins = meta.minutes ?? meta.flight_min ?? meta.duration_min ?? meta.time_min;
+      const bList = Array.isArray(d.batteries_detail) ? d.batteries_detail : (Array.isArray(d.batteries) ? d.batteries : []);
+      const meta = bList[bi] && typeof bList[bi] === "object" ? bList[bi] : {};
+      const mins = meta.minutes ?? meta.flight_min ?? meta.duration_min ?? meta.time_min ?? (meta.time_s != null ? Math.round(meta.time_s / 60) : null);
       html += `<details data-bat="${bi}" ${PLAN_OPEN.has(bi) ? "open" : ""}><summary>${T("bat")} ${+k + (zeroBased ? 1 : 0)} · ${groups[k].length} ${T("cells_n")}${mins ? ` · ≈${esc(mins)} ${T("min")}` : ""}</summary>${rows}</details>`;
     });
     const asm = d.assumptions;
@@ -1583,7 +1584,17 @@ function findLoc(m) {
 }
 function findLabel(m, g) {
   if (g.kind === "cell") {
-    const age = m.marked_age_s ?? (m.location && m.location.marked_age_s);
+    let age = m.marked_age_s ?? (m.location && m.location.marked_age_s);
+    if (age == null) {
+      const cur = DRONE_STATE && DRONE_STATE.cells_current;
+      const markedIso = m.cell_marked_at || (m.location && m.location.marked_at) || (cur && cur.cell_id === g.cellId ? cur.marked_at : null);
+      const detMs = Date.parse(m.detected_at || "");
+      const mkMs = markedIso ? Date.parse(markedIso) : NaN;
+      if (Number.isFinite(mkMs)) {
+        const refMs = Number.isFinite(detMs) ? detMs : Date.now();
+        if (refMs >= mkMs) age = Math.round((refMs - mkMs) / 1000);
+      }
+    }
     return T("find_in_cell")(g.cellId, Math.round(g.size * 0.7071), age != null ? fmtAge(age) : "");
   }
   return g.kind === "ip_stub" ? T("find_ip") : T("find_unknown");
