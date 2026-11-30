@@ -2311,14 +2311,51 @@ function takeSosToDrone(sosId) {
   $("droneDesc").focus();
 }
 
-async function markSosResolved(sosId) {
-  try {
-    await rfetch(`/api/rescue/sos/${sosId}`, {
+const RES_OBX_KEY = "res_outbox";
+const resObxLoad = () => { try { return JSON.parse(localStorage.getItem(RES_OBX_KEY) || "[]"); } catch { return []; } };
+const resObxSave = (q) => { try { localStorage.setItem(RES_OBX_KEY, JSON.stringify(q.slice(-20))); } catch {} };
+
+async function sendResolveItem(item) {
+  const r1 = await rfetch(`/api/rescue/sos/${item.sosId}`, {
+    method: "PATCH",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ status: "resolved", assigned_rescuer: item.rescuer })
+  });
+  if (!r1.ok && r1.status !== 409) throw new Error("HTTP " + r1.status);
+  if (item.uid) {
+    const r2 = await rfetch(`/api/incidents/${encodeURIComponent(item.uid)}`, {
       method: "PATCH",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ status: "resolved", assigned_rescuer: SESSION ? SESSION.name : "ДЧС-112" })
+      body: JSON.stringify({ status: "closed" })
     });
-  } catch {}
+    if (!r2.ok && r2.status !== 409) throw new Error("HTTP " + r2.status);
+  }
+}
+
+async function resObxFlush() {
+  if (!navigator.onLine || !SESSION || SESSION.role !== "rescuer") return;
+  const q = resObxLoad(); if (!q.length) return;
+  const rest = [];
+  for (const item of q) {
+    try { await sendResolveItem(item); } catch { rest.push(item); }
+  }
+  resObxSave(rest);
+  if (rest.length < q.length) loadRescueSos();
+}
+window.addEventListener("online", resObxFlush);
+setInterval(resObxFlush, 12000);
+
+async function markSosResolved(sosId) {
+  const a = RES_ALERTS.find(x => x.id === sosId);
+  const uid = a ? alertUid(a) : "";
+  const item = { sosId, uid, rescuer: SESSION ? SESSION.name : "ДЧС-112" };
+  if (a) { a.status = "resolved"; renderRescueSos(); }
+  try {
+    await sendResolveItem(item);
+  } catch {
+    const q = resObxLoad();
+    if (!q.some(x => x.sosId === sosId)) { q.push(item); resObxSave(q); }
+  }
   await loadRescueSos();
 }
 

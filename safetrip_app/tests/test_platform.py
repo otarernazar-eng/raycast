@@ -1081,5 +1081,27 @@ class TestT19DroneMapHonesty(PlatformCase):
         self.assertIn("rmax_km", html)
 
 
+class TestT20CloseIncidentFromConsole(PlatformCase):
+    def test_incident_close_monotonic_and_no_rollback(self):
+        h = self.token()
+        uid = "inc_t20_close_1"
+        r = self.client.post("/api/sos/send", json={"uid": uid, "lat": 43.415, "lon": 54.07, "incident": "тест закрытия"})
+        self.assertEqual(r.status_code, 200)
+        for st in ("assigned", "searching", "found", "closed"):
+            pr = self.client.patch(f"/api/incidents/{uid}", headers=h, json={"status": st})
+            self.assertEqual(pr.status_code, 200, f"failed advancing to {st}: {pr.text}")
+            self.assertEqual(pr.json()["incident"]["status"], st)
+        # No rollback if already closed (backend may return 409 or 200 keeping status="closed")
+        back = self.client.patch(f"/api/incidents/{uid}", headers=h, json={"status": "found"})
+        self.assertIn(back.status_code, (200, 409))
+        cur = self.client.get(f"/api/incidents/{uid}", headers=h).json()["incident"]
+        self.assertEqual(cur["status"], "closed")
+
+    def test_index_html_mark_sos_resolved_closes_incident_with_retry_queue(self):
+        html = (self.main.BASE / "web" / "index.html").read_text(encoding="utf-8")
+        self.assertIn("/api/incidents/", html)
+        self.assertIn("res_outbox", html)
+
+
 if __name__ == "__main__":
     unittest.main()
