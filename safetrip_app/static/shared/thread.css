@@ -40,3 +40,14 @@
 .inctrack.bump li.now i { animation: trkBump .7s cubic-bezier(.2, .8, .2, 1); }
 @keyframes trkBump { 0% { transform: scale(.6); } 60% { transform: scale(1.25); } 100% { transform: scale(1); } }
 @media (prefers-reduced-motion: reduce) { .inctrack ol::after { transition: none; } .inctrack.bump li.now i { animation: none; } }
+
+/* PLATFORM:sysmap — на ноутбуке/проекторе слева от «телефона»: одна система из четырёх звеньев, текущее звено подсвечено */
+.sysmap { list-style: none; margin: 32px 0 0; padding: 0; position: relative; }
+.sysmap::before { content: ""; position: absolute; left: 7px; top: 10px; bottom: 26px; width: 2px; background: linear-gradient(#5CE1E6, rgba(92, 225, 230, .15)); border-radius: 2px; }
+.sysmap li { position: relative; padding: 0 0 18px 30px; }
+.sysmap li i { position: absolute; left: 0; top: 3px; width: 16px; height: 16px; border-radius: 50%; background: #0B2540; border: 2px solid #5C7A99; box-sizing: border-box; transition: border-color .3s ease, background-color .3s ease, box-shadow .3s ease; }
+.sysmap li strong { display: block; font-size: 15px; font-weight: 600; color: #F4EFE6; transition: color .3s ease; }
+.sysmap li small { display: block; margin-top: 2px; font-size: 13px; line-height: 1.4; color: #9FB3C8; }
+.sysmap[data-now="phone"] [data-node="phone"] i, .sysmap[data-now="console"] [data-node="console"] i,
+.sysmap[data-now="drone"] [data-node="drone"] i, .sysmap[data-now="vr"] [data-node="vr"] i { border-color: #5CE1E6; background: #5CE1E6; box-shadow: 0 0 0 5px rgba(92, 225, 230, .18); }
+@media (prefers-reduced-motion: reduce) { .sysmap li i, .sysmap li strong { transition: none; } }
