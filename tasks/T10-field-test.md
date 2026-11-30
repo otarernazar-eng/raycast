@@ -1,4 +1,4 @@
-status: todo
+status: blocked
 needs: drone, outdoors
 files: reports/T10.md
 
