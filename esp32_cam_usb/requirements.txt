@@ -1,0 +1,14 @@
+# esp32_cam_usb: person_finder.py + dashboard.py. Версии без жёстких пинов (проверенные версии неизвестны).
+ultralytics
+opencv-python
+pillow
+numpy
+pyserial
+python-dotenv
+requests
+psycopg2-binary
+mss
+# dashboard.py
+fastapi
+uvicorn
+# тесты (python -m pytest tests): pytest, httpx (для проверки дашборда)

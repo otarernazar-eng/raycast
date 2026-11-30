@@ -1,0 +1,17 @@
+{
+  "bozzhyra": {
+    "lat": 43.4326,
+    "lon": 54.0768,
+    "source": "середина охвата видовых точек (wildticketasia.com, t-j.ru), см. audit/viewpoints.geojson"
+  },
+  "tuzbair": {
+    "lat": 44.0511,
+    "lon": 53.2121,
+    "source": "середина охвата: сор 44°00′43″ 53°12′24″ и верхние смотровые 1–5 (wildticketasia.com), Komoot"
+  },
+  "sherkala": {
+    "lat": 44.25639,
+    "lon": 52.00611,
+    "source": "https://en.wikipedia.org/wiki/Sherkala (PeakVisor: 44.254702, 52.006168)"
+  }
+}

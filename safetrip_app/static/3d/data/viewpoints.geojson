@@ -1,0 +1,701 @@
+{
+ "type": "FeatureCollection",
+ "properties": {
+  "generated_by": "audit/build_points.py",
+  "date": "2026-11-30",
+  "note": "Координаты только из указанных источников; confidence — оценка аудитора. Перед выездом сверить со свежими снимками и GPS-треками гидов."
+ },
+ "translation_note": "note_kk/note_en и часть name_kk — машинный перевод, требует проверки носителем",
+ "features": [
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     54.045833,
+     43.463333
+    ]
+   },
+   "properties": {
+    "id": "boz_pan1",
+    "name_ru": "Бозжыра, панорама №1",
+    "name_kk": "Бозжыра, №1 панорама",
+    "name_en": "Bozzhyra panorama 1",
+    "kind": "viewpoint",
+    "place": "bozzhyra",
+    "note_ru": "Карнизы у бровки обрушаются; машины не ближе 10–15 м к краю; ночью у обрывов не ходить. После дождя глина — колеи.",
+    "note_en": "Cornices at the edge collapse; keep vehicles at least 10–15 m from the edge; do not walk near the cliffs at night. After rain the clay turns into ruts.",
+    "note_kk": "Жиектегі карнизтер құлап кетеді; көліктер шетінен 10–15 м-ден жақын болмауы керек; түнде жарлардың жанымен жүруге болмайды. Жаңбырдан кейін саз балшықта терең дөңгелек іздері пайда болады.",
+    "source": "https://wildticketasia.com/378-first-panorama-boszhira-1.html",
+    "confidence": "medium"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     54.063333,
+     43.458889
+    ]
+   },
+   "properties": {
+    "id": "boz_pan2",
+    "name_ru": "Бозжыра, панорама №2",
+    "name_kk": "Бозжыра, №2 панорама",
+    "name_en": "Bozzhyra panorama 2",
+    "kind": "viewpoint",
+    "place": "bozzhyra",
+    "note_ru": "Машина только до бровки верхнего плато; последние 552 м пешком вниз по осыпной мергелевой террасе; плиты с пустотами под ними.",
+    "note_en": "Vehicles only as far as the edge of the upper plateau; the last 552 m go on foot down a scree marl terrace; slabs with voids beneath them.",
+    "note_kk": "Көлікпен тек жоғарғы үстірттің жиегіне дейін; соңғы 552 м-ді мергельді сусымалы террасамен төмен қарай жаяу жүру керек; плиталардың астында қуыстар бар.",
+    "source": "https://wildticketasia.com/379-second-panorama-boszhira-2.html",
+    "confidence": "medium"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     54.086111,
+     43.452778
+    ]
+   },
+   "properties": {
+    "id": "boz_pan3",
+    "name_ru": "Бозжыра, панорама №3 (стреловидный мыс)",
+    "name_kk": "Бозжыра, №3 панорама (жебе тәрізді мүйіс)",
+    "name_en": "Bozzhyra panorama 3",
+    "kind": "viewpoint",
+    "place": "bozzhyra",
+    "note_ru": "6,5 км грунтовки от 79-го км трассы Жанаозен — Бекет-Ата. Не подъезжать ближе 20 м к краю; трещины отпора, подмытые карнизы; перепад > 150 м.",
+    "note_en": "6.5 km of dirt road from km 79 of the Zhanaozen — Beket-Ata highway. Do not drive closer than 20 m to the edge; tension cracks, undercut cornices; drop > 150 m.",
+    "note_kk": "Жаңаөзен — Бекет-Ата тас жолының 79-шы км-інен 6,5 км топырақ жол. Шетіне 20 м-ден жақын жақындамаңыз; бөліну жарықтары, асты шайылған карнизтер; биіктік айырмасы > 150 м.",
+    "source": "https://wildticketasia.com/381-fourth-panorama-boszhira-4.html",
+    "confidence": "medium"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     54.107778,
+     43.426389
+    ]
+   },
+   "properties": {
+    "id": "boz_pan4",
+    "name_ru": "Бозжыра, панорама №4 (вид на Ойнак и Клыки)",
+    "name_kk": "Бозжыра, №4 панорама (Ойнақ пен Азу тістеріне көрініс)",
+    "name_en": "Bozzhyra panorama 4",
+    "kind": "viewpoint",
+    "place": "bozzhyra",
+    "note_ru": "Перепад 150–200 м, нависающие карнизы; не ставить машину у самого края. Рядом (≈0,5 км) точка «Урочище Босжира» Plantarium 43°25′51″ 54°06′24″.",
+    "note_en": "Drop of 150–200 m, overhanging cornices; do not park right at the edge. Nearby (≈0.5 km) is the Plantarium point “Boszhira tract” 43°25′51″ 54°06′24″.",
+    "note_kk": "Биіктік айырмасы 150–200 м, салбырап тұрған карнизтер; көлікті шетіне тым жақын қоймаңыз. Жақын жерде (≈0,5 км) Plantarium-ның «Босжира жері» нүктесі 43°25′51″ 54°06′24″.",
+    "source": "https://wildticketasia.com/382-fifth-panorama-boszhira-5.html",
+    "confidence": "medium"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     54.101944,
+     43.4075
+    ]
+   },
+   "properties": {
+    "id": "boz_pan5",
+    "name_ru": "Бозжыра, панорама №5",
+    "name_kk": "Бозжыра, №5 панорама",
+    "name_en": "Bozzhyra panorama 5",
+    "kind": "viewpoint",
+    "place": "bozzhyra",
+    "note_ru": "Перепад > 100 м, трещины в известняке; ≈13 км грунтовки от 79-го км трассы Жанаозен — Бекет-Ата; 2,5 км по бровке от панорамы №4.",
+    "note_en": "Drop > 100 m, cracks in the limestone; ≈13 km of dirt road from km 79 of the Zhanaozen — Beket-Ata highway; 2.5 km along the edge from panorama No. 4.",
+    "note_kk": "Биіктік айырмасы > 100 м, әктастағы жарықтар; Жаңаөзен — Бекет-Ата тас жолының 79-шы км-інен ≈13 км топырақ жол; №4 панорамадан жиек бойымен 2,5 км.",
+    "source": "https://wildticketasia.com/383-sixth-panorama-boszhira-6.html",
+    "confidence": "medium"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     54.0725,
+     43.416667
+    ]
+   },
+   "properties": {
+    "id": "boz_fangs",
+    "name_ru": "Клыки Бозжыры",
+    "name_kk": "Азу тістері",
+    "name_en": "Fangs of Bozzhyra",
+    "kind": "viewpoint",
+    "place": "bozzhyra",
+    "note_ru": "Не подходить к краю уступа — возможен обвал грунта. Совпадает с точкой T—Ж 43.415188, 54.072627 (≈170 м).",
+    "note_en": "Do not approach the edge of the ledge — the ground may collapse. Coincides with the T—Zh point 43.415188, 54.072627 (≈170 m).",
+    "note_kk": "Кертпештің шетіне жақындамаңыз — топырақ құлауы мүмкін. T—Ж 43.415188, 54.072627 нүктесімен сәйкес келеді (≈170 м).",
+    "source": "https://wildticketasia.com/385-fangs-bozzhira-tract-gorge.html ; https://t-j.ru/must-see-boszhira/",
+    "confidence": "high"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     54.07,
+     43.401944
+    ]
+   },
+   "properties": {
+    "id": "boz_oinak",
+    "name_ru": "Ойнак (нижняя равнина Бозжыры)",
+    "name_kk": "Ойнақ",
+    "name_en": "Oynak plain",
+    "kind": "viewpoint",
+    "place": "bozzhyra",
+    "note_ru": "Въезд на равнину в сырую погоду запрещён: мел превращается в грязь «по оси». Южный край у сора Карашек — корка проламывается. Спуск с верхнего чинка — серпантин «Жосалы», перепад 150–200 м.",
+    "note_en": "Driving onto the plain in wet weather is prohibited: the chalk turns into mud “up to the axle”. At the southern edge by Karashek sor the crust breaks through. Descent from the upper chink is the “Zhosaly” serpentine road, drop 150–200 m.",
+    "note_kk": "Дымқыл ауа райында жазыққа кіруге тыйым салынады: бор «оське дейін» балшыққа айналады. Қарашек соры маңындағы оңтүстік жиегінде қыртыс опырылады. Жоғарғы чинктен түсу — «Жосалы» серпантині, биіктік айырмасы 150–200 м.",
+    "source": "https://wildticketasia.com/387-oinak-boszhira-mangyshlak.html",
+    "confidence": "medium"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     54.073611,
+     43.435278
+    ]
+   },
+   "properties": {
+    "id": "boz_shatkal",
+    "name_ru": "Каньон Шатқал",
+    "name_kk": "Шатқал",
+    "name_en": "Shatkal canyon",
+    "kind": "hazard",
+    "place": "bozzhyra",
+    "note_ru": "Каньон 1,7–1,8 км, глубина 20–30 м; не входить при ливне/грозе — сель; стенки осыпаются; связи нет.",
+    "note_en": "Canyon 1.7–1.8 km, depth 20–30 m; do not enter during a downpour/thunderstorm — mudflow; the walls crumble; no connectivity.",
+    "note_kk": "Шатқал 1,7–1,8 км, тереңдігі 20–30 м; нөсер/найзағай кезінде кірмеңіз — сел; қабырғалары үгіледі; байланыс жоқ.",
+    "source": "https://wildticketasia.com/543-shatkal-canyon-bozzhira.html",
+    "confidence": "medium"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     54.077222,
+     43.437222
+    ]
+   },
+   "properties": {
+    "id": "boz_yurt",
+    "name_ru": "Гора «Юрта»",
+    "name_kk": "«Киіз үй» тауы",
+    "name_en": "Mount Yurt",
+    "kind": "viewpoint",
+    "place": "bozzhyra",
+    "note_ru": "Отметка 252,3 м; на вершину не подниматься (мягкий мел, вертикальный верхний ярус).",
+    "note_en": "Elevation mark 252.3 m; do not climb to the summit (soft chalk, vertical upper tier).",
+    "note_kk": "Биіктік белгісі 252,3 м; шыңға көтерілмеңіз (жұмсақ бор, жоғарғы қабаты тік).",
+    "source": "https://wildticketasia.com/391-yurt-mount-boszhira.html",
+    "confidence": "medium"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     54.077222,
+     43.428611
+    ]
+   },
+   "properties": {
+    "id": "boz_borlytau",
+    "name_ru": "Гора Борлытау",
+    "name_kk": "Борлытау",
+    "name_en": "Mount Borly-Tau",
+    "kind": "hazard",
+    "place": "bozzhyra",
+    "note_ru": "Вершина на 190 м над дном; осыпи > 40°, хрупкие карнизы — подъём запрещён.",
+    "note_en": "Summit 190 m above the bottom; scree > 40°, brittle cornices — climbing is prohibited.",
+    "note_kk": "Шыңы түбінен 190 м биік; сусымалы беткейлер > 40°, сынғыш карнизтер — көтерілуге тыйым салынады.",
+    "source": "https://wildticketasia.com/386-borly-tau-mount-boszhira.html",
+    "confidence": "medium"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     54.060731,
+     43.421947
+    ]
+   },
+   "properties": {
+    "id": "boz_zhogarly",
+    "name_ru": "Жоғарғы Бозжыра (плато)",
+    "name_kk": "Жоғарғы Бозжыра",
+    "name_en": "Zhogarly Bozzhyra",
+    "kind": "viewpoint",
+    "place": "bozzhyra",
+    "note_ru": "Подъезд через спуск «Жусалы» и ≈8 км по плато Ортаща.",
+    "note_en": "Access via the “Zhusaly” descent and ≈8 km across the Ortasha plateau.",
+    "note_kk": "«Жусалы» түсуі арқылы және Ортаща үстіртімен ≈8 км жүріп жетуге болады.",
+    "source": "https://wildticketasia.com/536-jogarly-boszhira-mangystau-region-kazakhstan.html",
+    "confidence": "medium"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     54.0725,
+     43.416667
+    ]
+   },
+   "properties": {
+    "id": "boz_paid_zone",
+    "name_ru": "Платное посещение: Бозжыра (ГРПП «Кызылсай»)",
+    "name_kk": "Ақылы кіру: Бозжыра (ГРПП «Қызылсай»)",
+    "name_en": "Bozzhyra paid entry",
+    "kind": "permit",
+    "place": "bozzhyra",
+    "note_ru": "С 1.09.2026 плата за въезд/тропы/ночёвку (легковой 3 028 тг, тропа 865 тг/сут, иностранцы ×2); оплата в приложении банка («Кызылсай») или на месте. Точка условная — координата Клыков; места КПП не опубликованы.",
+    "note_en": "From 1 Sept 2026 fees apply for entry/trails/overnight stays (passenger car 3,028 tenge, trail 865 tenge/day, foreigners ×2); pay in the bank app (“Kyzylsai”) or on site. The point is nominal — the coordinates of the Fangs; checkpoint locations have not been published.",
+    "note_kk": "2026 жылғы 1 қыркүйектен бастап кіру/соқпақтар/түнеу үшін ақы алынады (жеңіл көлік 3 028 тг, соқпақ 865 тг/тәулік, шетелдіктер ×2); төлем банк қосымшасында («Қызылсай») немесе орнында жасалады. Нүкте шартты — Азу тістерінің координатасы; бақылау бекеттерінің орны жарияланбаған.",
+    "source": "https://freedom-travel.kz/media/news/mangystau-bozzhyra-stala-platnoi/ ; https://www.lada.kz/in_details/156692-skolko-budut-platit-turisty-za-poseshchenie-bozzhyry-i-drugikh-mest-v-mangistau.html",
+    "confidence": "low"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     53.206667,
+     44.011944
+    ]
+   },
+   "properties": {
+    "id": "tuz_sor",
+    "name_ru": "Сор Тузбаир",
+    "name_kk": "Тұзбайыр соры",
+    "name_en": "Tuzbair salt flat",
+    "kind": "sor",
+    "place": "tuzbair",
+    "note_ru": "Сор ≈15×4 км. На сор не въезжать: корка проламывается, даже тяжёлый 4×4 вязнет в рассоле; парковка не дальше 200 м от скал на щебнистом шлейфе. 31.05.2026 машина британских туристов застряла у Тузбаира, спасработы > суток.",
+    "note_en": "Sor ≈15×4 km. Do not drive onto the sor: the crust breaks through, and even a heavy 4×4 gets stuck in the brine; park no farther than 200 m from the cliffs, on the gravelly apron. On 31 May 2026 a car of British tourists got stuck near Tuzbair; the rescue took more than a day.",
+    "note_kk": "Сор ≈15×4 км. Сорға кірмеңіз: қыртыс опырылады, тіпті ауыр 4×4 де тұзды ерітіндіде батып қалады; көлікті жартастардан 200 м-ден аспайтын қашықтыққа, ұсақ тасты етекке қойыңыз. 2026 жылғы 31 мамырда британдық туристердің көлігі Тұзбайыр маңында тұрып қалды, құтқару жұмыстары тәуліктен астам созылды.",
+    "source": "https://wildticketasia.com/cn/488-tuzbair-mangystau-kazakhstan.html ; https://24.kz/ru/news/social/771624-britanskie-turisty-zastryali-v-solonchake-mangistauskoj-oblasti",
+    "confidence": "medium"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     53.196111,
+     44.090278
+    ]
+   },
+   "properties": {
+    "id": "tuz_vp1",
+    "name_ru": "Тузбаир, верхняя смотровая №1",
+    "name_kk": "Тұзбайыр, №1 жоғарғы шолу алаңы",
+    "name_en": "Tuzbair upper viewpoint 1",
+    "kind": "viewpoint",
+    "place": "tuzbair",
+    "note_ru": "Верхний чинк Устюрта; в сухую погоду доступно легковым. Спуск к сору — по крутым осыпным оврагам с перепадом до 50 м, только рамный 4×4.",
+    "note_en": "Upper chink of Ustyurt; accessible to passenger cars in dry weather. Descent to the sor is via steep scree gullies with a drop of up to 50 m, frame-type 4×4 only.",
+    "note_kk": "Үстірттің жоғарғы чинкі; құрғақ ауа райында жеңіл көліктер өте алады. Сорға түсу — биіктік айырмасы 50 м-ге дейінгі тік сусымалы жыралар арқылы, тек рамалы 4×4 көліктер.",
+    "source": "https://wildticketasia.com/cn/488-tuzbair-mangystau-kazakhstan.html",
+    "confidence": "medium"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     53.206944,
+     44.079722
+    ]
+   },
+   "properties": {
+    "id": "tuz_vp2",
+    "name_ru": "Тузбаир, верхняя смотровая №2",
+    "name_kk": "Тұзбайыр, №2 жоғарғы шолу алаңы",
+    "name_en": "Tuzbair upper viewpoint 2",
+    "kind": "viewpoint",
+    "place": "tuzbair",
+    "note_ru": "Верхний чинк Устюрта; в сухую погоду доступно легковым. Спуск к сору — по крутым осыпным оврагам с перепадом до 50 м, только рамный 4×4.",
+    "note_en": "Upper chink of Ustyurt; accessible to passenger cars in dry weather. Descent to the sor is via steep scree gullies with a drop of up to 50 m, frame-type 4×4 only.",
+    "note_kk": "Үстірттің жоғарғы чинкі; құрғақ ауа райында жеңіл көліктер өте алады. Сорға түсу — биіктік айырмасы 50 м-ге дейінгі тік сусымалы жыралар арқылы, тек рамалы 4×4 көліктер.",
+    "source": "https://wildticketasia.com/cn/488-tuzbair-mangystau-kazakhstan.html",
+    "confidence": "medium"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     53.224722,
+     44.046667
+    ]
+   },
+   "properties": {
+    "id": "tuz_vp3",
+    "name_ru": "Тузбаир, верхняя смотровая №3",
+    "name_kk": "Тұзбайыр, №3 жоғарғы шолу алаңы",
+    "name_en": "Tuzbair upper viewpoint 3",
+    "kind": "viewpoint",
+    "place": "tuzbair",
+    "note_ru": "Верхний чинк Устюрта; в сухую погоду доступно легковым. Спуск к сору — по крутым осыпным оврагам с перепадом до 50 м, только рамный 4×4.",
+    "note_en": "Upper chink of Ustyurt; accessible to passenger cars in dry weather. Descent to the sor is via steep scree gullies with a drop of up to 50 m, frame-type 4×4 only.",
+    "note_kk": "Үстірттің жоғарғы чинкі; құрғақ ауа райында жеңіл көліктер өте алады. Сорға түсу — биіктік айырмасы 50 м-ге дейінгі тік сусымалы жыралар арқылы, тек рамалы 4×4 көліктер.",
+    "source": "https://wildticketasia.com/cn/488-tuzbair-mangystau-kazakhstan.html",
+    "confidence": "medium"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     53.239167,
+     44.046111
+    ]
+   },
+   "properties": {
+    "id": "tuz_vp4",
+    "name_ru": "Тузбаир, верхняя смотровая №4",
+    "name_kk": "Тұзбайыр, №4 жоғарғы шолу алаңы",
+    "name_en": "Tuzbair upper viewpoint 4",
+    "kind": "viewpoint",
+    "place": "tuzbair",
+    "note_ru": "Верхний чинк Устюрта; в сухую погоду доступно легковым. Спуск к сору — по крутым осыпным оврагам с перепадом до 50 м, только рамный 4×4.",
+    "note_en": "Upper chink of Ustyurt; accessible to passenger cars in dry weather. Descent to the sor is via steep scree gullies with a drop of up to 50 m, frame-type 4×4 only.",
+    "note_kk": "Үстірттің жоғарғы чинкі; құрғақ ауа райында жеңіл көліктер өте алады. Сорға түсу — биіктік айырмасы 50 м-ге дейінгі тік сусымалы жыралар арқылы, тек рамалы 4×4 көліктер.",
+    "source": "https://wildticketasia.com/cn/488-tuzbair-mangystau-kazakhstan.html",
+    "confidence": "medium"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     53.265278,
+     44.049167
+    ]
+   },
+   "properties": {
+    "id": "tuz_vp5",
+    "name_ru": "Тузбаир, верхняя смотровая №5",
+    "name_kk": "Тұзбайыр, №5 жоғарғы шолу алаңы",
+    "name_en": "Tuzbair upper viewpoint 5",
+    "kind": "viewpoint",
+    "place": "tuzbair",
+    "note_ru": "Верхний чинк Устюрта; в сухую погоду доступно легковым. Спуск к сору — по крутым осыпным оврагам с перепадом до 50 м, только рамный 4×4.",
+    "note_en": "Upper chink of Ustyurt; accessible to passenger cars in dry weather. Descent to the sor is via steep scree gullies with a drop of up to 50 m, frame-type 4×4 only.",
+    "note_kk": "Үстірттің жоғарғы чинкі; құрғақ ауа райында жеңіл көліктер өте алады. Сорға түсу — биіктік айырмасы 50 м-ге дейінгі тік сусымалы жыралар арқылы, тек рамалы 4×4 көліктер.",
+    "source": "https://wildticketasia.com/cn/488-tuzbair-mangystau-kazakhstan.html",
+    "confidence": "medium"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     53.158925,
+     44.042775
+    ]
+   },
+   "properties": {
+    "id": "tuz_canyon_w",
+    "name_ru": "Тузбаир: сор с меловым каньоном",
+    "name_kk": "Тұзбайыр: борлы шатқалы бар сор",
+    "name_en": "Tuzbair Salt Flat with Chalk Canyon",
+    "kind": "viewpoint",
+    "place": "tuzbair",
+    "note_ru": "Точка-«хайлайт» Komoot (центр карты хайлайта, не GPS-трек). Обрывы ≈60 м.",
+    "note_en": "A Komoot “highlight” point (center of the highlight map, not a GPS track). Cliffs ≈60 m.",
+    "note_kk": "Komoot «хайлайт» нүктесі (хайлайт картасының орталығы, GPS-трек емес). Жарлар ≈60 м.",
+    "source": "https://www.komoot.com/highlight/8097578",
+    "confidence": "low"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     53.21302,
+     44.035878
+    ]
+   },
+   "properties": {
+    "id": "tuz_canyon_c",
+    "name_ru": "Тузбаир: меловой каньон",
+    "name_kk": "Тұзбайыр: борлы шатқал",
+    "name_en": "Tuzbair Chalk Canyon",
+    "kind": "viewpoint",
+    "place": "tuzbair",
+    "note_ru": "Точка-«хайлайт» Komoot (центр карты хайлайта).",
+    "note_en": "A Komoot “highlight” point (center of the highlight map).",
+    "note_kk": "Komoot «хайлайт» нүктесі (хайлайт картасының орталығы).",
+    "source": "https://www.komoot.com/highlight/8097386",
+    "confidence": "low"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     53.206667,
+     44.011944
+    ]
+   },
+   "properties": {
+    "id": "tuz_paid_zone",
+    "name_ru": "Платное посещение: Тузбаир",
+    "name_kk": "Ақылы кіру: Тұзбайыр",
+    "name_en": "Tuzbair paid entry",
+    "kind": "permit",
+    "place": "tuzbair",
+    "note_ru": "С 1.09.2026 Тузбаир в списке платных ООПТ (вместе с Бозжырой, Кызылкупом, Бокты). Точка условная — центр сора.",
+    "note_en": "From 1 Sept 2026 Tuzbair is on the list of paid protected areas (together with Bozzhyra, Kyzylkup, Bokty). The point is nominal — the center of the sor.",
+    "note_kk": "2026 жылғы 1 қыркүйектен бастап Тұзбайыр ақылы ЕҚТА тізімінде (Бозжыра, Қызылқұп, Бокты-мен бірге). Нүкте шартты — соордың орталығы.",
+    "source": "https://freedom-travel.kz/media/news/mangystau-bozzhyra-stala-platnoi/",
+    "confidence": "low"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     52.00611,
+     44.25639
+    ]
+   },
+   "properties": {
+    "id": "sher_mount",
+    "name_ru": "Гора Шеркала",
+    "name_kk": "Шерқала",
+    "name_en": "Sherkala",
+    "kind": "viewpoint",
+    "place": "sherkala",
+    "note_ru": "Высота 332 м (Wikipedia; welcome.kz — 322 м; PeakVisor по ЦМР — 307 м, относит. 156 м). PeakVisor: 44.254702, 52.006168 (≈190 м). Без скального снаряжения не подниматься: известняк крошится; пещеры опасны. От Шетпе 18 км, многие дороги грунтовые — нужен внедорожник.",
+    "note_en": "Height 332 m (Wikipedia; welcome.kz — 322 m; PeakVisor from a DEM — 307 m, prominence 156 m). PeakVisor: 44.254702, 52.006168 (≈190 m). Do not climb without rock-climbing gear: the limestone crumbles; the caves are dangerous. 18 km from Shetpe, many roads are dirt — an off-road vehicle is needed.",
+    "note_kk": "Биіктігі 332 м (Wikipedia; welcome.kz — 322 м; PeakVisor сандық бедер моделі бойынша — 307 м, салыстырмалы биіктігі 156 м). PeakVisor: 44.254702, 52.006168 (≈190 м). Жартасқа өрмелеу жабдығынсыз көтерілмеңіз: әктас үгіледі; үңгірлер қауіпті. Шетпеден 18 км, көптеген жолдар топырақ — жол талғамайтын көлік қажет.",
+    "source": "https://en.wikipedia.org/wiki/Sherkala ; https://peakvisor.com/peak/sherkala.html ; https://welcome.kz/en/info-cities/mangystau/sherkala",
+    "confidence": "high"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     52.146667,
+     44.136111
+    ]
+   },
+   "properties": {
+    "id": "route_shetpe_fuel",
+    "name_ru": "Шетпе: АЗС (сетевые)",
+    "name_kk": "Шетпе",
+    "name_en": "Shetpe fuel",
+    "kind": "fuel",
+    "place": "route",
+    "note_ru": "В посёлке сетевые АЗС; последняя надёжная заправка перед Шеркалой и Тузбаиром (на трассе Шетпе — Бейнеу ≈300 км без АЗС по сообщению форума 2019). Координата посёлка, не колонки.",
+    "note_en": "The village has chain filling stations; the last reliable fuel before Sherkala and Tuzbair (on the Shetpe — Beineu road ≈300 km without filling stations, per a 2019 forum post). The coordinate is of the village, not of a pump.",
+    "note_kk": "Кентте желілік жанармай құю бекеттері бар; Шерқала мен Тұзбайырға дейінгі соңғы сенімді жанармай құю орны (Шетпе — Бейнеу тас жолында ≈300 км бойы жанармай құю бекеттері жоқ, 2019 жылғы форум хабарламасы бойынша). Координата кенттікі, колонканікі емес.",
+    "source": "https://wildticketasia.com/991-shetpe-village-mangystau-region-kazakhstan.html ; https://horizonsunlimited.com/hubb/northern-and-central-asia/where-get-petrol-near-ustyurt-99403-print",
+    "confidence": "medium"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     52.146667,
+     44.136111
+    ]
+   },
+   "properties": {
+    "id": "route_shetpe_med",
+    "name_ru": "Шетпе: районная больница",
+    "name_kk": "Шетпе",
+    "name_en": "Shetpe district hospital",
+    "kind": "medical",
+    "place": "route",
+    "note_ru": "Районный центр Мангистауского района, есть районная больница. Координата посёлка, не здания.",
+    "note_en": "District center of Mangystau District, with a district hospital. The coordinate is of the village, not of the building.",
+    "note_kk": "Маңғыстау ауданының аудандық орталығы, аудандық аурухана бар. Координата кенттікі, ғимараттікі емес.",
+    "source": "https://wildticketasia.com/991-shetpe-village-mangystau-region-kazakhstan.html ; https://www.lada.kz/aktau_news/incidents/75294-v-bolnice-sela-shetpe-pitevaya-voda-podaetsya-s-pereryvami-v-dva-chasa.html",
+    "confidence": "medium"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     52.85528,
+     43.33778
+    ]
+   },
+   "properties": {
+    "id": "route_zhanaozen_fuel",
+    "name_ru": "Жанаозен: АЗС",
+    "name_kk": "Жаңаөзен",
+    "name_en": "Zhanaozen fuel",
+    "kind": "fuel",
+    "place": "route",
+    "note_ru": "Последняя надёжная заправка перед Бозжырой (≈150 км по дороге). Брать запас на 600–700 км автономного хода. Координата города.",
+    "note_en": "Last reliable fuel before Bozzhyra (≈150 km by road). Carry a reserve for 600–700 km of autonomous range. The coordinate is of the city.",
+    "note_kk": "Бозжырадан бұрынғы соңғы сенімді жанармай құю орны (жол бойымен ≈150 км). 600–700 км автономды жүріске жететін қор алыңыз. Координата қаланікі.",
+    "source": "https://en.wikipedia.org/wiki/Zhanaozen ; https://horizonsunlimited.com/hubb/northern-and-central-asia/where-get-petrol-near-ustyurt-99403-print",
+    "confidence": "medium"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     52.85528,
+     43.33778
+    ]
+   },
+   "properties": {
+    "id": "route_zhanaozen_med",
+    "name_ru": "Жанаозен: многопрофильная больница",
+    "name_kk": "Жаңаөзен",
+    "name_en": "Zhanaozen hospital",
+    "kind": "medical",
+    "place": "route",
+    "note_ru": "Ближайший стационар к Бозжыре (≈100 км по прямой, ≈150 км по дороге). Координата города, не здания.",
+    "note_en": "Nearest inpatient hospital to Bozzhyra (≈100 km in a straight line, ≈150 km by road). The coordinate is of the city, not of the building.",
+    "note_kk": "Бозжыраға ең жақын стационар (түзу сызықпен ≈100 км, жол бойымен ≈150 км). Координата қаланікі, ғимараттікі емес.",
+    "source": "https://en.wikipedia.org/wiki/Zhanaozen ; https://www.lada.kz/gosinformzakaz/razvitie-regiona/102338-mnogoprofilnuyu-bolnicu-otkryli-v-zhanaozene.html",
+    "confidence": "medium"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     53.40028,
+     43.36667
+    ]
+   },
+   "properties": {
+    "id": "route_senek_fuel",
+    "name_ru": "Сенек: топливо (не подтверждено)",
+    "name_kk": "Сенек",
+    "name_en": "Senek fuel (unconfirmed)",
+    "kind": "fuel",
+    "place": "route",
+    "note_ru": "Туристические страницы называют Сенек ближайшим пунктом с топливом, но путешественник в 2019 г. АЗС там не видел. Не планировать заправку здесь.",
+    "note_en": "Tourist pages name Senek as the nearest place with fuel, but a traveler in 2019 saw no filling station there. Do not plan to refuel here.",
+    "note_kk": "Туристік беттер Сенекті жанармайы бар ең жақын пункт деп атайды, бірақ 2019 жылы саяхатшы онда жанармай құю бекетін көрмеген. Мұнда жанармай құюды жоспарламаңыз.",
+    "source": "https://en.wikipedia.org/wiki/Senek ; https://wildticketasia.com/386-borly-tau-mount-boszhira.html ; https://horizonsunlimited.com/hubb/northern-and-central-asia/where-get-petrol-near-ustyurt-99403-print",
+    "confidence": "low"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     54.0701597,
+     43.5971341
+    ]
+   },
+   "properties": {
+    "id": "route_beket_ata",
+    "name_ru": "Бекет-Ата (Огланды), сакральное место",
+    "name_kk": "Бекет Ата",
+    "name_en": "Beket-Ata underground mosque",
+    "kind": "permit",
+    "place": "route",
+    "note_ru": "Место паломничества: соблюдать правила (одежда, поведение). Асфальт от Узеня ≈97 км. 12 машин с туристами увязли в грязи в 120 км от Жанаозена у мечети после ливня (вызов 112, 2 ч спасработ).",
+    "note_en": "A pilgrimage site: follow the rules (clothing, behavior). Asphalt from Uzen ≈97 km. 12 cars with tourists got stuck in mud 120 km from Zhanaozen near the mosque after a downpour (call 112, 2 hours of rescue work).",
+    "note_kk": "Қажылық орны: ережелерді сақтаңыз (киім, мінез-құлық). Өзеннен асфальт ≈97 км. Нөсерден кейін Жаңаөзеннен 120 км жердегі мешіт маңында туристері бар 12 көлік балшыққа батып қалды (112-ге қоңырау шалынды, құтқару жұмыстары 2 сағат).",
+    "source": "https://showcaves.com/english/other/subterranea/BeketAta.html ; https://www.dangerousroads.org/asia/kazakhstan/underground-mosque-of-sacred-beket-ata ; https://kazpravda.kz/n/12-avtomobiley-s-turistami-uvyazli-v-gryazi-bliz-mecheti-beket-ata-v-mangistau",
+    "confidence": "medium"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     53.807048,
+     43.418537
+    ]
+   },
+   "properties": {
+    "id": "route_bokty",
+    "name_ru": "Горы Бокты",
+    "name_kk": "Бокты",
+    "name_en": "Bokty massif",
+    "kind": "viewpoint",
+    "place": "route",
+    "note_ru": "Платная ООПТ с 1.09.2026. Точка — центр карты хайлайта Komoot.",
+    "note_en": "Paid protected area from 1 Sept 2026. The point is the center of the Komoot highlight map.",
+    "note_kk": "2026 жылғы 1 қыркүйектен бастап ақылы ЕҚТА. Нүкте — Komoot хайлайт картасының орталығы.",
+    "source": "https://www.komoot.com/ja-jp/highlight/8093156 ; https://freedom-travel.kz/media/news/mangystau-bozzhyra-stala-platnoi/",
+    "confidence": "low"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     51.16838,
+     43.647507
+    ]
+   },
+   "properties": {
+    "id": "route_aktau_fuel",
+    "name_ru": "Актау: АЗС Qazaq Oil (8А мкр)",
+    "name_kk": "Ақтау: Qazaq Oil жанармай құю бекеті (8А ш/а)",
+    "name_en": "Aktau fuel",
+    "kind": "fuel",
+    "place": "route",
+    "note_ru": "Старт маршрута; круглосуточно, АИ-92/95, ДТ. Координата — центр карты на странице организации.",
+    "note_en": "Route start; open 24 hours, AI-92/95, diesel. The coordinate is the map center on the organization's page.",
+    "note_kk": "Маршрут басы; тәулік бойы, АИ-92/95, ДТ. Координата — ұйым беті картасының орталығы.",
+    "source": "https://yandex.com.ge/navi/org/qazaq_oil/106506367927",
+    "confidence": "low"
+   }
+  }
+ ]
+}

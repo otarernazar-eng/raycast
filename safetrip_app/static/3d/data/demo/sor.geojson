@@ -1,0 +1,1 @@
+{"type": "FeatureCollection", "features": [{"type": "Feature", "properties": {"synthetic": true}, "geometry": {"type": "Polygon", "coordinates": [[[54.005, 43.372], [54.04, 43.375], [54.055, 43.395], [54.03, 43.405], [54.0, 43.392], [54.005, 43.372]]]}}]}

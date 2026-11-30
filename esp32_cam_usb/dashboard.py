@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import os
 import sys
 from pathlib import Path
 from typing import Any, List
@@ -7,20 +8,22 @@ from typing import Any, List
 import psycopg2
 import psycopg2.extras
 import uvicorn
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI, HTTPException, Request
 from fastapi.responses import HTMLResponse
 
 BASE_DIR = Path(__file__).parent
 if str(BASE_DIR) not in sys.path:
     sys.path.insert(0, str(BASE_DIR))
 
+import db  # noqa: E402
+from core import authorize_delete, dashboard_port  # noqa: E402
 from db import ensure_schema, get_database_url  # noqa: E402
 
 app = FastAPI(title="ESP32-CAM AI Incidents Dashboard")
 
 
 def fetch_incidents(limit: int = 100) -> List[dict[str, Any]]:
-    conn = psycopg2.connect(get_database_url())
+    conn = db.connect()
     try:
         ensure_schema(conn)
         with conn.cursor(cursor_factory=psycopg2.extras.RealDictCursor) as cur:
@@ -57,8 +60,17 @@ def api_incidents(limit: int = 100) -> dict[str, Any]:
 
 
 @app.delete("/api/incidents/{incident_id}")
-def api_delete_incident(incident_id: int) -> dict[str, Any]:
-    conn = psycopg2.connect(get_database_url())
+def api_delete_incident(incident_id: int, request: Request) -> dict[str, Any]:
+    # Защита: токен смены (X-Shift-Token, HMAC, секрет SAFETRIP_SHIFT_SECRET).
+    # Секрет не задан = демо: удалять можно только с 127.0.0.1.
+    ok, why = authorize_delete(
+        request.headers.get("X-Shift-Token"),
+        os.getenv("SAFETRIP_SHIFT_SECRET"),
+        request.client.host if request.client else None,
+    )
+    if not ok:
+        raise HTTPException(status_code=401 if "token" in why else 403, detail=why)
+    conn = db.connect()
     try:
         ensure_schema(conn)
         with conn.cursor() as cur:
@@ -323,7 +335,16 @@ HTML_PAGE = """<!DOCTYPE html>
 
     async function deleteIncident(id) {
       if (!confirm(`Удалить инцидент #${id} из Neon Postgres?`)) return;
-      await fetch(`/api/incidents/${id}`, { method: "DELETE" });
+      const call = () => fetch(`/api/incidents/${id}`, {
+        method: "DELETE",
+        headers: { "X-Shift-Token": sessionStorage.getItem("shift_token") || "" },
+      });
+      let res = await call();
+      if (res.status === 401) {
+        const t = prompt("Токен смены (X-Shift-Token) для удаления:");
+        if (t) { sessionStorage.setItem("shift_token", t.trim()); res = await call(); }
+      }
+      if (!res.ok) alert(`Не удалено (HTTP ${res.status}). Нужен действующий токен смены.`);
       loadIncidents();
     }
 
@@ -410,4 +431,5 @@ def index() -> str:
 
 
 if __name__ == "__main__":
-    uvicorn.run(app, host="127.0.0.1", port=8080)
+    # 8081, а не 8080: 8080 занят 3D-сервером (serve.py). Переопределение: DASHBOARD_PORT.
+    uvicorn.run(app, host="127.0.0.1", port=dashboard_port())

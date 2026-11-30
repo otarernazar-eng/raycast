@@ -1,0 +1,1 @@
+{"type": "FeatureCollection", "features": [{"type": "Feature", "properties": {"synthetic": true}, "geometry": {"type": "LineString", "coordinates": [[54.06, 43.455], [54.075, 43.452], [54.09, 43.449], [54.105, 43.442], [54.12, 43.436]]}}]}

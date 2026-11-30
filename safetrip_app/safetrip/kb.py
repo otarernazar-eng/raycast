@@ -4,11 +4,32 @@ from __future__ import annotations
 
 import difflib
 import json
+import os
 import re
+import sys
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
 
-DATA_DIR = Path(__file__).resolve().parent.parent / "data"
+def _resolve_data_dir() -> Path:
+    """$SAFETRIP_DATA_DIR, then data/ next to the package, then ./data (cwd).
+
+    First candidate containing kb/places.jsonl wins; otherwise the package-adjacent path is kept.
+    """
+    cands = []
+    env = os.environ.get("SAFETRIP_DATA_DIR", "").strip()
+    if env:
+        cands.append(Path(env).expanduser())
+    cands.append(Path(__file__).resolve().parent.parent / "data")
+    cands.append(Path.cwd() / "data")
+    for c in cands:
+        if (c / "kb" / "places.jsonl").is_file():
+            return c
+    print("safetrip: WARNING: data directory not found (looked in: "
+          + ", ".join(str(c) for c in cands) + "). Set SAFETRIP_DATA_DIR.", file=sys.stderr)
+    return Path(__file__).resolve().parent.parent / "data"
+
+
+DATA_DIR = _resolve_data_dir()
 
 CYR = {
     "а": "a", "ә": "a", "б": "b", "в": "v", "г": "g", "ғ": "g", "д": "d",

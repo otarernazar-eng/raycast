@@ -4,6 +4,9 @@ version = "1.0.0"
 description = "SafeTrip Mangystau: offline trip risk check, assistant and SOS"
 requires-python = ">=3.10"
 
+[project.optional-dependencies]
+neon = ["psycopg2-binary>=2.9"]  # optional online sync
+
 [project.scripts]
 safetrip = "safetrip.cli:main"
 

@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import os
 from pathlib import Path
 from typing import Any, Dict, List, Optional
 
@@ -24,7 +25,19 @@ from safetrip.geo import RoadGraph
 from safetrip.sos import generate_sos_message
 
 ROOT = Path(__file__).resolve().parent.parent
-STATIC_DIR = ROOT / "static"
+
+
+def _resolve_static_dir() -> Path:
+    """$SAFETRIP_STATIC_DIR, then ./static (cwd), then next to the package."""
+    env = os.environ.get("SAFETRIP_STATIC_DIR", "").strip()
+    cands = ([Path(env)] if env else []) + [Path.cwd() / "static", ROOT / "static"]
+    for c in cands:
+        if (c / "index.html").is_file():
+            return c
+    return ROOT / "static"
+
+
+STATIC_DIR = _resolve_static_dir()
 CHECKIN_FILE = DEFAULT_DATA_DIR / "checkin_local.json"
 
 app = FastAPI(title="SafeTrip Mangystau (Offline)", version="1.0.0")

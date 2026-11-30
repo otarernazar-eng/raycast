@@ -304,6 +304,10 @@ class TestExtendedContract(unittest.TestCase):
                     p.parent.mkdir(parents=True, exist_ok=True)
                     p.write_bytes(content)
 
+    @unittest.skipUnless(
+        (DATA / "models" / "gemma-3-270m-q4" / "model_q4.onnx_data").is_file(),
+        "needs Gemma-3-270M weights (data/models/gemma-3-270m-q4/model_q4.onnx_data); see README",
+    )
     def test_local_on_device_slm_runs_offline_with_guardrails(self):
         import os
         from safetrip.slm import get_local_slm
@@ -338,4 +342,5 @@ class TestExtendedContract(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
-
+
+

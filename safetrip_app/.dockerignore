@@ -1,5 +1,15 @@
+.git
+.env
+.env.*
+!.env.example
 __pycache__/
+**/__pycache__/
 *.pyc
+.pytest_cache/
+.venv/
 out/
 data/local/
-.git
+# Gemma weights are NOT baked in unless WITH_SLM=1 (see Dockerfile / README); allow a pre-placed copy:
+# data/models/gemma-3-270m-q4/ is kept in the build context on purpose.
+esp32_cam_usb/
+*.pt

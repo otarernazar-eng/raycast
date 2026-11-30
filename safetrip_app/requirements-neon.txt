@@ -1,0 +1,2 @@
+# Optional: online sync of SOS / drone matches to Neon Postgres. Offline mode works without it.
+psycopg2-binary>=2.9

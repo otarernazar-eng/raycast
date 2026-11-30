@@ -45,10 +45,18 @@ python -m safetrip ask    --questions data/qa_val.jsonl --out answers_val.jsonl
 
 ### Вариант C: Docker без сети (`--network none`)
 ```bash
-docker build -t safetrip .
+docker build -t safetrip .          # без интернета на сборке: веса Gemma НЕ скачиваются (ARG WITH_SLM=0)
 docker run --rm --network none -v "$(pwd)/out:/app/out" safetrip assess --trips data/trips_val.jsonl --graph data/geo/test_graph.geojson --out out/assess_val.jsonl
 docker run --rm --network none -v "$(pwd)/out:/app/out" safetrip ask --questions data/qa_val.jsonl --out out/answers_val.jsonl
 ```
+
+### Веса Gemma-3-270M (опционально) и офлайн-сборка
+Веса (`~308 МБ`, `model_q4.onnx_data`) не лежат в Git. Без них всё работает в режиме «база знаний» (CLI и приложение; `--slm` выполняется без ошибки, но SLM не используется). Три способа получить SLM:
+1. **Онлайн-сборка образа**: `docker build --build-arg WITH_SLM=1 -t safetrip .` (скачивает с huggingface.co во время сборки; по умолчанию `WITH_SLM=0` и сборка идёт без сети).
+2. **Без Docker, онлайн**: `python tools/download_slm.py`.
+3. **Полностью офлайн**: на машине с интернетом скачайте файлы из `onnx-community/gemma-3-270m-it-ONNX` (`config.json`, `generation_config.json`, `tokenizer_config.json`, `tokenizer.json`, `onnx/model_q4.onnx`, `onnx/model_q4.onnx_data`) и положите их в **`data/models/gemma-3-270m-q4/`** с именами `model_q4.onnx` и `model_q4.onnx_data` (без подкаталога `onnx/`). Затем либо соберите образ (папка попадёт в контекст), либо смонтируйте: `docker run ... -v "$(pwd)/data/models:/app/data/models:ro" safetrip ...`.
+
+Каталог данных можно переопределить переменной `SAFETRIP_DATA_DIR` (в образе `/app/data`). Необязательный `psycopg2-binary` для Neon: `pip install -r requirements-neon.txt` или `docker build --build-arg WITH_NEON=1 .`.
 
 ### Вариант D: Воспроизведение данных, тестов и метрик
 ```powershell
@@ -57,6 +65,7 @@ python -m unittest discover -s tests -v
 python tools/evaluate.py
 python tools/pack_offline.py
 ```
+Тесты: всего 27. Тест `test_local_on_device_slm_runs_offline_with_guardrails` **требует веса Gemma** (см. выше) и без них пропускается (`skipped`), поэтому на чистом клоне ожидается `OK (skipped=1)`: 26 проходят, 1 пропущен. С весами выполняются все 27. Метрики на val посчитаны на наборе, который сгенерировала команда, а не на скрытом тесте жюри.
 
 ---
 

@@ -3,25 +3,30 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
-<meta name="theme-color" content="#0F172A" />
+<meta name="theme-color" content="#0B2540" />
+<script>/* PLATFORM:wall — режим проектора ?display=wall (×1.25) */if(/[?&]display=wall(&|$)/.test(location.search))document.documentElement.setAttribute("data-display","wall");</script>
+<link rel="preload" href="/static/shared/fonts/golos-text-cyrillic-500-normal.woff2" as="font" type="font/woff2" crossorigin />
+<link rel="preload" href="/static/shared/fonts/golos-text-cyrillic-600-normal.woff2" as="font" type="font/woff2" crossorigin />
+<link rel="stylesheet" href="/static/shared/safetrip.css" />
 <title>SafeTrip Mangystau</title>
 <link rel="stylesheet" href="/static/leaflet/leaflet.css" />
 <script src="/static/leaflet/leaflet.js"></script>
 <style>
   /* Dark-Blue + Crisp White + Black Mobile UI with Bold Typography */
   :root {
-    --bg: #F8FAFC;
-    --card: #FFFFFF;
-    --navy: #0F172A;
-    --navy-2: #1E3A8A;
-    --blue: #1D4ED8;
-    --blue-2: #2563EB;
-    --tint: #EFF6FF;
-    --tint-2: #DBEAFE;
-    --line: #CBD5E1;
-    --ink: #0F172A;
-    --muted: #475569;
-    --r: 18px;
+    /* PLATFORM:design — старые имена переменных = алиасы токенов из /static/shared/safetrip.css */
+    --bg: var(--st-bg);
+    --card: var(--st-surface);
+    --navy: var(--st-brand);
+    --navy-2: var(--st-primary);
+    --blue: var(--st-primary);
+    --blue-2: var(--st-primary);
+    --tint: #EAF1F8;
+    --tint-2: #D3E2F1;
+    --line: var(--st-line);
+    --ink: var(--st-ink);
+    --muted: var(--st-ink-2);
+    --r: var(--st-r-card);
     --ease: cubic-bezier(.22,1,.36,1);
   }
   * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
@@ -29,7 +34,7 @@
     height: 100%;
     background: var(--bg);
     color: var(--ink);
-    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", "Segoe UI", Roboto, sans-serif;
+    font-family: var(--st-font);
     font-weight: 500;
     -webkit-font-smoothing: antialiased;
   }
@@ -43,6 +48,17 @@
     box-shadow: 0 12px 40px rgba(15, 23, 42, .12);
   }
   @media (max-width: 440px) { .shell { border-inline: 0; box-shadow: none; } }
+  .deskbrand { display: none; position: fixed; left: 48px; top: 50%; transform: translateY(-50%); max-width: 330px; color: #fff; }
+  @media (min-width: 900px) and (min-height: 640px) {
+    html, body { background: linear-gradient(160deg, #0F172A 0%, #1E3A8A 100%) fixed; }
+    .shell { height: min(920px, calc(100dvh - 40px)); margin-top: 20px; border: 0; border-radius: 34px;
+             box-shadow: 0 30px 80px rgba(2, 6, 23, .55), 0 0 0 10px rgba(15, 23, 42, .85), 0 0 0 11px rgba(255, 255, 255, .18); }
+    .deskbrand { display: block; }
+  }
+    .deskbrand b { display: block; font-size: 34px; line-height: 1.1; font-weight: 800; letter-spacing: -.02em; }
+  .deskbrand span { display: block; margin-top: 12px; font-size: 15px; line-height: 1.5; color: #BFDBFE; font-weight: 600; }
+  .deskbrand em { display: block; margin-top: 18px; font-style: normal; font-size: 12px; color: #93C5FD; font-weight: 700; }
+  @media (max-width: 1230px) { .deskbrand { display: none !important; } }
 
   /* ---------- dark-blue top bar ---------- */
   .top {
@@ -62,12 +78,12 @@
   }
   .lang button {
     border: 0; background: none; color: #E2E8F0; font-weight: 700;
-    border-radius: 999px; padding: 4px 9px; font-size: 11px; transition: all .22s var(--ease);
+    border-radius: 999px; padding: 4px 9px; font-size: 12px; transition: all .22s var(--ease);
   }
   .lang button.on { background: #FFFFFF; color: var(--navy); }
 
   /* ---------- screens ---------- */
-  .screens { position: relative; flex: 1; overflow: hidden; }
+  .screens { position: relative; flex: 1; overflow: hidden; z-index: 0; isolation: isolate; }
   .screen {
     position: absolute; inset: 0; overflow-y: auto; padding-bottom: 104px;
     opacity: 0; pointer-events: none; transform: translateX(14px);
@@ -83,7 +99,7 @@
     position: absolute; left: 12px; top: 12px; z-index: 500;
     background: rgba(15, 23, 42, .88); backdrop-filter: blur(8px);
     color: #FFFFFF; border: 1px solid rgba(255, 255, 255, .24);
-    border-radius: 999px; padding: 5px 12px; font-size: 11px; font-weight: 700;
+    border-radius: 999px; padding: 5px 12px; font-size: 12px; font-weight: 700;
     display: flex; align-items: center; gap: 6px;
   }
   .maptag i { width: 7px; height: 7px; border-radius: 50%; background: #38BDF8; display: inline-block; }
@@ -137,7 +153,7 @@
   .swap:active { transform: translateY(-50%) rotate(180deg); background: var(--tint-2); }
 
   .label {
-    display: block; font-size: 11px; font-weight: 700; letter-spacing: .04em;
+    display: block; font-size: 12px; font-weight: 700; letter-spacing: .04em;
     text-transform: uppercase; color: var(--navy-2); margin: 14px 0 6px;
   }
   .seg {
@@ -208,7 +224,7 @@
   .nav button {
     position: relative; z-index: 1; border: 0; background: none;
     display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
-    font-size: 11px; font-weight: 700; color: var(--navy); transition: color .25s var(--ease), transform .2s var(--ease);
+    font-size: 12px; font-weight: 700; color: var(--navy); transition: color .25s var(--ease), transform .2s var(--ease);
   }
   .nav button svg { stroke: var(--navy); transition: transform .3s var(--ease), stroke .25s; }
   .nav button.on { color: #FFFFFF; }
@@ -237,7 +253,7 @@
   .verdict.green .tag { background: #16A34A; }
   .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 12px; }
   .stat { border: 1px solid var(--line); background: var(--card); border-radius: 12px; padding: 9px 11px; }
-  .stat small { display: block; font-size: 11px; font-weight: 600; color: var(--muted); }
+  .stat small { display: block; font-size: 12px; font-weight: 600; color: var(--muted); }
   .stat span { font-size: 16px; font-weight: 800; color: var(--navy); }
   h3 { font-size: 12px; font-weight: 800; letter-spacing: .05em; text-transform: uppercase; color: var(--navy-2); margin: 18px 0 8px; }
   .leg { display: flex; justify-content: space-between; padding: 9px 0; border-bottom: 1px solid var(--line); font-size: 14px; font-weight: 600; }
@@ -246,7 +262,7 @@
   .fac .t { font-size: 15px; font-weight: 800; color: var(--navy); }
   .fac p { font-size: 14px; margin-top: 4px; line-height: 1.45; }
   .ev { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
-  .ev i { font-style: normal; font-size: 11px; font-weight: 700; border: 1px solid var(--line); background: var(--tint); color: var(--navy-2); border-radius: 8px; padding: 2px 8px; }
+  .ev i { font-style: normal; font-size: 12px; font-weight: 700; border: 1px solid var(--line); background: var(--tint); color: var(--navy-2); border-radius: 8px; padding: 2px 8px; }
   .mit { display: flex; gap: 10px; padding: 9px 0; border-bottom: 1px solid var(--line); font-size: 14px; font-weight: 600; line-height: 1.45; }
   .mit::before { content: ""; width: 9px; height: 9px; margin-top: 6px; border-radius: 50%; background: var(--navy-2); flex: none; }
   .note { font-size: 12px; color: var(--muted); margin-top: 16px; border-top: 1px solid var(--line); padding-top: 12px; line-height: 1.45; }
@@ -258,7 +274,7 @@
   .prow { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
   .pname { font-size: 17px; font-weight: 800; color: var(--navy); }
   .pdesc { font-size: 14px; line-height: 1.45; margin-top: 6px; }
-  .badge { font-size: 11px; font-weight: 700; background: var(--navy-2); color: #FFFFFF; border-radius: 999px; padding: 3px 10px; }
+  .badge { font-size: 12px; font-weight: 700; background: var(--navy-2); color: #FFFFFF; border-radius: 999px; padding: 3px 10px; }
   .rules { margin-top: 10px; border: 1.5px solid var(--navy-2); background: var(--tint); border-radius: 12px; padding: 10px 12px; font-size: 13px; font-weight: 600; line-height: 1.45; color: var(--navy); }
 
   /* ---------- sos & geolocation sender ---------- */
@@ -296,7 +312,7 @@
   .msg.bot { align-self: flex-start; background: var(--card); border: 1.5px solid var(--line); border-bottom-left-radius: 5px; }
   .msg.me { align-self: flex-end; background: var(--navy-2); color: #FFFFFF; font-weight: 600; border-bottom-right-radius: 5px; }
   .cites { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 9px; }
-  .cite { border: 1.5px solid var(--navy-2); background: var(--tint); color: var(--navy-2); font-weight: 700; border-radius: 999px; padding: 3px 10px; font-size: 11px; transition: all .2s; }
+  .cite { border: 1.5px solid var(--navy-2); background: var(--tint); color: var(--navy-2); font-weight: 700; border-radius: 999px; padding: 3px 10px; font-size: 12px; transition: all .2s; }
   .cite:hover { background: var(--navy-2); color: #FFFFFF; }
   .composer { position: sticky; bottom: 0; display: flex; gap: 8px; padding: 10px 16px 12px; background: var(--card); border-top: 1px solid var(--line); }
   .composer .field { flex: 1; }
@@ -312,7 +328,7 @@
   .mainarea { position: relative; flex: 1; overflow: hidden; display: flex; flex-direction: column; }
   .rolebtn {
     border: 1px solid rgba(255, 255, 255, .34); background: rgba(255, 255, 255, .14);
-    color: #FFFFFF; font-weight: 800; font-size: 11px; border-radius: 999px;
+    color: #FFFFFF; font-weight: 800; font-size: 12px; border-radius: 999px;
     padding: 5px 10px; transition: background .2s var(--ease); white-space: nowrap;
   }
   .rolebtn:hover { background: rgba(255, 255, 255, .24); }
@@ -351,7 +367,7 @@
     padding: 10px 11px; text-align: center;
   }
   .kpi.alert { border-color: #DC2626; background: #FEF2F2; }
-  .kpi small { display: block; font-size: 10px; font-weight: 800; text-transform: uppercase; color: var(--muted); }
+  .kpi small { display: block; font-size: 12px; font-weight: 800; text-transform: uppercase; color: var(--muted); }
   .kpi b { display: block; font-size: 21px; font-weight: 800; color: var(--navy); margin-top: 2px; }
   .kpi.alert b { color: #B91C1C; }
 
@@ -364,7 +380,7 @@
   .soscard.resolved { border-left-color: #16A34A; opacity: .78; }
   .sostop { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
   .sosbadge {
-    font-size: 11px; font-weight: 800; border-radius: 999px; padding: 3px 10px;
+    font-size: 12px; font-weight: 800; border-radius: 999px; padding: 3px 10px;
     text-transform: uppercase; letter-spacing: .03em; color: #FFFFFF; background: #DC2626;
   }
   .sosbadge.searching { background: var(--blue-2); }
@@ -403,11 +419,11 @@
   .mphoto img { width: 100%; height: 100%; object-fit: cover; display: block; }
   .mconf {
     position: absolute; left: 10px; top: 10px; background: var(--navy); color: #FFFFFF;
-    border: 1.5px solid #FFFFFF; border-radius: 999px; padding: 3px 10px; font-size: 11px; font-weight: 800;
+    border: 1.5px solid #FFFFFF; border-radius: 999px; padding: 3px 10px; font-size: 12px; font-weight: 800;
   }
   .mprov {
     position: absolute; right: 10px; top: 10px; background: rgba(15, 23, 42, .85); color: #BFDBFE;
-    border-radius: 999px; padding: 3px 10px; font-size: 11px; font-weight: 700;
+    border-radius: 999px; padding: 3px 10px; font-size: 12px; font-weight: 700;
   }
   .mbody { padding: 12px 14px; }
   .sos-pin-blue {
@@ -428,11 +444,11 @@
   .rolebar .rbtns { display: flex; align-items: center; gap: 6px; flex: none; }
   .rswitch {
     border: 0; background: var(--navy-2); color: #FFFFFF; font-weight: 800;
-    font-size: 11px; border-radius: 999px; padding: 6px 12px;
+    font-size: 12px; border-radius: 999px; padding: 6px 12px;
   }
   .rout {
     border: 1.5px solid var(--navy); background: #FFFFFF; color: var(--navy);
-    font-weight: 800; font-size: 11px; border-radius: 999px; padding: 5px 10px;
+    font-weight: 800; font-size: 12px; border-radius: 999px; padding: 5px 10px;
   }
   .authcard.res { border: 2px solid var(--navy-2); background: #F8FAFF; }
   .slmcard {
@@ -441,28 +457,165 @@
     display: flex; justify-content: space-between; align-items: center; gap: 8px;
   }
   .slmcard b { font-size: 12px; font-weight: 800; color: var(--navy); display: block; }
-  .slmcard small { font-size: 11px; font-weight: 600; color: var(--muted); display: block; margin-top: 2px; }
+  .slmcard small { font-size: 12px; font-weight: 600; color: var(--muted); display: block; margin-top: 2px; }
   .slmtip {
     margin-top: 9px; padding: 8px 10px; border-radius: 10px;
     background: #EFF6FF; border-left: 3.5px solid #1D4ED8;
     font-size: 12px; font-weight: 600; color: #0F172A; line-height: 1.4;
   }
   .slmtip b {
-    font-size: 10px; font-weight: 800; color: #1E3A8A; display: block;
+    font-size: 12px; font-weight: 800; color: #1E3A8A; display: block;
     margin-bottom: 2px; letter-spacing: .02em; text-transform: uppercase;
   }
+
+  /* ======================= PLATFORM:design — единая шапка, статусы, цели нажатия, проектор =======================
+     Откат: удалить этот блок и <link> на /static/shared/safetrip.css. */
+  .top { flex-direction: column; align-items: stretch; justify-content: flex-start; gap: 4px; padding: 6px 14px 8px;
+         background: var(--st-brand); box-shadow: none; }
+  .st-row1 { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 40px; }
+  .top .toprole { flex-wrap: wrap; gap: 6px 8px; padding-top: 2px; }
+  .toprole .who { flex: 1 1 130px; min-width: 0; white-space: normal; overflow: visible; text-overflow: clip; font-size: 14px; font-weight: 600; line-height: 1.25; }
+  .st-inc { display: inline-flex; align-items: center; border: 1px solid rgba(255,255,255,.4); background: rgba(255,255,255,.14); border-radius: 999px; padding: 4px 10px; font-size: 12px; font-weight: 600; white-space: nowrap; }
+  .lang { padding: 2px; background: rgba(255,255,255,.12); }
+  .lang button { position: relative; min-width: 38px; min-height: 36px; padding: 0 8px; font-size: 13px; font-weight: 600; color: var(--st-on-brand); }
+  .lang button::after { content: ""; position: absolute; inset: -4px -2px; }       /* зона нажатия ≥44 px */
+  .lang button.on { background: #fff; color: var(--st-brand); }
+  .rolebtn, .rswitch, .rout { position: relative; min-height: 36px; padding-inline: 12px; font-size: 13px; font-weight: 600; }
+  .rolebtn::after, .rswitch::after, .rout::after { content: ""; position: absolute; inset: -4px; }   /* зона нажатия ≥44 px */
+  .rout { border-color: #fff; }
+  .rswitch { background: #fff !important; color: var(--st-brand) !important; }
+  .chip, .ghost, .more, .seg button, .cite, .sosquick button, .composer button { min-height: 44px; }
+  .ghost { display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
+  .chip { display: inline-flex; align-items: center; gap: 6px; }
+  .swap { width: 44px; height: 44px; }
+  .rrow select { min-height: 44px; }
+  .field { min-height: 44px; }
+  .cta { background: var(--st-primary); box-shadow: none; min-height: 48px; display: flex; align-items: center; justify-content: center; gap: 8px; }
+  .nav .glide { background: var(--st-brand); }
+  .banner, .authhero { background: var(--st-brand); box-shadow: none; }
+  .banner p, .authhero p { color: var(--st-on-brand); }
+  .drone-live { background: var(--st-brand); box-shadow: none; }
+  .drone-live.matched { background: var(--st-found); }
+  .nav button { font-size: 12px; }
+  .maptag { background: rgba(11,37,64,.9); }
+  .sent-card { border-color: var(--st-primary); }
+
+  /* статус = цвет + слово + форма значка (опасно ▲ · внимание ◆ · норма ●✓) */
+  .verdict.red { border-left-color: var(--st-danger); background: var(--st-danger-bg); }
+  .verdict.yellow { border-left-color: var(--st-warn); background: var(--st-warn-bg); }
+  .verdict.green { border-left-color: var(--st-ok); background: var(--st-ok-bg); }
+  .verdict.red .tag { background: var(--st-danger); color: #fff; }
+  .verdict.yellow .tag { background: var(--st-warn); color: var(--st-ink); }
+  .verdict.green .tag { background: var(--st-ok); color: #fff; }
+  .fac.red { border-color: var(--st-danger); }
+  .kpi.alert { border-color: var(--st-danger); background: var(--st-danger-bg); }
+  .kpi.alert b { color: var(--st-danger-ink); }
+  .soscard { border-left-color: var(--st-danger); }
+  .soscard.searching { border-left-color: var(--st-primary); background: #F4F8FC; }
+  .soscard.resolved { border-left-color: var(--st-ok); opacity: 1; }
+  .sosbadge { background: var(--st-danger); display: inline-flex; align-items: center; gap: 5px; }
+  .sosbadge.searching { background: var(--st-primary); }
+  .sosbadge.resolved { background: var(--st-ok); }
+  .warn { border-color: var(--st-danger); background: var(--st-danger-bg); color: var(--st-danger-ink); }
+  .note-warn { margin-top: 10px; border: 1.5px solid var(--st-warn); background: var(--st-warn-bg); color: var(--st-warn-ink); border-radius: 10px; padding: 9px 12px; font-size: 13px; font-weight: 600; line-height: 1.4; }
+  .note-warn .st-ic { vertical-align: -3px; }
+  .note-ok { margin-top: 10px; border: 1.5px solid var(--st-ok); background: var(--st-ok-bg); color: var(--st-ok-ink); border-radius: 10px; padding: 9px 12px; font-size: 13px; font-weight: 600; line-height: 1.4; }
+  .note-bad { margin-top: 10px; border: 1.5px solid var(--st-danger); background: var(--st-danger-bg); color: var(--st-danger-ink); border-radius: 10px; padding: 9px 12px; font-size: 13px; font-weight: 600; line-height: 1.4; }
+  .geonote { margin-top: 10px; font-size: 13px; font-weight: 600; line-height: 1.4; }
+  .geonote:empty { display: none; }
+  .authhint { color: var(--st-primary); }
+
+  /* ---- статус отправки SOS (исходящий ящик) ---- */
+  .sosstate { display: flex; gap: 8px; align-items: flex-start; border-radius: 10px; padding: 10px 12px; font-size: 14px; font-weight: 600; line-height: 1.4; margin-bottom: 10px; border: 1.5px solid; }
+  .sosstate.sending { border-color: var(--st-line); background: var(--st-surface); color: var(--st-ink); }
+  .sosstate.sent { border-color: var(--st-ok); background: var(--st-ok-bg); color: var(--st-ok-ink); }
+  .sosstate.queued { border-color: var(--st-warn); background: var(--st-warn-bg); color: var(--st-warn-ink); }
+  .sosstate.error { border-color: var(--st-danger); background: var(--st-danger-bg); color: var(--st-danger-ink); }
+  .sosstate .st-ic { margin-top: 2px; }
+  .sosstate small { display: block; font-weight: 500; margin-top: 2px; }
+  .call112 { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 52px; border-radius: 10px; background: var(--st-danger); color: #fff; font-weight: 600; font-size: 17px; text-decoration: none; margin-top: 10px; }
+  .sms { background: var(--st-brand); border-color: var(--st-brand); }
+  .bar i { background: #7CC4F5; }
+
+  /* ---- чипы-пилюли справочные ---- */
+  .chip.on { background: var(--st-brand); border-color: var(--st-brand); }
+
+  /* ---- проектор: ?display=wall (×1.25) ---- */
+  [data-display="wall"] .shell { zoom: var(--st-scale); height: calc(100dvh / var(--st-scale)); }
+  @media (min-width: 900px) and (min-height: 640px) {
+    [data-display="wall"] .shell { height: calc(min(920px, 100dvh - 40px) / var(--st-scale)); }
+  }
+  [data-display="wall"] .deskbrand { display: none !important; }
+
+  /* ======================= PLATFORM:ячейки — план поиска, находки ======================= */
+  .est-legend { margin: 6px 16px 0; padding-left: 22px; position: relative; font-size: 12px; font-weight: 600; color: var(--st-est); line-height: 1.35; }
+  .est-legend:empty { display: none; }
+  .est-legend::before { content: ""; position: absolute; left: 0; top: 2px; width: 14px; height: 10px; border: 2px dotted var(--st-est); border-radius: 50%; background: rgba(242,169,0,.15); }
+  .drone-box.plan { border-color: var(--st-primary); }
+  .plan-sum { font-size: 15px; font-weight: 600; line-height: 1.45; margin-top: 10px; color: var(--st-ink); }
+  .plan-cov { margin-top: 10px; font-size: 14px; }
+  .plan-bar { background: var(--st-line); margin: 6px 0 0; }
+  .plan-bar i { background: var(--st-ok); }
+  .plan-legend { display: flex; flex-wrap: wrap; gap: 6px 12px; margin: 10px 0 4px; font-size: 12px; font-weight: 600; }
+  .plan-legend .cl { display: inline-flex; align-items: center; gap: 4px; }
+  .cl.pending, .cellrow.pending .cst { color: var(--st-off); } .cl.flying, .cellrow.flying .cst { color: var(--st-primary); }
+  .cl.done, .cellrow.done .cst { color: var(--st-ok-ink); } .cl.skipped, .cellrow.skipped .cst { color: var(--st-warn-ink); }
+  .cl.est { color: var(--st-est); }
+  .drone-box.plan details { border-top: 1px solid var(--st-line); margin-top: 8px; padding-top: 6px; }
+  .drone-box.plan summary { min-height: 44px; display: flex; align-items: center; font-weight: 600; font-size: 15px; cursor: pointer; }
+  .cellrow { display: grid; grid-template-columns: 52px 1fr; gap: 4px 8px; align-items: center; padding: 8px 0; border-bottom: 1px dashed var(--st-line); }
+  .cellrow .cid { font-weight: 600; font-size: 15px; }
+  .cellrow .cst { font-size: 13px; font-weight: 600; display: inline-flex; align-items: center; gap: 4px; }
+  .cellrow button { min-height: 44px; padding: 0 6px; font-size: 13px; }
+  .cellrow button:disabled { opacity: .45; cursor: not-allowed; }
+  .cellrow > button { grid-column: auto; }
+  .cellrow { grid-template-columns: 52px 1fr 1fr 1fr; }
+  .cellrow .cst { grid-column: 2 / 5; }
+  .cellrow .cid { grid-row: 1 / 3; align-self: center; }
+  .cellrow.flash, .soscard.flash { outline: 3px solid var(--st-primary); outline-offset: 2px; }
+  .plan-asm { font-size: 13px; line-height: 1.45; } .plan-asm ul { padding-left: 18px; margin: 4px 0; } .plan-asm li { margin: 2px 0; }
+  .cell-lbl { background: rgba(255,255,255,.88) !important; border: 1px solid var(--st-ink-2) !important; color: var(--st-ink) !important; font-weight: 600; font-size: 12px !important; padding: 0 4px !important; box-shadow: none !important; }
+  .cell-lbl::before { display: none; }
+  .cell-lbl.done { border-color: var(--st-ok) !important; } .cell-lbl.flying { border-color: var(--st-primary) !important; border-width: 2px !important; } .cell-lbl.skipped { border-style: dashed !important; border-color: #B97F00 !important; }
+  .findloc { margin-top: 8px; padding: 8px 10px; border-left: 4px solid var(--st-found); background: #F3ECF8; border-radius: 6px; font-size: 13px; font-weight: 600; line-height: 1.4; color: var(--st-ink); }
+  .findloc.est { border-left-style: dashed; background: var(--st-warn-bg); border-left-color: var(--st-warn); color: var(--st-warn-ink); }
+  .findloc .st-ic { vertical-align: -3px; }
+  .mprov { background: rgba(11,37,64,.92); color: #fff; }
+  .mconf { background: var(--st-brand); }
+  .nav button.pending::after { content: "!"; position: absolute; top: 4px; right: calc(50% - 22px); width: 18px; height: 18px; border-radius: 50%; background: var(--st-danger); color: #fff; font-size: 12px; font-weight: 600; display: grid; place-items: center; border: 2px solid #fff; }
+  a.cta.link3d { text-decoration: none; margin-top: 12px; }
+  .tag.t-red { background: var(--st-danger); color: #fff; } .tag.t-yellow { background: var(--st-warn); color: var(--st-ink); } .tag.t-green { background: var(--st-ok); color: #fff; }
+  div[data-ic] > .st-ic { margin-right: 6px; }
 </style>
 </head>
 <body>
+<!-- PLATFORM:icons — 9 inline-SVG вместо эмодзи (статусные и главного пути). Использование: <svg class="st-ic" aria-hidden="true"><use href="#i-pin"/></svg> -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>
+  <symbol id="i-logo" viewBox="0 0 24 24"><path d="M12 2.5 4 5.5v6c0 5 3.4 8.5 8 10 4.6-1.5 8-5 8-10v-6z"/><circle cx="12" cy="10" r="2.4"/><path d="M12 12.4v4.1"/></symbol>
+  <symbol id="i-pin" viewBox="0 0 24 24"><path d="M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 0 1 16 0z"/><circle cx="12" cy="10" r="3"/></symbol>
+  <symbol id="i-drone" viewBox="0 0 24 24"><circle cx="12" cy="12" r="2.6"/><path d="M4.5 7.5 9.5 10.5M19.5 7.5l-5 3M4.5 16.5l5-3M19.5 16.5l-5-3"/><circle cx="4" cy="6.5" r="2.2"/><circle cx="20" cy="6.5" r="2.2"/><circle cx="4" cy="17.5" r="2.2"/><circle cx="20" cy="17.5" r="2.2"/></symbol>
+  <symbol id="i-sos" viewBox="0 0 24 24"><path d="M7 18v-6a5 5 0 0 1 10 0v6"/><path d="M5 21h14M12 2.5v2M4.6 6l1.4 1.4M19.4 6 18 7.4"/></symbol>
+  <symbol id="i-compass" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m15.6 8.4-2.1 5.1-5.1 2.1 2.1-5.1z"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+  <symbol id="i-danger" viewBox="0 0 24 24"><path d="M12 3 2 20h20z"/><path d="M12 10v4m0 3v.01"/></symbol>
+  <symbol id="i-caution" viewBox="0 0 24 24"><path d="M12 2 22 12 12 22 2 12z"/><path d="M12 8v5m0 3.2v.01"/></symbol>
+  <symbol id="i-ok" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m8 12.5 3 3 5-6"/></symbol>
+</defs></svg>
 <div class="shell">
-  <header class="top">
+  <!-- PLATFORM:design — единая шапка: знак · онлайн/офлайн (со словом) · язык; 2-я строка: роль · № инцидента · кнопки -->
+  <header class="top st-header">
+    <div class="st-row1">
+      <span class="st-brand"><svg class="st-ic" aria-hidden="true"><use href="#i-logo"/></svg><b>SafeTrip</b></span>
+      <span class="st-online" id="stOnline" role="status" aria-live="polite"><i aria-hidden="true"></i><span id="stOnlineTxt">Онлайн</span></span>
+      <div class="lang" id="lang" role="group" aria-label="Language">
+        <button data-l="ru" class="on">RU</button><button data-l="kk">KK</button><button data-l="en">EN</button>
+      </div>
+    </div>
     <div id="roleBar" class="toprole hidden">
       <span class="who" id="roleWho"></span>
+      <span class="st-inc hidden" id="incChip"></span>
       <button class="rswitch" id="quickSwitchBtn" style="background:#FFFFFF;color:var(--navy)"></button>
       <button class="rout" id="logoutBtn" data-t="logout">Выйти</button>
-    </div>
-    <div class="lang" id="lang" style="margin-left:auto">
-      <button data-l="ru" class="on">RU</button><button data-l="kk">KZ</button><button data-l="en">EN</button>
     </div>
   </header>
 
@@ -529,9 +682,10 @@
           <div><span class="label" data-t="lon">Долгота</span><input class="field" type="number" step="0.0001" id="lon" /></div>
         </div>
         <div class="chips" style="padding:10px 0 0">
-          <button class="chip" id="gps" data-t="gps">📍 Моя геолокация</button>
-          <button class="chip" id="fromroute" data-t="fromroute">🏁 Конец маршрута</button>
+          <button class="chip" id="gps" data-t="gps" data-ic="pin">Моя геолокация</button>
+          <button class="chip" id="fromroute" data-t="fromroute">Конец маршрута</button>
         </div>
+        <div class="geonote" id="geoNote" role="status" aria-live="polite"></div>
         <div class="g3">
           <div><span class="label" data-t="people">Людей</span><input class="field" type="number" id="sp" value="2" min="1" /></div>
           <div><span class="label" data-t="car">Машина</span><input class="field" id="sv" value="Prado 4WD" /></div>
@@ -541,7 +695,8 @@
         <input class="field" type="datetime-local" id="ret" />
         <span class="label" data-t="inc">Что случилось</span>
         <input class="field" id="inc" value="Увязли в солончаке, нужна помощь" />
-        <button class="cta" id="mk" data-t="mksos">📍 Отправить геолокацию и SOS</button>
+        <button class="cta" id="mk" data-t="mksos" data-ic="sos">Отправить геолокацию и SOS</button>
+        <div id="sosLast"></div>
         <div id="sosout"></div>
       </div>
     </section>
@@ -597,6 +752,9 @@
         <button class="rolebtn" id="refreshDroneBtn" style="position:absolute;right:12px;top:12px;z-index:500;background:rgba(15,23,42,.88)">↻</button>
       </div>
 
+      <div class="est-legend" id="estLegend"></div>
+      <!-- PLATFORM:ячейки — план поиска (панель заполняется из JS) -->
+      <div id="planPanel"></div>
       <div class="drone-box">
         <span class="label" style="margin-top:0" data-t="link_sos">Привязка к SOS предупреждению</span>
         <select class="field" id="droneSosSelect"></select>
@@ -607,7 +765,7 @@
         <span class="label" data-t="person_desc">Кого ищем (описание для ИИ дрона)</span>
         <input class="field" id="droneDesc" placeholder="Например: человек в черной футболке" />
         <div class="chips" id="dronePresets" style="padding:10px 0 2px"></div>
-        <button class="cta" id="sendDroneBtn" style="margin-top:10px" data-t="dispatch_drone">🚁 Отправить запрос на дрон — начать поиск</button>
+        <button class="cta" id="sendDroneBtn" style="margin-top:10px" data-t="dispatch_drone" data-ic="drone">Отправить запрос на дрон — начать поиск</button>
       </div>
 
       <div id="droneActiveCard"></div>
@@ -634,8 +792,10 @@
   </nav>
 
   <!-- DUAL LOGIN OVERLAY -->
+  <div class="deskbrand" aria-hidden="true"><b>SafeTrip<br>Mangystau</b><span>Офлайн-штурман туриста: риски маршрута, SOS с геолокацией и поиск человека дроном для 112 / ДЧС.</span><em>AI Hackathon 2026 · Актау</em></div>
   <div class="authgate on" id="authGate">
     <div class="authhero" style="padding:16px 18px">
+      <div style="font-size:13px;font-weight:800;letter-spacing:.02em;opacity:.9;margin-bottom:8px"><svg class="st-ic" aria-hidden="true"><use href="#i-logo"/></svg> SafeTrip Mangystau</div>
       <span class="tag" style="background:rgba(255,255,255,.18)" data-t="login_badge">Доступ к системе · 112 / Турист</span>
       <h2 data-t="login_title" style="font-size:20px">Выберите вход в SafeTrip</h2>
       <p data-t="login_sub">Туристы проверяют маршрут и отправляют SOS с геолокацией. Спасатели сразу видят все СОС предупреждения и запускают поиск людей с дрона по описанию.</p>
@@ -647,20 +807,21 @@
       <p style="font-size:12px;color:var(--muted);font-weight:600;margin-top:2px" data-t="res_card_sub">Все СОС предупреждения + поиск людей по дронам (ИИ)</p>
       <div class="g2">
         <div><span class="label" style="margin-top:10px" data-t="login_rname">Позывной</span><input class="field" id="authRescuerName" value="ДЧС-Актау #112" /></div>
-        <div><span class="label" style="margin-top:10px" data-t="login_rcode">Код смены (1120)</span><input class="field" type="text" id="authRescuerCode" value="1120" /></div>
+        <div><span class="label" style="margin-top:10px" data-t="login_rcode">Код смены</span><input class="field" type="text" id="authRescuerCode" value="" autocomplete="off" inputmode="numeric" /></div>
       </div>
       <div class="warn hidden" id="authErr"></div>
-      <button class="cta" id="btnLoginRescuer" style="margin-top:12px" data-t="enter_rescuer">🚁 Войти как спасатель 112 →</button>
+      <div class="authhint hidden" id="authDemoHint"></div>
+      <button class="cta" id="btnLoginRescuer" style="margin-top:12px" data-t="enter_rescuer" data-ic="drone">Войти как спасатель 112</button>
     </div>
 
     <div class="authcard">
-      <div style="font-size:17px;font-weight:800;color:var(--navy)" data-t="tour_card_title">🧭 Вход для туриста</div>
+      <div style="font-size:17px;font-weight:800;color:var(--navy)" data-t="tour_card_title" data-ic="compass">Вход для туриста</div>
       <p style="font-size:12px;color:var(--muted);font-weight:600;margin-top:2px" data-t="tour_card_sub">Проверка рисков маршрута, карта дорог, ИИ-гид и отправка SOS</p>
       <div class="g2">
         <div><span class="label" style="margin-top:10px" data-t="login_tname">Ваше имя</span><input class="field" id="authTouristName" value="Алихан" /></div>
         <div><span class="label" style="margin-top:10px" data-t="login_tphone">Телефон / Авто</span><input class="field" id="authTouristMeta" value="+7 701 555 01 01" /></div>
       </div>
-      <button class="cta" id="btnLoginTourist" style="margin-top:12px;background:#0F172A" data-t="enter_tourist">🧭 Войти как турист →</button>
+      <button class="cta" id="btnLoginTourist" style="margin-top:12px;background:var(--st-brand)" data-t="enter_tourist" data-ic="compass">Войти как турист</button>
     </div>
   </div>
   </div>
@@ -676,7 +837,7 @@ const L10N = {
     check:"Проверить поездку", n_trip:"Маршрут", n_places:"Места", n_ask:"Помощник", lat:"Широта", lon:"Долгота", gps:"📍 Моя геолокация", fromroute:"🏁 Конец маршрута",
     car:"Машина", ret:"Контрольное время возвращения", inc:"Что случилось", mksos:"📍 Отправить геолокацию и SOS", ctx:"Где вы сейчас", here:"Я здесь", goal:"Цель", now:"Сейчас",
     sosinfo:"Отправьте точную геолокацию (нажмите на карту или «Моя геолокация») через SMS 112, Telegram или WhatsApp.",
-    search:"Поиск места", ask:"Вопрос", red:"Опасно", yellow:"Внимание", green:"Безопасно", dist:"Дистанция", time:"В пути", arr:"Прибытие",
+    search:"Поиск места", ask:"Вопрос", red:"Опасно", yellow:"Внимание", green:"Норма", dist:"Дистанция", time:"В пути", arr:"Прибытие",
     legs:"Участки", factors:"Факторы риска", measures:"Что сделать", nofac:"Факторов риска не выявлено.", insuff:"Недостаточно данных",
     missing:"Не хватает", all:"Все", sacred:"Святыни", landmark:"Природа", town:"Города", fuel_t:"АЗС", water_t:"Вода", med_t:"112 / Мед", medical:"Медицина", rescue:"112 / Визит-центр", rules:"Правила посещения", route:"Маршрут", src:"Источник",
     addvia:"+ Промежуточная точка", remvia:"× Убрать точку", altroute:"Безопасная альтернатива", applyalt:"Выбрать объезд", hours:"Часы работы", phone:"Телефон", placescnt:"объектов",
@@ -690,14 +851,14 @@ const L10N = {
     hello:"Спросите про закат, заправку или правила посещения. Каждый ответ со ссылкой на запись базы или расчёт.",
     data:"данные от", off:"офлайн", stale:"Фактическая обстановка на маршруте может отличаться от данных пакета.",
     login_badge:"Доступ к системе · 112 / Турист", login_title:"Выберите вход в SafeTrip",
-    login_sub:"Туристы проверяют маршрут и отправляют SOS с геолокацией. Спасатели сразу видят все СОС предупреждения и запускают поиск людей с дрона по описанию.",
+    login_sub:"Туристы проверяют маршрут и отправляют SOS с геолокацией. Спасатели сразу видят все инциденты (SOS) и запускают поиск людей с дрона по описанию.",
     login_role:"Роль входа", role_tourist:"🧭 Турист", role_rescuer:"🚁 Спасатель 112",
     login_tname:"Ваше имя", login_tphone:"Телефон / Авто", login_rname:"Позывной / Экипаж", login_rcode:"Код смены ДЧС",
-    login_rhint:"Код смены для демонстрации: 1120. После входа откроются все активные СОС и пульт БПЛА.",
-    login_enter:"Войти в приложение →", bad_code:"Неверный код смены ДЧС (используйте 1120).",
+    login_rhint:"Код смены выдаёт старший смены. После входа откроются инциденты и пульт БПЛА.",
+    login_enter:"Войти в приложение →", bad_code:"Неверный код смены.",
     n_rsos:"СОС вызовы", n_rdrone:"Поиск дронами", sosmaptag:"СОС предупреждения · 112",
     kpi_new:"Активных SOS", kpi_search:"Ищет дрон", kpi_found:"Найдено ИИ", soslist_h:"Сигналы бедствия туристов",
-    dronemaptag:"Сектор поиска БПЛА + YOLO + ИИ", link_sos:"Привязка к SOS предупреждению",
+    dronemaptag:"Сектор поиска БПЛА + YOLO + ИИ", link_sos:"Привязка к инциденту",
     person_desc:"Кого ищем (описание для ИИ дрона)", desc_ph:"Например: человек в черной футболке",
     dispatch_drone:"🚁 Отправить запрос на дрон — начать поиск", drone_matches_h:"Обнаруженные дроном совпадения",
     take_drone:"🚁 Взять в поиск (дрон)", quick_send:"На дрон →", resolved_btn:"✅ Спасён",
@@ -706,14 +867,14 @@ const L10N = {
     stop_drone:"⏹ Остановить поиск", drone_sent_ok:"Запрос доставлен на дрон", drone_need_desc:"Введите описание человека (например: человек в черной футболке).",
     logout:"Выйти", enter_rescuer:"🚁 Войти как спасатель 112 →", enter_tourist:"🧭 Войти как турист →",
     sw_to_rescuer:"🚁 Режим спасателя", sw_to_tourist:"🧭 Режим туриста",
-    res_card_title:"Вход для спасателя", res_card_sub:"Все СОС предупреждения + поиск людей по дронам (ИИ)",
+    res_card_title:"Вход для спасателя", res_card_sub:"Все инциденты (SOS) + поиск людей по дронам (ИИ)",
     tour_card_title:"🧭 Вход для туриста", tour_card_sub:"Проверка рисков маршрута, карта дорог, ИИ-гид и отправка SOS" },
   kk: { sat:"Спутник · жолдар", depart:"Шығу уақыты (UTC+5)", drive:"Жетек", cond:"Сапар шарттары", people:"Адам", cars:"Көлік", days:"Күн", water:"Су, л",
     fuel:"Жанармай, %", range:"Бак, км", temp:"Темп., °C", wind:"Жел, м/с", rain:"Жаңбыр 72 сағ, мм", cliff:"Аялдама: жарқабаққа дейін, м (міндетті емес)",
     check:"Сапарды тексеру", n_trip:"Бағыт", n_places:"Орындар", n_ask:"Көмекші", lat:"Ендік", lon:"Бойлық", gps:"📍 Менің координатам", fromroute:"🏁 Бағыт соңы",
     car:"Көлік", ret:"Оралудың бақылау уақыты", inc:"Не болды", mksos:"📍 Геолокация мен SOS жіберу", ctx:"Қазір қайдасыз", here:"Мен мұндамын", goal:"Мақсат", now:"Қазір",
     sosinfo:"Нақты геолокацияны (картаны түртіңіз немесе «Менің координатам») 112 SMS, Telegram немесе WhatsApp арқылы жіберіңіз.",
-    search:"Орын іздеу", ask:"Сұрақ", red:"Қауіпті", yellow:"Назар аударыңыз", green:"Қауіпсіз", dist:"Қашықтық", time:"Жолда", arr:"Жету",
+    search:"Орын іздеу", ask:"Сұрақ", red:"Қауіпті", yellow:"Назар аударыңыз", green:"Қалыпты", dist:"Қашықтық", time:"Жолда", arr:"Жету",
     legs:"Учаскелер", factors:"Тәуекел факторлары", measures:"Не істеу керек", nofac:"Тәуекел факторлары анықталмады.", insuff:"Деректер жеткіліксіз",
     missing:"Жетіспейді", all:"Барлығы", sacred:"Киелі орындар", landmark:"Табиғат", town:"Қалалар", fuel_t:"ЖҚС", water_t:"Су", med_t:"112 / Мед", medical:"Медицина", rescue:"112 / Визит-орталық", rules:"Бару ережелері", route:"Бағыт", src:"Дереккөз",
     addvia:"+ Аралық нүкте", remvia:"× Нүктені алу", altroute:"Қауіпсіз айналма жол", applyalt:"Айналма жолды таңдау", hours:"Жұмыс уақыты", phone:"Телефон", placescnt:"нысан",
@@ -730,8 +891,8 @@ const L10N = {
     login_sub:"Туристер бағытты тексеріп SOS жібереді. Құтқарушылар барлық SOS ескертулерін көріп, дронмен іздеуді іске қосады.",
     login_role:"Кіру рөлі", role_tourist:"🧭 Турист", role_rescuer:"🚁 Құтқарушы 112",
     login_tname:"Аты-жөніңіз", login_tphone:"Телефон / Көлік", login_rname:"Экипаж атауы", login_rcode:"ТЖД ауысым коды",
-    login_rhint:"Демо ауысым коды: 1120. Кірген соң барлық SOS сигналдары мен БПЛА пульті ашылады.",
-    login_enter:"Қолданбаға кіру →", bad_code:"ТЖД коды қате (1120 енгізіңіз).",
+    login_rhint:"Ауысым кодын ауысым жетекшісі береді. Кіргеннен кейін оқиғалар мен БПЛА пульті ашылады.",
+    login_enter:"Қолданбаға кіру →", bad_code:"Ауысым коды қате.",
     n_rsos:"SOS дабылдар", n_rdrone:"Дронмен іздеу", sosmaptag:"SOS ескертулері · 112",
     kpi_new:"Белсенді SOS", kpi_search:"Дрон іздеуде", kpi_found:"ИИ тапқаны", soslist_h:"Туристердің SOS дабылдары",
     dronemaptag:"БПЛА іздеу аймағы + YOLO + AI", link_sos:"SOS дабылына байлау",
@@ -750,7 +911,7 @@ const L10N = {
     check:"Check the trip", n_trip:"Route", n_places:"Places", n_ask:"Assistant", lat:"Latitude", lon:"Longitude", gps:"📍 My location", fromroute:"🏁 Route end",
     car:"Vehicle", ret:"Return check-in time", inc:"What happened", mksos:"📍 Send location & SOS", ctx:"Where you are now", here:"I am at", goal:"Target", now:"Now",
     sosinfo:"Send your exact location (tap map or «My location») via SMS 112, Telegram, WhatsApp, or local alert log.",
-    search:"Search places", ask:"Question", red:"Dangerous", yellow:"Caution", green:"Safe", dist:"Distance", time:"Driving", arr:"Arrival",
+    search:"Search places", ask:"Question", red:"Dangerous", yellow:"Caution", green:"OK", dist:"Distance", time:"Driving", arr:"Arrival",
     legs:"Legs", factors:"Risk factors", measures:"What to do", nofac:"No risk factors found.", insuff:"Insufficient data",
     missing:"Missing", all:"All", sacred:"Sacred", landmark:"Nature", town:"Towns", fuel_t:"Fuel", water_t:"Water", med_t:"112 / Med", medical:"Medical", rescue:"112 / Center", rules:"Visiting rules", route:"Route", src:"Source",
     addvia:"+ Add stop", remvia:"× Remove stop", altroute:"Safer alternative route", applyalt:"Use detour", hours:"Hours", phone:"Phone", placescnt:"places",
@@ -767,8 +928,8 @@ const L10N = {
     login_sub:"Tourists assess routes and dispatch GPS SOS. Rescuers immediately see active SOS alerts and dispatch AI drone searches.",
     login_role:"Sign-in role", role_tourist:"🧭 Tourist", role_rescuer:"🚁 Rescuer 112",
     login_tname:"Your name", login_tphone:"Phone / Vehicle", login_rname:"Callsign / Crew", login_rcode:"112 Shift PIN",
-    login_rhint:"Demo shift PIN: 1120. Opens live SOS dashboard and drone AI dispatch immediately.",
-    login_enter:"Sign in →", bad_code:"Invalid shift PIN (use 1120).",
+    login_rhint:"The shift code is issued by the shift lead. After sign-in the incidents and the drone console open.",
+    login_enter:"Sign in →", bad_code:"Invalid shift code.",
     n_rsos:"SOS Alerts", n_rdrone:"Drone Search", sosmaptag:"SOS Warnings · 112",
     kpi_new:"Active SOS", kpi_search:"Drone Active", kpi_found:"AI Matches", soslist_h:"Tourist Distress Alerts",
     dronemaptag:"Drone Sector + YOLO + Vision AI", link_sos:"Link to SOS alert",
@@ -803,6 +964,642 @@ const pname = (id) => (place(id) ? place(id).names[lang] : id);
 const esc = (s) => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const nowLocal = () => { const d = new Date(); d.setMinutes(d.getMinutes() - d.getTimezoneOffset()); return d.toISOString().slice(0, 16); };
 
+/* ======================= PLATFORM:i18n — словарь терминов + новые строки (RU/KK/EN) =======================
+   Канон терминов (analysis/03 §4): Инцидент/Оқиға/Incident · Ячейка/Ұяшық/Cell · Находка/Табылған нысан/Finding ·
+   Зона поиска/Іздеу аймағы/Search area · Опасно/Внимание/Норма. «Безопасно» убрано: система не может гарантировать безопасность.
+   KK: ВСЕ казахские слова, помеченные «?проверить носителем», — черновик, нужна проверка носителем языка.
+   Откат: удалить этот блок (T() вернётся к прежним строкам, новых ключей не будет). */
+const ruPl = (n, a, b, c) => { const m10 = n % 10, m100 = n % 100; return m10 === 1 && m100 !== 11 ? a : (m10 >= 2 && m10 <= 4 && (m100 < 10 || m100 >= 20) ? b : c); };
+const P_L10N = {
+  ru: {
+    online: "Онлайн", offline: "Офлайн", srv_down: "Нет сервера", srv_down_long: "Нет связи с сервером",
+    role_tourist_lbl: "Турист", role_rescuer_lbl: "Спасатель 112",
+    incident: "Инцидент", cell: "Ячейка", finding: "Находка", searchzone: "Зона поиска",
+    green: "Норма",
+    n_rsos: "Инциденты", kpi_new: "Активных инцидентов", kpi_found: "Находки", soslist_h: "Инциденты: SOS туристов",
+    sosmaptag: "Инциденты · 112", no_sos: "Активных инцидентов нет.", dronemaptag: "Зона поиска · дрон + ИИ",
+    drone_matches_h: "Находки дрона (кандидаты)", no_matches: "Находок с камеры дрона пока нет.",
+    st_new: "НОВЫЙ", st_searching: "ИЩЕТ ДРОН", st_resolved: "СПАСЁН",
+    bad_code: "Неверный код смены.", rate_limited: "Слишком много попыток. Подождите минуту.", demo_hint: "Демо-режим: код смены подставлен автоматически.",
+    auth_needed: "Сессия смены истекла или не начата. Введите код смены.",
+    sos_sending: "Отправляем на сервер…", sos_sent: "Отправлено ✓",
+    sos_sent_sub: "Передано на пульт спасателей SafeTrip. Это не заменяет 112: продублируйте SMS или звонком.",
+    sos_queued: "В очереди: нет связи с сервером",
+    sos_queued_sub: "Повтор каждые 12 с и сразу, когда появится сеть. Не ждите: отправьте SMS на 112 или позвоните, текст готов ниже.",
+    sos_err: "Ошибка отправки", sos_retry: "Повторить", call112: "Позвонить 112", incident_no: "Инцидент №",
+    geo_none: "Координаты не заданы. Нажмите «Моя геолокация», тапните по карте или введите вручную.",
+    geo_gps: "Координаты определены устройством (GPS)", geo_acc: "точность",
+    geo_ip: "Координаты ПРИБЛИЗИТЕЛЬНЫЕ (по сети/IP): ошибка может быть десятки километров. Уточните по карте.",
+    geo_manual: "Координаты введены вручную или по карте. Проверьте, что точка верная.",
+    geo_route: "Взят конец маршрута, а не ваше положение. Если вы в другом месте, укажите точку.",
+    geo_fail_nogeo: "Геолокация недоступна в этом браузере.",
+    geo_fail_insecure: "Браузер не даёт GPS на http:// по адресу в сети (нужен https или localhost).",
+    geo_fail_denied: "Доступ к геолокации запрещён.", geo_fail_none: "Положение не определено: введите координаты вручную или тапните по карте.",
+    sos_last: "Последний SOS", sos_last_status: "статус",
+    inc_st_new: "новый", inc_st_assigned: "назначен", inc_st_searching: "идёт поиск", inc_st_found: "найден", inc_st_closed: "закрыт",
+    plan_btn: "План поиска", zone3d: "Показать зону в 3D", view3d: "Показать в 3D / VR", plan_title: "План поиска",
+    plan_loading: "Строим план…", plan_err: "План недоступен", plan_close: "Закрыть план",
+    plan_sum: (o) => `Что успеем: ${o.n} ${ruPl(o.n, "батарея покрывает", "батареи покрывают", "батарей покрывают")} радиус ${o.r} м (${o.cells} ${ruPl(+o.cells || 0, "ячейка", "ячейки", "ячеек")}, по ${o.perb} на батарею). Одна батарея ≈ радиус ${o.r1} м. Всё, что дальше ${o.r} м, не покрывается.`,
+    plan_cov: (k, m, p) => `Покрыто: ${k} из ${m} ячеек (${p}%)`,
+    plan_cov_note: "Покрыто ≠ найдено: «Готово» значит, что ячейку пролетели, а не что в ней никого нет. Вероятность обнаружения за один проход не измерена.",
+    plan_assump: "Допущения (оценка)", bat: "Батарея", cells_n: "ячеек",
+    cs_pending: "ожидает", cs_flying: "летит", cs_done: "готово", cs_skipped: "пропущено",
+    act_fly: "Лечу", act_done: "Готово", act_skip: "Пропустить",
+    plan_no_mission: "Кнопки ячеек работают после запуска дрона для этого инцидента.",
+    est_zone: "Зона вероятного нахождения (оценка) — это не зона охвата дрона", cell_failed: "Не удалось записать отметку ячейки",
+    find_in_cell: (c, r, age) => `Находка в ячейке ${c} · центр ±${r} м${age ? ` · отметка ${age} назад` : ""}`,
+    find_unknown: "Положение неизвестно: показан центр сектора (оценка)",
+    find_ip: "Положение неизвестно: координаты — заглушка по IP, на карте не показаны",
+    prov_cloud: "Облако", prov_offline: "Офлайн-цвет",
+    cand: "Кандидат, требует проверки человеком", cand_off_sub: "Офлайн-режим: сравнение только по цвету одежды, возможны ошибки.",
+    open_cell_map: "Открыть центр ячейки на карте", cand_tag: "НАХОДКА (КАНДИДАТ)", search_run: "ИДЁТ ПОИСК ИИ",
+    sector: "Сектор", exp_warn: (m) => `Смена истекает через ${m} мин: потребуется ввести код заново.`,
+    cant_connect: "Нет связи с сервером", sec: "с", min: "мин"
+  },
+  kk: {  // ?проверить носителем — весь блок
+    online: "Онлайн", offline: "Офлайн", srv_down: "Сервер жоқ", srv_down_long: "Сервермен байланыс жоқ",   // ?проверить носителем
+    role_tourist_lbl: "Турист", role_rescuer_lbl: "Құтқарушы 112",
+    incident: "Оқиға", cell: "Ұяшық", finding: "Табылған нысан", searchzone: "Іздеу аймағы",   // «Табылған нысан» ?проверить носителем
+    green: "Қалыпты",   // ?проверить носителем
+    red: "Қауіпті", yellow: "Назар аударыңыз",   // ?проверить носителем
+    n_rsos: "Оқиғалар", kpi_new: "Белсенді оқиғалар", kpi_found: "Табылғандар", soslist_h: "Оқиғалар: туристердің SOS",
+    sosmaptag: "Оқиғалар · 112", no_sos: "Белсенді оқиғалар жоқ.", dronemaptag: "Іздеу аймағы · дрон + ИИ",
+    drone_matches_h: "Дрон табқандар (кандидаттар)", no_matches: "Дрон камерасынан табылғандар әлі жоқ.",   // ?проверить носителем
+    st_new: "ЖАҢА", st_searching: "ДРОН ІЗДЕУДЕ", st_resolved: "ҚҰТҚАРЫЛДЫ",
+    bad_code: "Ауысым коды қате.", rate_limited: "Әрекет тым көп. Бір минут күтіңіз.", demo_hint: "Демо-режим: ауысым коды автоматты түрде енгізілді.",
+    auth_needed: "Ауысым сессиясы аяқталды немесе басталмады. Ауысым кодын енгізіңіз.",
+    sos_sending: "Серверге жіберілуде…", sos_sent: "Жіберілді ✓",
+    sos_sent_sub: "SafeTrip құтқарушы пультіне берілді. Бұл 112-нің орнын баспайды: SMS немесе қоңыраумен қайталаңыз.",
+    sos_queued: "Кезекте: сервермен байланыс жоқ",
+    sos_queued_sub: "Әр 12 с сайын және желі пайда болғанда қайталанады. Күтпеңіз: 112-ге SMS жіберіңіз немесе қоңырау шалыңыз, мәтін төменде дайын.",
+    sos_err: "Жіберу қатесі", sos_retry: "Қайталау", call112: "112-ге қоңырау", incident_no: "Оқиға №",
+    geo_none: "Координаттар берілмеген. «Менің координатам» батырмасын басыңыз, картаны түртіңіз немесе қолмен енгізіңіз.",
+    geo_gps: "Координаттарды құрылғы анықтады (GPS)", geo_acc: "дәлдік",
+    geo_ip: "Координаттар ЖУЫҚ (желі/IP бойынша): қате ондаған шақырым болуы мүмкін. Картадан нақтылаңыз.",
+    geo_manual: "Координаттар қолмен немесе карта бойынша енгізілді. Нүктенің дұрыстығын тексеріңіз.",
+    geo_route: "Бағыт соңы алынды, сіздің орныңыз емес. Басқа жерде болсаңыз, нүктені көрсетіңіз.",
+    geo_fail_nogeo: "Бұл браузерде геолокация қолжетімсіз.",
+    geo_fail_insecure: "Желідегі http:// мекенжайында браузер GPS бермейді (https немесе localhost қажет).",
+    geo_fail_denied: "Геолокацияға рұқсат жоқ.", geo_fail_none: "Орын анықталмады: координаттарды қолмен енгізіңіз немесе картаны түртіңіз.",
+    sos_last: "Соңғы SOS", sos_last_status: "күйі",
+    inc_st_new: "жаңа", inc_st_assigned: "тағайындалды", inc_st_searching: "іздеу жүріп жатыр", inc_st_found: "табылды", inc_st_closed: "жабылды",
+    plan_btn: "Іздеу жоспары", zone3d: "Аймақты 3D-да көрсету", view3d: "3D / VR-да көрсету", plan_title: "Іздеу жоспары",
+    plan_loading: "Жоспар құрылуда…", plan_err: "Жоспар қолжетімсіз", plan_close: "Жоспарды жабу",
+    plan_sum: (o) => `Үлгеретініміз: ${o.n} батарея ${o.r} м радиусты жабады (${o.cells} ұяшық, әр батареяға ${o.perb}). Бір батарея ≈ ${o.r1} м радиус. ${o.r} м-ден әрі — жабылмайды.`,
+    plan_cov: (k, m, p) => `Жабылды: ${m} ұяшықтың ${k}-і (${p}%)`,
+    plan_cov_note: "Жабылды ≠ табылды: «Дайын» ұяшық ұшып өтілді деген сөз, ол жерде ешкім жоқ деген емес. Бір өтудегі табу ықтималдығы өлшенбеген.",
+    plan_assump: "Жорамалдар (бағалау)", bat: "Батарея", cells_n: "ұяшық",
+    cs_pending: "күтуде", cs_flying: "ұшуда", cs_done: "дайын", cs_skipped: "өткізілді",
+    act_fly: "Ұшамын", act_done: "Дайын", act_skip: "Өткізу",
+    plan_no_mission: "Ұяшық батырмалары осы оқиға үшін дрон іске қосылғаннан кейін жұмыс істейді.",
+    est_zone: "Табылуы ықтимал аймақ (бағалау) — дронның қамту аймағы емес", cell_failed: "Ұяшық белгісін жазу мүмкін болмады",
+    find_in_cell: (c, r, age) => `${c} ұяшығындағы табылған нысан · орталық ±${r} м${age ? ` · белгі ${age} бұрын` : ""}`,
+    find_unknown: "Орны белгісіз: сектор орталығы көрсетілген (бағалау)",
+    find_ip: "Орны белгісіз: координаттар — IP бойынша толтырғыш, картада көрсетілмейді",
+    prov_cloud: "Бұлт", prov_offline: "Офлайн-түс",
+    cand: "Кандидат, адам тексеруі қажет", cand_off_sub: "Офлайн-режим: тек киім түсі бойынша салыстыру, қате болуы мүмкін.",
+    open_cell_map: "Ұяшық орталығын картадан ашу", cand_tag: "ТАБЫЛҒАН НЫСАН (КАНДИДАТ)", search_run: "ИИ ІЗДЕУІ ЖҮРІП ЖАТЫР",
+    sector: "Сектор", exp_warn: (m) => `Ауысым ${m} мин-тан кейін аяқталады: кодты қайта енгізу керек болады.`,
+    cant_connect: "Сервермен байланыс жоқ", sec: "с", min: "мин"
+  },
+  en: {
+    online: "Online", offline: "Offline", srv_down: "No server", srv_down_long: "No connection to the server",
+    role_tourist_lbl: "Tourist", role_rescuer_lbl: "Rescuer 112",
+    incident: "Incident", cell: "Cell", finding: "Finding", searchzone: "Search area",
+    green: "OK",
+    n_rsos: "Incidents", kpi_new: "Active incidents", kpi_found: "Findings", soslist_h: "Incidents: tourist SOS",
+    sosmaptag: "Incidents · 112", no_sos: "No active incidents.", dronemaptag: "Search area · drone + AI",
+    drone_matches_h: "Drone findings (candidates)", no_matches: "No drone camera findings yet.",
+    st_new: "NEW", st_searching: "DRONE SEARCH", st_resolved: "RESCUED",
+    bad_code: "Wrong shift code.", rate_limited: "Too many attempts. Wait a minute.", demo_hint: "Demo mode: shift code filled in automatically.",
+    auth_needed: "The shift session expired or has not started. Enter the shift code.",
+    sos_sending: "Sending to the server…", sos_sent: "Sent ✓",
+    sos_sent_sub: "Delivered to the SafeTrip rescuer console. This does not replace 112: also send the SMS or call.",
+    sos_queued: "Queued: no connection to the server",
+    sos_queued_sub: "Retrying every 12 s and as soon as the network returns. Do not wait: send the SMS to 112 or call. The text is ready below.",
+    sos_err: "Sending failed", sos_retry: "Retry", call112: "Call 112", incident_no: "Incident #",
+    geo_none: "Coordinates not set. Tap “My location”, tap the map, or type them in.",
+    geo_gps: "Coordinates from the device (GPS)", geo_acc: "accuracy",
+    geo_ip: "Coordinates are APPROXIMATE (from network/IP): the error can be tens of kilometres. Refine on the map.",
+    geo_manual: "Coordinates entered by hand or from the map. Check that the point is right.",
+    geo_route: "The route end was used, not your position. If you are elsewhere, set the point.",
+    geo_fail_nogeo: "Geolocation is not available in this browser.",
+    geo_fail_insecure: "The browser does not give GPS on a network http:// address (needs https or localhost).",
+    geo_fail_denied: "Location access was denied.", geo_fail_none: "Position unknown: type coordinates or tap the map.",
+    sos_last: "Last SOS", sos_last_status: "status",
+    inc_st_new: "new", inc_st_assigned: "assigned", inc_st_searching: "searching", inc_st_found: "found", inc_st_closed: "closed",
+    plan_btn: "Search plan", zone3d: "Show the area in 3D", view3d: "Show in 3D / VR", plan_title: "Search plan",
+    plan_loading: "Building the plan…", plan_err: "Plan unavailable", plan_close: "Close plan",
+    plan_sum: (o) => `What we can do: ${o.n} ${o.n === 1 ? "battery covers" : "batteries cover"} a radius of ${o.r} m (${o.cells} cells, ${o.perb} per battery). One battery ≈ radius ${o.r1} m. Everything beyond ${o.r} m is not covered.`,
+    plan_cov: (k, m, p) => `Covered: ${k} of ${m} cells (${p}%)`,
+    plan_cov_note: "Covered ≠ found: “Done” means the cell was flown over, not that nobody is there. Detection probability per pass has not been measured.",
+    plan_assump: "Assumptions (estimates)", bat: "Battery", cells_n: "cells",
+    cs_pending: "pending", cs_flying: "flying", cs_done: "done", cs_skipped: "skipped",
+    act_fly: "Flying", act_done: "Done", act_skip: "Skip",
+    plan_no_mission: "Cell buttons work after the drone is dispatched for this incident.",
+    est_zone: "Probable location zone (estimate) — not the drone coverage area", cell_failed: "Could not save the cell mark",
+    find_in_cell: (c, r, age) => `Finding in cell ${c} · centre ±${r} m${age ? ` · marked ${age} ago` : ""}`,
+    find_unknown: "Position unknown: sector centre shown (estimate)",
+    find_ip: "Position unknown: coordinates are an IP placeholder, not shown on the map",
+    prov_cloud: "Cloud", prov_offline: "Offline colour",
+    cand: "Candidate, needs human verification", cand_off_sub: "Offline mode: matching by clothing colour only, errors are possible.",
+    open_cell_map: "Open cell centre in maps", cand_tag: "FINDING (CANDIDATE)", search_run: "AI SEARCH RUNNING",
+    sector: "Sector", exp_warn: (m) => `Shift expires in ${m} min: you will need to enter the code again.`,
+    cant_connect: "No connection to the server", sec: "s", min: "min"
+  }
+};
+for (const l of ["ru", "kk", "en"]) Object.assign(L10N[l], P_L10N[l]);
+// эмодзи из строк главного пути убираем: иконки подставляет data-ic / ic() (inline-SVG)
+["gps","fromroute","mksos","sharegeo","openmap","copy","sms","dispatch_drone","enter_rescuer","enter_tourist","sw_to_rescuer","sw_to_tourist",
+ "role_tourist","role_rescuer","tour_card_title","take_drone","resolved_btn","stop_drone","quick_send"].forEach(k => {
+  for (const l of ["ru", "kk", "en"]) if (typeof L10N[l][k] === "string")
+    L10N[l][k] = L10N[l][k].replace(/^[\p{Extended_Pictographic}️‍\s]+/u, "").replace(/\s*→\s*$/, "");
+});
+/* иконки */
+const ic = (n, cls) => `<svg class="st-ic${cls ? " " + cls : ""}" aria-hidden="true"><use href="#i-${n}"/></svg>`;
+const RISK_IC = { red: "danger", yellow: "caution", green: "ok" };
+
+/* ======================= PLATFORM:core — онлайн-индикатор, rfetch+токен, исходящий ящик SOS, геолокация ======================= */
+let SERVER_OK = true, DEMO = false, HAS_3D = false;
+function updOnline() {
+  const el = $("stOnline"); if (!el) return;
+  let cls = "", key = "online";
+  if (!navigator.onLine) { cls = "off"; key = "offline"; } else if (!SERVER_OK) { cls = "srv"; key = "srv_down"; }
+  el.className = "st-online " + cls;
+  $("stOnlineTxt").textContent = T(key);
+  el.title = key === "online" ? "" : T("srv_down_long");
+}
+addEventListener("online", () => { updOnline(); obxFlush(); });
+addEventListener("offline", updOnline);
+
+/* --- токен смены: только sessionStorage (st_session), заголовок X-Shift-Token --- */
+function tokenExpMs(s) { const e = s && +s.exp; return e ? (e > 1e12 ? e : e * 1000) : 0; }
+function sessionExpired(msg) {
+  showAuthGate();
+  $("authErr").textContent = msg || T("auth_needed");
+  $("authErr").classList.remove("hidden");
+}
+async function rfetch(url, opts) {
+  opts = Object.assign({}, opts);
+  opts.headers = Object.assign({}, opts.headers || {}, SESSION && SESSION.token ? { "X-Shift-Token": SESSION.token } : {});
+  let res;
+  try { res = await fetch(url, opts); } catch (e) { SERVER_OK = false; updOnline(); throw e; }
+  SERVER_OK = true; updOnline();
+  if (res.status === 401) sessionExpired();
+  return res;
+}
+
+/* --- ASCII-транслит для SMS (как safetrip/sos.py:to_ascii) --- */
+const CYR_MAP = { а:"a",б:"b",в:"v",г:"g",д:"d",е:"e",ё:"e",ж:"zh",з:"z",и:"i",й:"y",к:"k",л:"l",м:"m",н:"n",о:"o",п:"p",р:"r",с:"s",т:"t",у:"u",ф:"f",х:"kh",ц:"ts",ч:"ch",ш:"sh",щ:"shch",ъ:"",ы:"y",ь:"",э:"e",ю:"yu",я:"ya",ә:"a",ғ:"g",қ:"k",ң:"n",ө:"o",ұ:"u",ү:"u",һ:"h",і:"i" };
+function toAscii(t) {
+  let o = "";
+  for (const ch of String(t || "")) {
+    const lo = ch.toLowerCase(), c = ch.charCodeAt(0);
+    if (Object.prototype.hasOwnProperty.call(CYR_MAP, lo)) { const m = CYR_MAP[lo]; o += (ch !== lo && m) ? m[0].toUpperCase() + m.slice(1) : m; }
+    else if (c >= 32 && c <= 126) o += ch; else o += " ";
+  }
+  return o.replace(/\s+/g, " ").trim();
+}
+function buildSosText(b) {
+  let ret = "";
+  if (b.return_deadline) { const m = String(b.return_deadline).match(/^\d{4}-(\d\d)-(\d\d)T(\d\d:\d\d)/); if (m) ret = ` RET ${m[2]}.${m[1]} ${m[3]}`; }
+  const head = `SOS ${b.lat.toFixed(5)},${b.lon.toFixed(5)} P${Math.trunc(b.people) || 1} ${toAscii(b.vehicle).slice(0, 14)} W${Math.round(b.water_l) || 0}L${ret} `;
+  return (head + toAscii(b.incident)).slice(0, 160).trimEnd();
+}
+function newUid() {
+  let r = "";
+  try { const b = new Uint8Array(4); crypto.getRandomValues(b); r = [...b].map(x => (x % 36).toString(36)).join(""); } catch { r = Math.random().toString(36).slice(2, 6).padEnd(4, "0"); }
+  return "inc_" + Date.now().toString(36) + "_" + r;
+}
+function safeCopy(text) {
+  if (navigator.clipboard && window.isSecureContext) return navigator.clipboard.writeText(text);
+  return new Promise((ok, no) => {   // http://LAN: clipboard API недоступен
+    try { const ta = document.createElement("textarea"); ta.value = text; ta.style.position = "fixed"; ta.style.opacity = "0"; document.body.appendChild(ta); ta.select(); const r = document.execCommand("copy"); ta.remove(); r ? ok() : no(); } catch (e) { no(e); }
+  });
+}
+
+/* --- исходящий ящик SOS (localStorage st_outbox): блок «SMS/Telegram/WhatsApp» строится ЛОКАЛЬНО и сразу --- */
+const OBX_KEY = "st_outbox", LAST_KEY = "st_last_sos", OBX_PERIOD_MS = 12000;
+const obxLoad = () => { try { const a = JSON.parse(localStorage.getItem(OBX_KEY) || "[]"); return Array.isArray(a) ? a : []; } catch { return []; } };
+const obxSave = (a) => { try { localStorage.setItem(OBX_KEY, JSON.stringify(a)); } catch {} };
+const lastSos = () => { try { return JSON.parse(localStorage.getItem(LAST_KEY) || "null"); } catch { return null; } };
+let CUR_SOS_UID = null, OBX_BUSY = false;
+const SOS_RT = {};   // uid -> {phase:'sending'|'idle'} (только в памяти)
+function obxPatch(uid, patch) {
+  const q = obxLoad(), i = q.findIndex(x => x.uid === uid);
+  if (i < 0) return null;
+  Object.assign(q[i], patch);
+  const it = q[i];
+  if (it.state === "sent") q.splice(i, 1);          // отправленное из очереди убираем, uid остаётся в st_last_sos
+  obxSave(q);
+  return it;
+}
+async function obxSendOne(it) {
+  const ctl = new AbortController(), to = setTimeout(() => ctl.abort(), 8000);
+  try {
+    const res = await fetch("/api/sos/send", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(it.body), signal: ctl.signal });
+    clearTimeout(to);
+    SERVER_OK = true; updOnline();
+    let r = null; try { r = await res.json(); } catch {}
+    if (res.ok && r && (r.sent || r.dispatch_id != null)) {
+      return { state: "sent", dispatch_id: r.dispatch_id, incident_uid: r.incident_uid || it.uid, neon_saved: !!r.neon_saved, sent_at: Date.now(), err: null };
+    }
+    if (res.status >= 400 && res.status < 500 && res.status !== 408 && res.status !== 429) return { state: "error", err: "HTTP " + res.status + (r && r.error ? " " + r.error : "") };
+    return { state: "queued", err: "HTTP " + res.status };
+  } catch (e) {
+    clearTimeout(to); SERVER_OK = false; updOnline();
+    return { state: "queued", err: "network" };
+  }
+}
+async function obxFlush(force) {
+  if (OBX_BUSY) return;
+  OBX_BUSY = true;
+  try {
+    for (const it of obxLoad().filter(x => x.state === "queued" || (force && x.state === "error"))) {
+      SOS_RT[it.uid] = { phase: "sending" }; renderSosState(it.uid);
+      const patch = await obxSendOne(it);
+      patch.tries = (it.tries || 0) + 1; patch.last_try = Date.now();
+      const upd = obxPatch(it.uid, patch);
+      SOS_RT[it.uid] = { phase: "idle" };
+      if (patch.state === "sent") {
+        const rec = Object.assign({}, it, patch);
+        try { localStorage.setItem(LAST_KEY, JSON.stringify({ uid: rec.uid, key: rec.key, ts: rec.ts, dispatch_id: rec.dispatch_id, sent_at: rec.sent_at, lat: rec.lat, lon: rec.lon, text: rec.text, neon_saved: rec.neon_saved })); } catch {}
+      }
+      renderSosState(it.uid, upd || Object.assign({}, it, patch));
+    }
+  } finally { OBX_BUSY = false; markSosPending(); renderSosLast(); }
+}
+setInterval(() => { if (obxLoad().some(x => x.state === "queued")) obxFlush(); }, OBX_PERIOD_MS);
+function markSosPending() {
+  const b = document.querySelector('#nav [data-s="sos"]');
+  if (b) b.classList.toggle("pending", obxLoad().some(x => x.state !== "sent"));
+}
+
+function sosStateHtml(it) {
+  const rt = SOS_RT[it.uid] || {};
+  const n = it.dispatch_id != null ? it.dispatch_id : it.uid.slice(-4);
+  if (it.state === "sent") return `<div class="sosstate sent">${ic("ok")}<div><b>${T("sos_sent")} · ${T("incident_no")} ${esc(n)}</b>${it.neon_saved === false ? "" : ""}<small>${T("sos_sent_sub")}</small></div></div>`;
+  if (rt.phase === "sending") return `<div class="sosstate sending">${ic("clock")}<div><b>${T("sos_sending")}</b></div></div>`;
+  if (it.state === "error") return `<div class="sosstate error">${ic("danger")}<div><b>${T("sos_err")} (${esc(it.err || "")})</b><small>${T("sos_queued_sub")}</small><button class="ghost solid" data-obx-retry="${esc(it.uid)}" style="margin-top:8px">${T("sos_retry")}</button></div></div>`;
+  return `<div class="sosstate queued">${ic("caution")}<div><b>${T("sos_queued")}</b><small>${T("sos_queued_sub")}</small>${it.tries ? `<small>${it.tries}× · ${new Date(it.last_try || Date.now()).toTimeString().slice(0, 5)}</small>` : ""}</div></div>`;
+}
+function renderSosState(uid, itOverride) {
+  if (uid !== CUR_SOS_UID) return;
+  const el = $("sosState"); if (!el) return;
+  const it = itOverride || obxLoad().find(x => x.uid === uid) || (lastSos() && lastSos().uid === uid && !lastSos().pending ? Object.assign({ state: "sent" }, lastSos()) : null);
+  if (!it) return;
+  el.innerHTML = sosStateHtml(it);
+  el.querySelectorAll("[data-obx-retry]").forEach(b => b.onclick = () => obxFlush(true));
+  if (it.state === "sent") setIncChip(it.dispatch_id != null ? it.dispatch_id : it.uid.slice(-4));
+}
+
+/* блок «SMS на 112 / Telegram / WhatsApp» — не зависит от сети и сервера */
+function renderSosBlock(it) {
+  CUR_SOS_UID = it.uid; SOS_BLOCK_KEY = $("lat").value + "|" + $("lon").value;
+  const shareText = `${it.text}\n${it.maps_url}`;
+  const tgUrl = `https://t.me/share/url?url=${encodeURIComponent(it.maps_url)}&text=${encodeURIComponent(it.text)}`;
+  const waUrl = `https://wa.me/?text=${encodeURIComponent(shareText)}`;
+  $("sosout").innerHTML = `
+    <div class="sent-card">
+      <div id="sosState" role="status" aria-live="polite"></div>
+      ${geoWarnHtml(it.src, it.acc)}
+      <div class="sent-head"><span>${ic("sos")} ${T("prepared")}</span><span>${esc(it.uid.slice(-9))}</span></div>
+      <div style="font-size:13px;font-weight:700"><a href="${esc(it.maps_url)}" target="_blank" rel="noopener" style="color:var(--navy-2)">${it.lat.toFixed(5)}, ${it.lon.toFixed(5)} · ${T("openmap")}</a></div>
+      <div class="sms">
+        <div style="font-family:inherit;font-size:12px;color:#BFDBFE">${T("prepared")} · ${it.text.length}/160</div>
+        <div class="bar"><i style="width:${it.text.length / 160 * 100}%"></i></div>
+        <div id="smstext">${esc(it.text)}</div>
+      </div>
+      ${it.body.return_deadline ? `<p style="font-size:12px;margin-top:8px;font-weight:700">${T("saved")}: ${esc(String(it.body.return_deadline).slice(0, 16).replace("T", " "))}</p>` : ""}
+      <a class="call112" href="tel:112">${ic("sos")} ${T("call112")}</a>
+      <div class="g2" style="margin-top:8px">
+        <a class="ghost solid" href="sms:112?body=${encodeURIComponent(shareText)}">${T("sms")}</a>
+        <button class="ghost" id="cp">${T("copy")}</button>
+      </div>
+      <div class="g2" style="margin-top:8px">
+        <a class="ghost" target="_blank" rel="noopener" href="${tgUrl}">Telegram</a>
+        <a class="ghost" target="_blank" rel="noopener" href="${waUrl}">WhatsApp</a>
+      </div>
+      <button class="cta" id="shareGeo" style="margin-top:8px;padding:11px;font-size:14px">${T("sharegeo")}</button>
+    </div>`;
+  $("cp").onclick = () => { safeCopy(shareText).then(() => { $("cp").textContent = T("copied"); }, () => { $("cp").textContent = "—"; }); };
+  $("shareGeo").onclick = async () => {
+    if (navigator.share) { try { await navigator.share({ title: "SafeTrip SOS", text: it.text, url: it.maps_url }); return; } catch {} }
+    safeCopy(shareText).then(() => { $("shareGeo").textContent = T("copied"); }, () => {});
+  };
+  renderSosState(it.uid, it); renderGeoNote();
+}
+
+function geoWarnHtml(src, acc) {
+  if (src === "gps") return `<div class="note-ok">${ic("ok")} ${T("geo_gps")}${acc ? ` · ${T("geo_acc")} ±${Math.round(acc)} м` : ""}</div>`;
+  const k = { ip: "geo_ip", route: "geo_route" }[src] || "geo_manual";
+  return `<div class="note-warn">${ic("caution")} ${T(k)}</div>`;
+}
+
+async function sendSos() {
+  const lat = $("lat").value === "" ? null : +$("lat").value, lon = $("lon").value === "" ? null : +$("lon").value;
+  if (lat == null || lon == null || !isFinite(lat) || !isFinite(lon)) { $("sosout").innerHTML = `<div class="warn">${T("needcoords")}</div>`; return; }
+  const body = { lat, lon, people: +$("sp").value || 1, vehicle: $("sv").value, water_l: +$("sw").value || 0, incident: $("inc").value, return_deadline: $("ret").value ? $("ret").value + ":00" : null };
+  if (body.return_deadline) localStorage.setItem("checkin", body.return_deadline);
+  // без дублей: тот же запрос в течение 5 мин → тот же uid (сервер идемпотентен по uid)
+  const key = [lat.toFixed(5), lon.toFixed(5), body.people, body.incident].join("|");
+  const q = obxLoad(), ls = lastSos();
+  let uid = null;
+  const same = q.find(x => x.key === key && Date.now() - x.ts < 300000);
+  if (same) uid = same.uid; else if (ls && ls.key === key && Date.now() - ls.ts < 300000) uid = ls.uid;
+  if (!uid) uid = newUid();
+  body.uid = uid; body.incident_uid = uid;
+  const it = { uid, ts: same ? same.ts : Date.now(), key, state: "queued", tries: 0, body, lat, lon, src: COORD_SRC, acc: GEO_ACC,
+               text: buildSosText(body), maps_url: `https://maps.google.com/?q=${lat.toFixed(5)},${lon.toFixed(5)}` };
+  if (!same) { q.push(it); obxSave(q); }
+  try { localStorage.setItem(LAST_KEY, JSON.stringify({ uid, key, ts: it.ts, lat, lon, text: it.text, pending: true, dispatch_id: (ls && ls.uid === uid) ? ls.dispatch_id : undefined })); } catch {}
+  renderSosBlock(same ? Object.assign({}, same, { src: COORD_SRC, acc: GEO_ACC }) : it);   // СРАЗУ, до сети
+  markSosPending();
+  obxFlush(true);
+}
+
+/* --- геолокация: честный источник координат --- */
+let COORD_SRC = "none", GEO_ACC = null, GEO_FAIL = "", SOS_BLOCK_KEY = "";
+function renderGeoNote() {
+  const el = $("geoNote"); if (!el) return;
+  let h = "";
+  const blk = document.querySelector("#sosout .sent-card");            // блок SOS уже показывает своё предупреждение
+  if (blk && $("lat").value + "|" + $("lon").value === SOS_BLOCK_KEY && !GEO_FAIL) { el.innerHTML = ""; return; }
+  if (COORD_SRC === "none") h = `<div class="note-warn">${ic("caution")} ${T("geo_none")}</div>`;
+  else h = geoWarnHtml(COORD_SRC, GEO_ACC);
+  if (GEO_FAIL) h += `<div class="note-warn">${ic("caution")} ${esc(GEO_FAIL)}</div>`;
+  el.innerHTML = h;
+}
+async function detectGps() {
+  GEO_FAIL = "";
+  const insecure = !window.isSecureContext;
+  const fail = (code, hint) => {
+    GEO_FAIL = (insecure ? T("geo_fail_insecure") : (code === 1 ? T("geo_fail_denied") : (navigator.geolocation ? T("geo_fail_none") : T("geo_fail_nogeo")))) + (hint ? " " + hint : "");
+    renderGeoNote();
+  };
+  const viaServer = async (code) => {
+    try {
+      const r = await (await fetch("/api/locate")).json();
+      if (r && r.ok !== false && r.lat != null && r.lon != null && r.source !== "fallback" && r.error !== "no_browser_geo") { setSosCoords(r.lat, r.lon, "ip"); return; }
+      fail(code, r && r.hint ? String(r.hint) : "");
+    } catch { fail(code, ""); }
+  };
+  if (navigator.geolocation && !insecure) {
+    navigator.geolocation.getCurrentPosition(
+      p => { GEO_ACC = p.coords.accuracy; setSosCoords(p.coords.latitude, p.coords.longitude, "gps"); },
+      e => viaServer(e && e.code), { enableHighAccuracy: true, timeout: 8000, maximumAge: 15000 });
+  } else await viaServer(0);
+}
+
+/* ======================= PLATFORM:инцидент — шапка, 3D-ссылки, /api/incidents ======================= */
+let CUR_INC_N = null, INCS = [], INC_BY_SOS = {};
+function setIncChip(n) {
+  CUR_INC_N = (n == null || n === "") ? null : n;
+  const c = $("incChip"); if (!c) return;
+  if (CUR_INC_N == null) { c.classList.add("hidden"); return; }
+  c.textContent = `${T("incident")} № ${CUR_INC_N}`; c.classList.remove("hidden");
+}
+function renderRole() {
+  if (!SESSION) return;
+  const r = SESSION.role === "rescuer";
+  $("roleWho").innerHTML = `${ic(r ? "drone" : "compass")} <b>${T(r ? "role_rescuer_lbl" : "role_tourist_lbl")}</b> · ${esc(SESSION.name || "")}`;
+  setIncChip(CUR_INC_N);
+}
+function fmtClock(ms) { return new Date(ms).toTimeString().slice(0, 5); }
+async function renderSosLast() {
+  const el = $("sosLast"); if (!el) return;
+  const ls = lastSos();
+  if (!ls || ls.pending || (CUR_SOS_UID === ls.uid && $("sosout").innerHTML)) { el.innerHTML = ""; return; }
+  let st = "";
+  try { const r = await fetch(`/api/incidents/${encodeURIComponent(ls.uid)}`); if (r.ok) { const j = await r.json(); const s = (j.incident || j).status; if (s) st = L10N[lang]["inc_st_" + s] || s; } } catch {}
+  el.innerHTML = `<div class="note-ok">${ic("ok")} ${T("sos_last")}: ${T("incident_no")} ${esc(ls.dispatch_id != null ? ls.dispatch_id : ls.uid.slice(-4))}${ls.sent_at ? " · " + fmtClock(ls.sent_at) : ""}${st ? ` · ${T("sos_last_status")}: ${esc(st)}` : ""}</div>`;
+}
+function restoreSosView() {
+  if ($("sosout").innerHTML) return;
+  const pend = obxLoad().filter(x => x.state !== "sent").pop();
+  if (pend) { if (!$("lat").value && !$("lon").value) { COORD_SRC = pend.src || "manual"; GEO_ACC = pend.acc || null; setSosCoords(pend.lat, pend.lon, COORD_SRC); } renderSosBlock(pend); }
+}
+
+/* --- 3D (/3d/): кнопки скрыты, если 3D не раздаётся (флаг /api/meta three_d|has_3d либо HEAD /3d/) --- */
+async function detect3d() {
+  if (META && typeof META.three_d === "boolean") return META.three_d;
+  if (META && typeof META.has_3d === "boolean") return META.has_3d;
+  try { const r = await fetch("/3d/", { method: "HEAD" }); return r.ok; } catch { return false; }
+}
+function b64url(obj) {
+  const bytes = new TextEncoder().encode(JSON.stringify(obj)); let bin = "";
+  bytes.forEach(b => bin += String.fromCharCode(b));
+  return btoa(bin).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+}
+function hoursSince(iso) { const t = Date.parse(iso); if (!t) return 3; return Math.min(12, Math.max(1, Math.round((Date.now() - t) / 1800000) / 2)); }
+function url3dLost(lat, lon, hours, uid) {
+  const q = new URLSearchParams({ mode: "lost", lat: (+lat).toFixed(5), lon: (+lon).toFixed(5), h: String(hours) });
+  if (uid) q.set("inc", uid);
+  return "/3d/?" + q.toString();
+}
+function url3dRoute(r) {
+  const nodes = (r.trip && r.trip.nodes) || [];
+  const trip = {
+    v: 1, nodes, pts: nodes.map(id => { const p = place(id); return p ? { id, lat: p.lat, lon: p.lon } : { id }; }),
+    risk: r.risk, start_at: r.trip && r.trip.start_at,
+    factors: (r.factors || []).map(f => ({ code: f.code, day: f.day, evidence: f.evidence }))
+  };
+  return "/3d/?mode=route&trip=" + b64url(trip);
+}
+function pendingIncFlash() {
+  const uid = sessionStorage.getItem("pending_inc"); if (!uid) return;
+  const card = document.querySelector(`[data-uid="${CSS.escape(uid)}"]`);
+  if (card) { sessionStorage.removeItem("pending_inc"); goRescuer("rsos"); card.scrollIntoView({ block: "center" }); card.classList.add("flash"); setTimeout(() => card.classList.remove("flash"), 2500); }
+}
+
+async function loadIncidents() {
+  try {
+    const res = await rfetch("/api/incidents");
+    if (!res.ok) return;
+    const j = await res.json();
+    INCS = Array.isArray(j) ? j : (j.incidents || []);
+    INC_BY_SOS = {};
+    INCS.forEach(i => { if (i.sos_id != null) INC_BY_SOS[i.sos_id] = i; });
+  } catch {}
+}
+const alertUid = (a) => a.incident_uid || (INC_BY_SOS[a.id] || {}).uid || "";
+async function ensureUid(a) {
+  let uid = alertUid(a); if (uid) return uid;
+  uid = newUid();
+  const res = await rfetch("/api/incidents", { method: "POST", headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ uid, kind: "sos", lat: a.lat, lon: a.lon, people: a.people, vehicle: a.vehicle, note: a.incident }) });
+  if (!res.ok) throw new Error("HTTP " + res.status);
+  INC_BY_SOS[a.id] = { uid, sos_id: a.id };
+  return uid;
+}
+
+/* ======================= PLATFORM:ячейки — план поиска (esp32cam), отметки «Лечу / Готово / Пропустить» ======================= */
+let PLAN = null, CELL_LOCAL = {}, PLAN_HTML = "", PLAN_OPEN = new Set([0]);
+const CELL_STYLE = {
+  pending: { color: "#5B6776", weight: 1.5, dashArray: "4 4", fillColor: "#5B6776", fillOpacity: 0.08 },
+  flying:  { color: "#1560A8", weight: 3.5, fillColor: "#1560A8", fillOpacity: 0.32 },
+  done:    { color: "#1E7A46", weight: 2, fillColor: "#1E7A46", fillOpacity: 0.38 },
+  skipped: { color: "#B97F00", weight: 2, dashArray: "2 6", fillColor: "#F2A900", fillOpacity: 0.16 }
+};
+const CELL_IC = { pending: "clock", flying: "drone", done: "ok", skipped: "caution" };
+const normState = (s) => ({ start: "flying", skip: "skipped", fly: "flying" }[s] || s);
+function serverCellStates() {
+  const c = DRONE_STATE && DRONE_STATE.cells, out = {};
+  if (!c) return out;
+  if (Array.isArray(c)) c.forEach(x => { const id = x.cell_id ?? x.id ?? x.cell, st = x.state ?? x.action; if (id != null && st) out[id] = normState(st); });
+  else if (typeof c === "object") Object.entries(c).forEach(([id, v]) => { const st = typeof v === "string" ? v : (v && (v.state || v.action)); if (st) out[id] = normState(st); });
+  return out;
+}
+function cellStates() { return Object.assign({}, serverCellStates(), CELL_LOCAL); }
+const planCells = () => ((PLAN && PLAN.data && PLAN.data.cells) || []).slice().sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
+const planCell = (id) => planCells().find(c => String(c.id) === String(id));
+const boxAround = (lat, lon, halfM) => { const dl = halfM / 111320, dn = halfM / (111320 * Math.cos(lat * Math.PI / 180)); return [[lat - dl, lon - dn], [lat + dl, lon + dn]]; };
+const fmtAge = (s) => s == null ? "" : (s < 90 ? `${Math.round(s)} ${T("sec")}` : `${Math.round(s / 60)} ${T("min")}`);
+
+async function openPlan(a) {
+  setIncChip(a.id);
+  goRescuer("rdrone");
+  $("droneSosSelect").value = String(a.id);
+  $("droneLat").value = Number(a.lat).toFixed(5); $("droneLon").value = Number(a.lon).toFixed(5);
+  PLAN = { sosId: a.id, num: a.id, lat: a.lat, lon: a.lon, status: "loading", data: null, fitted: false };
+  CELL_LOCAL = {}; PLAN_HTML = "";
+  renderPlanPanel(); renderDroneMapOnly();
+  try {
+    const uid = await ensureUid(a); PLAN.uid = uid;
+    const res = await rfetch(`/api/incidents/${encodeURIComponent(uid)}/cells?radius_m=150&profile=esp32cam`);
+    const j = await res.json().catch(() => ({}));
+    if (!res.ok || !Array.isArray(j.cells)) throw new Error(j.error || ("HTTP " + res.status));
+    PLAN.data = j; PLAN.status = "ok";
+  } catch (e) {
+    if (e && e.message && /Failed to fetch|NetworkError|Load failed/i.test(e.message)) PLAN.err = T("cant_connect"); else PLAN.err = String((e && e.message) || e);
+    PLAN.status = "error";
+  }
+  renderPlanPanel(); renderDroneMapOnly();
+}
+function closePlan() { PLAN = null; CELL_LOCAL = {}; PLAN_HTML = ""; $("planPanel").innerHTML = ""; renderDroneMapOnly(); }
+
+function renderPlanPanel() {
+  const box = $("planPanel"); if (!box) return;
+  const want = PLAN ? "320px" : "";
+  if ($("droneMap").style.height !== want) { $("droneMap").style.height = want; if (DRONE_MAP) DRONE_MAP.invalidateSize({ animate: false }); }
+  if (!PLAN) { if (box.innerHTML) box.innerHTML = ""; return; }
+  let html = `<div class="drone-box plan"><div class="prow"><b style="font-size:16px">${ic("drone")} ${T("plan_title")} · ${T("incident")} № ${esc(PLAN.num)}</b><button class="ghost" data-plan-close="1">${T("plan_close")}</button></div>`;
+  if (PLAN.status === "loading") html += `<p class="pdesc">${T("plan_loading")}</p>`;
+  else if (PLAN.status === "error") html += `<div class="note-bad">${ic("danger")} ${T("plan_err")}: ${esc(PLAN.err || "")}</div>`;
+  else {
+    const d = PLAN.data, cov = d.coverage || {}, cells = planCells(), st = cellStates();
+    const bats = Array.isArray(d.batteries) ? d.batteries.length : (+d.batteries || 0);
+    const groups = {};
+    cells.forEach(c => { (groups[c.battery ?? 0] = groups[c.battery ?? 0] || []).push(c); });
+    const keys = Object.keys(groups).sort((a, b) => a - b);
+    const zeroBased = keys.length && +keys[0] === 0;
+    const nBat = bats || keys.length;
+    const done = cells.filter(c => st[c.id] === "done").length;
+    html += `<p class="plan-sum">${esc(T("plan_sum")({ n: nBat, r: cov.radius_m ?? 150, cells: cov.cells_total ?? cells.length, perb: cov.cells_per_battery ?? "—", r1: cov.covered_by_one_battery_radius_m ?? "—" }))}</p>`;
+    html += `<div class="plan-cov"><b>${esc(T("plan_cov")(done, cells.length, cells.length ? Math.round(done / cells.length * 100) : 0))}</b><div class="bar plan-bar"><i style="width:${cells.length ? done / cells.length * 100 : 0}%"></i></div></div>`;
+    html += `<p class="note-warn">${ic("caution")} ${T("plan_cov_note")}</p>`;
+    html += `<div class="plan-legend">${["pending", "flying", "done", "skipped"].map(s => `<span class="cl ${s}">${ic(CELL_IC[s])} ${T("cs_" + s)}</span>`).join("")}<span class="cl est">${T("est_zone")}</span></div>`;
+    if (!(DRONE_STATE && DRONE_STATE.active_mission)) html += `<p class="note-warn">${ic("caution")} ${T("plan_no_mission")}</p>`;
+    if (PLAN.err2) html += `<div class="note-bad">${ic("danger")} ${esc(PLAN.err2)}</div>`;
+    const dis = (DRONE_STATE && DRONE_STATE.active_mission) ? "" : "disabled";
+    keys.forEach((k, bi) => {
+      const rows = groups[k].map(c => {
+        const s = st[c.id] || "pending";
+        return `<div class="cellrow ${s}" data-row="${esc(c.id)}"><span class="cid">${esc(c.id)}</span><span class="cst">${ic(CELL_IC[s])} ${T("cs_" + s)}</span>` +
+          [["flying", "act_fly"], ["done", "act_done"], ["skipped", "act_skip"]].map(([x, lk]) => `<button class="ghost${s === x ? " solid" : ""}" ${dis} aria-pressed="${s === x}" data-cell="${esc(c.id)}" data-act="${x}">${T(lk)}</button>`).join("") + `</div>`;
+      }).join("");
+      const meta = Array.isArray(d.batteries) && d.batteries[bi] && typeof d.batteries[bi] === "object" ? d.batteries[bi] : {};
+      const mins = meta.minutes ?? meta.flight_min ?? meta.duration_min ?? meta.time_min;
+      html += `<details data-bat="${bi}" ${PLAN_OPEN.has(bi) ? "open" : ""}><summary>${T("bat")} ${+k + (zeroBased ? 1 : 0)} · ${groups[k].length} ${T("cells_n")}${mins ? ` · ≈${esc(mins)} ${T("min")}` : ""}</summary>${rows}</details>`;
+    });
+    const asm = d.assumptions;
+    if (asm) {
+      const lines = Array.isArray(asm) ? asm.map(String) : (typeof asm === "object" ? Object.entries(asm).map(([k2, v]) => `${k2}: ${typeof v === "object" ? JSON.stringify(v) : v}`) : [String(asm)]);
+      html += `<details class="plan-asm"><summary>${T("plan_assump")}</summary><ul>${lines.map(l => `<li>${esc(l)}</li>`).join("")}</ul>${d.note ? `<p>${esc(d.note)}</p>` : ""}</details>`;
+    } else if (d.note) html += `<p class="note" style="margin-top:8px">${esc(d.note)}</p>`;
+  }
+  html += `</div>`;
+  if (html !== PLAN_HTML) { PLAN_HTML = html; box.innerHTML = html; }
+}
+document.addEventListener("click", (e) => {
+  const t = e.target.closest && e.target.closest("[data-cell],[data-plan-close]");
+  if (!t) return;
+  if (t.dataset.planClose) return closePlan();
+  cellAction(t.dataset.cell, t.dataset.act);
+});
+document.addEventListener("toggle", (e) => {
+  const d = e.target; if (!d.dataset || d.dataset.bat == null) return;
+  d.open ? PLAN_OPEN.add(+d.dataset.bat) : PLAN_OPEN.delete(+d.dataset.bat);
+}, true);
+async function cellAction(cid, state) {
+  const m = DRONE_STATE && DRONE_STATE.active_mission;
+  if (!m || !PLAN) return;
+  const was = CELL_LOCAL[cid]; CELL_LOCAL[cid] = state; PLAN.err2 = ""; renderPlanPanel(); renderDroneMapOnly();
+  try {
+    const res = await rfetch(`/api/drone/missions/${m.id}/cell`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ cell_id: cid, state }) });
+    const j = await res.json().catch(() => ({}));
+    if (!res.ok || j.ok === false) throw new Error(j.error || ("HTTP " + res.status));
+    await loadDroneState();
+    delete CELL_LOCAL[cid];                 // дальше состояние берётся с сервера
+  } catch (err) {
+    if (was === undefined) delete CELL_LOCAL[cid]; else CELL_LOCAL[cid] = was;
+    PLAN.err2 = `${T("cell_failed")} ${cid}: ${(err && err.message) || err}`;
+  }
+  renderPlanPanel(); renderDroneMapOnly();
+}
+
+/* рисование на карте дрона: ячейки (по состоянию), «зона вероятного нахождения (оценка)», находки */
+function drawPlanOnMap() {
+  if (!PLAN || PLAN.status !== "ok" || !DRONE_LAYER) return;
+  const st = cellStates(), all = [];
+  planCells().forEach(c => {
+    if (!c.bounds) return;
+    const s = st[c.id] || "pending";
+    const r = L.rectangle(c.bounds, Object.assign({ interactive: true }, CELL_STYLE[s])).addTo(DRONE_LAYER);
+    const z = DRONE_MAP.getZoom(), lbl = String(c.id);
+    r.bindTooltip(z >= 17 ? lbl : lbl.replace(/^\D+/, ""), { permanent: true, direction: "center", className: "cell-lbl " + s });   // при мелком масштабе — только номер
+    r.on("click", () => { const row = document.querySelector(`[data-row="${CSS.escape(String(c.id))}"]`); if (row) { const det = row.closest("details"); if (det) det.open = true; row.scrollIntoView({ block: "center" }); row.classList.add("flash"); setTimeout(() => row.classList.remove("flash"), 1800); } });
+    all.push(c.bounds[0], c.bounds[1]);
+  });
+  if (all.length && !PLAN.fitted) { PLAN.fitted = true; DRONE_MAP.invalidateSize({ animate: false }); DRONE_MAP.fitBounds(L.latLngBounds(all), { padding: [16, 16], maxZoom: 18, animate: false }); }
+}
+function missionCenter() {
+  const a = DRONE_STATE && DRONE_STATE.active_mission;
+  if (a && a.target_lat != null && a.target_lon != null) return [+a.target_lat, +a.target_lon];
+  return null;
+}
+/* Положение находки: ячейка (прямоугольник) либо «положение неизвестно» (штриховая рамка), НЕ точка */
+function findLoc(m) {
+  const kind = m.loc_kind || (m.cell_id != null ? "cell" : "unknown");
+  if (kind === "cell" && m.cell_id != null) {
+    const c = planCell(m.cell_id), size = (c && c.size_m) || 40;
+    let b = c && c.bounds;
+    if (!b && m.lat != null && m.lon != null) b = boxAround(+m.lat, +m.lon, size / 2);
+    return { kind: "cell", bounds: b, est: false, size, cellId: m.cell_id };
+  }
+  if (kind === "ip_stub") return { kind, bounds: null, est: true };
+  const c = kind === "sector_center" && m.lat != null && m.lon != null ? [+m.lat, +m.lon] : missionCenter();
+  return { kind, bounds: c ? boxAround(c[0], c[1], 40) : null, est: true };
+}
+function findLabel(m, g) {
+  if (g.kind === "cell") {
+    const age = m.marked_age_s ?? (m.location && m.location.marked_age_s);
+    return T("find_in_cell")(g.cellId, Math.round(g.size * 0.7071), age != null ? fmtAge(age) : "");
+  }
+  return g.kind === "ip_stub" ? T("find_ip") : T("find_unknown");
+}
+const isOfflineProv = (p) => /offline|color|colour|hsv|цвет|local|офлайн/i.test(String(p || ""));
+function provLabel(p) { return isOfflineProv(p) ? `${T("prov_offline")}` : `${T("prov_cloud")}${p ? " · " + esc(p) : ""}`; }
+function drawFinds() {
+  const FC = "#7B3FA3";
+  ((DRONE_STATE && DRONE_STATE.matches) || []).forEach(m => {
+    const g = findLoc(m); if (!g.bounds) return;
+    L.rectangle(g.bounds, { color: "#FFFFFF", weight: 7, fill: false, interactive: false }).addTo(DRONE_LAYER);
+    const r = L.rectangle(g.bounds, g.est ? { color: FC, weight: 3, dashArray: "8 6", fillColor: FC, fillOpacity: 0.04 } : { color: FC, weight: 3.5, fillColor: FC, fillOpacity: 0.22 }).addTo(DRONE_LAYER);
+    r.bindTooltip(`#${m.id}: ${findLabel(m, g)}`, { sticky: true });
+  });
+}
+
 /* ---------------- navigation ---------------- */
 const SCREENS = ["trip", "places", "sos", "ask"];
 const RESCUER_SCREENS = ["rsos", "rdrone"];
@@ -812,7 +1609,7 @@ function go(name) {
   document.querySelectorAll("#nav button").forEach(b => b.classList.toggle("on", b.dataset.s === name));
   $("nglide").style.transform = `translateX(${Math.max(0, SCREENS.indexOf(name)) * 100}%)`;
   if (name === "trip" && MAP) setTimeout(() => MAP.invalidateSize(), 80);
-  if (name === "sos") { renderRelay(); setTimeout(() => { if (SOS_MAP) SOS_MAP.invalidateSize(); }, 90); }
+  if (name === "sos") { renderRelay(); renderGeoNote(); restoreSosView(); renderSosLast(); setTimeout(() => { if (SOS_MAP) SOS_MAP.invalidateSize(); }, 90); }
 }
 function goRescuer(name) {
   ALL_SCREENS.forEach(s => $("s-" + s).classList.toggle("on", s === name));
@@ -837,7 +1634,11 @@ $("veil").onclick = closeSheet; $("grab").onclick = closeSheet;
 /* ---------------- i18n ---------------- */
 function applyLang() {
   document.documentElement.lang = lang;
-  document.querySelectorAll("[data-t]").forEach(el => el.textContent = T(el.dataset.t));
+  document.querySelectorAll("[data-t]").forEach(el => {
+    const tx = T(el.dataset.t);
+    if (el.dataset.ic) el.innerHTML = ic(el.dataset.ic) + "<span>" + esc(tx) + "</span>"; else el.textContent = tx;   // PLATFORM:icons
+  });
+  updOnline(); renderGeoNote();
   $("q").placeholder = T("search"); $("qi").placeholder = T("ask");
   if ($("droneDesc")) $("droneDesc").placeholder = T("desc_ph");
   document.querySelectorAll("#lang button").forEach(b => b.classList.toggle("on", b.dataset.l === lang));
@@ -852,6 +1653,7 @@ function applyLang() {
     fillSelects(); renderQuick(); renderTypes(); renderPlaces(); renderAsks(); drawMap(); renderRelay();
     if ($("chat").children.length === 0) botSay(T("hello"));
     if (SESSION) {
+      renderRole(); renderPlanPanel();
       $("quickSwitchBtn").textContent = SESSION.role === "rescuer" ? T("sw_to_tourist") : T("sw_to_rescuer");
       if (SESSION.role === "rescuer") {
         renderRescueSos();
@@ -1077,7 +1879,28 @@ async function check() {
 }
 $("check").onclick = check;
 
-function fmtEv(ev) { return Object.entries(ev).map(([k, v]) => `<i>${esc(k)}: ${esc(v)}</i>`).join(""); }
+const EV = {
+  no_coverage_km: { ru: "Без связи", kk: "Байланыссыз", en: "No signal", f: v => `${v} ${T("kmh")}` },
+  drive_min: { ru: "В пути", kk: "Жолда", en: "Driving", f: v => T("hm")(Math.floor(v / 60), v % 60) },
+  drive: { ru: "Привод", kk: "Жетек", en: "Drive", f: v => String(v).toUpperCase() },
+  requires_4wd: { ru: "Нужен 4WD", kk: "4WD қажет", en: "4WD needed", f: () => "" },
+  rain_72h_mm: { ru: "Дождь за 72 ч", kk: "72 сағ. жаңбыр", en: "Rain, 72 h", f: v => `${v} ${{ ru: "мм", kk: "мм", en: "mm" }[lang]}` },
+  vehicles: { ru: "Машин", kk: "Көлік", en: "Vehicles", f: v => String(v) },
+  gust_m_s: { ru: "Порывы ветра", kk: "Жел екпіні", en: "Gusts", f: v => `${v} ${{ ru: "м/с", kk: "м/с", en: "m/s" }[lang]}` },
+  zone: { ru: "Зона", kk: "Аймақ", en: "Zone", f: v => ({ restricted: { ru: "закрытая", kk: "жабық", en: "restricted" }, listed: { ru: "по списку", kk: "тізім бойынша", en: "listed" } }[v] || { ru: v, kk: v, en: v })[lang] },
+  cliff_dist_m: { ru: "До обрыва", kk: "Жарға дейін", en: "To the cliff", f: v => `${v} ${{ ru: "м", kk: "м", en: "m" }[lang]}` },
+  temp_c: { ru: "Температура", kk: "Температура", en: "Temperature", f: v => `${v}°C` },
+  water_l_per_person_day: { ru: "Воды на человека в день", kk: "Адамға күніне су", en: "Water per person/day", f: v => `${v} ${{ ru: "л", kk: "л", en: "L" }[lang]}` },
+};
+const EV_HIDE = new Set(["place", "day"]);
+function fmtEv(ev) {
+  return Object.entries(ev).filter(([k]) => !EV_HIDE.has(k)).map(([k, v]) => {
+    const m = EV[k];
+    if (!m) return `<i>${esc(k)}: ${esc(v)}</i>`;
+    const val = m.f(v);
+    return `<i>${esc(m[lang])}${val ? ": " + esc(val) : ""}</i>`;
+  }).join("");
+}
 function renderResult(r, open) {
   if (r.status !== "ok") {
     const html = `<div class="verdict"><span class="tag">${T("insuff")}</span><p style="margin-top:10px;font-size:14px">${T("missing")}: ${esc((r.missing || []).join(", "))}</p></div>`;
@@ -1089,20 +1912,21 @@ function renderResult(r, open) {
   const facs = r.factors.length ? r.factors.map((f, i) => `
       <div class="fac ${["fuel_gap", "sor_wet", "vehicle_mismatch"].includes(f.code) ? "red" : ""}" style="animation-delay:${i * .06}s">
         <div class="t">${esc(FACTOR_TITLE[f.code][lang])}</div><p>${esc(f.text[lang])}</p>
-        <div class="ev"><i>${esc(f.segment)}</i><i>${T("day")} ${f.day}</i>${fmtEv(f.evidence)}</div></div>`).join("") : `<p style="font-size:14px">${T("nofac")}</p>`;
+        <div class="ev"><i>${T("day")} ${f.day}</i>${fmtEv(f.evidence)}</div></div>`).join("") : `<p style="font-size:14px">${T("nofac")}</p>`;
   const mits = r.mitigations.map((m, i) => `<div class="mit" style="animation-delay:${i * .05}s">${esc(m.text[lang])}</div>`).join("");
   const alt = r.safe_alternative;
   const altHtml = alt ? `<h3>${T("altroute")}</h3>
     <div class="fac" style="border-color:var(--navy-2);background:var(--tint)">
-      <div class="prow"><span class="t">${alt.nodes.map(pname).map(esc).join(" → ")}</span><span class="tag">${T(alt.risk)}</span></div>
+      <div class="prow"><span class="t">${alt.nodes.map(pname).map(esc).join(" → ")}</span><span class="tag t-${alt.risk}">${ic(RISK_IC[alt.risk] || "ok")}${T(alt.risk)}</span></div>
       <p>${alt.distance_km} ${T("kmh")} · ${T("hm")(Math.floor(alt.drive_min / 60), alt.drive_min % 60)}</p>
       <div style="margin-top:10px"><button class="ghost solid" id="useAlt">${T("applyalt")}</button></div>
     </div>` : "";
   const html = `
-    <div class="verdict ${r.risk}"><span class="tag">${T(r.risk)}</span>
+    <div class="verdict ${r.risk}"><span class="tag">${ic(RISK_IC[r.risk] || "ok")}${T(r.risk)}</span>
       <div class="stats"><div class="stat"><small>${T("dist")}</small><span>${km.toFixed(1)} ${T("kmh")}</span></div>
       <div class="stat"><small>${T("time")}</small><span>${T("hm")(Math.floor(mins / 60), mins % 60)}</span></div>
       <div class="stat"><small>${T("arr")}</small><span>${arr}</span></div></div></div>
+    ${HAS_3D ? `<a class="cta link3d" id="view3d" href="${esc(url3dRoute(r))}" target="_blank" rel="noopener">${T("view3d")}</a>` : ""}
     ${altHtml}
     <h3>${T("legs")}</h3>${legs}
     <h3>${T("factors")}</h3>${facs}
@@ -1144,7 +1968,7 @@ function renderPlaces() {
       ${p.fields.rules ? `<div class="rules">${esc(p.fields.rules[lang])}</div>` : ""}
       ${p.fields.hours ? `<div class="pdesc" style="font-size:12px"><b>${T("hours")}:</b> ${esc(p.fields.hours[lang])}</div>` : ""}
       ${p.fields.phone ? `<div class="pdesc" style="font-size:12px"><b>${T("phone")}:</b> ${esc(p.fields.phone[lang])}</div>` : ""}
-      <div class="prow" style="margin-top:12px"><span style="font-size:11px;color:var(--muted)">${p.lat.toFixed(3)}, ${p.lon.toFixed(3)}</span><button class="ghost" data-go="${p.id}">${T("openroute")} →</button></div>
+      <div class="prow" style="margin-top:12px"><span style="font-size:12px;color:var(--muted)">${p.lat.toFixed(3)}, ${p.lon.toFixed(3)}</span><button class="ghost" data-go="${p.id}">${T("openroute")} →</button></div>
     </div>`).join("");
   $("plist").querySelectorAll("[data-go]").forEach(b => b.onclick = () => { SHOW_VIA = false; $("viaRow").style.display = "none"; $("toggleVia").textContent = T("addvia"); $("from").value = "aktau"; $("to").value = b.dataset.go; LAST = null; renderQuick(); drawMap(); go("trip"); });
 }
@@ -1154,9 +1978,10 @@ $("q").oninput = renderPlaces;
 function initSosMap() {
   SOS_MAP = L.map("sosMap", { center: [43.6532, 51.1975], zoom: 8, minZoom: 6, maxZoom: 17, attributionControl: false, zoomControl: false });
   L.tileLayer("/tiles/{z}/{x}/{y}.jpg?v=2", { minZoom: 6, maxZoom: 17, keepBuffer: 4 }).addTo(SOS_MAP);
-  SOS_MAP.on("click", (ev) => setSosCoords(ev.latlng.lat, ev.latlng.lng));
+  SOS_MAP.on("click", (ev) => setSosCoords(ev.latlng.lat, ev.latlng.lng, "map"));
 }
-function setSosCoords(lat, lon) {
+function setSosCoords(lat, lon, src) {
+  COORD_SRC = src || "manual"; if (COORD_SRC !== "gps") GEO_ACC = null; GEO_FAIL = ""; renderGeoNote();
   $("lat").value = Number(lat).toFixed(5);
   $("lon").value = Number(lon).toFixed(5);
   if (SOS_MAP) {
@@ -1171,69 +1996,15 @@ function renderRelay() {
   $("relay").innerHTML = `${T("relay")}:<br>${t.nodes.map(pname).map(esc).join(" → ")} · ${t.start_at.slice(0, 16).replace("T", " ")}${ret ? `<br>${T("checkin")}: ${ret.replace("T", " ")}` : ""}`;
 }
 $("ret").onchange = renderRelay;
-$("lat").onchange = () => { if ($("lat").value && $("lon").value) setSosCoords(+$("lat").value, +$("lon").value); };
-$("lon").onchange = () => { if ($("lat").value && $("lon").value) setSosCoords(+$("lat").value, +$("lon").value); };
-$("gps").onclick = async () => {
-  const fallback = async () => {
-    const r = await (await fetch("/api/locate")).json();
-    setSosCoords(r.lat, r.lon);
-  };
-  if (navigator.geolocation) {
-    navigator.geolocation.getCurrentPosition(
-      p => setSosCoords(p.coords.latitude, p.coords.longitude),
-      () => fallback(),
-      { enableHighAccuracy: true, timeout: 3500 }
-    );
-  } else {
-    await fallback();
-  }
-};
+$("lat").onchange = () => { if ($("lat").value && $("lon").value) setSosCoords(+$("lat").value, +$("lon").value, "manual"); };
+$("lon").onchange = () => { if ($("lat").value && $("lon").value) setSosCoords(+$("lat").value, +$("lon").value, "manual"); };
+$("gps").onclick = detectGps;
 $("fromroute").onclick = () => {
   const p = place(LAST && LAST.status === "ok" ? LAST.trip.nodes.slice(-1)[0] : $("to").value);
-  if (p) setSosCoords(p.lat, p.lon);
+  if (p) setSosCoords(p.lat, p.lon, "route");
 };
-$("mk").onclick = async () => {
-  const lat = $("lat").value === "" ? null : +$("lat").value, lon = $("lon").value === "" ? null : +$("lon").value;
-  const body = { lat, lon, people: +$("sp").value, vehicle: $("sv").value, water_l: +$("sw").value, incident: $("inc").value, return_deadline: $("ret").value ? $("ret").value + ":00" : null };
-  const r = await (await fetch("/api/sos/send", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) })).json();
-  if (!r.ready) { $("sosout").innerHTML = `<div class="warn">${T("needcoords")}</div>`; return; }
-  if (body.return_deadline) localStorage.setItem("checkin", body.return_deadline);
-  const shareText = `${r.text}\n${r.maps_url}`;
-  const tgUrl = `https://t.me/share/url?url=${encodeURIComponent(r.maps_url)}&text=${encodeURIComponent(r.text)}`;
-  const waUrl = `https://wa.me/?text=${encodeURIComponent(shareText)}`;
-  $("sosout").innerHTML = `
-    <div class="sent-card">
-      <div class="sent-head">
-        <span>✓ ${T("senttitle")} (#${r.dispatch_id})</span>
-        <span>${r.neon_saved ? "DB ✓" : "Local ✓"}</span>
-      </div>
-      <div style="font-size:13px;font-weight:700"><a href="${esc(r.maps_url)}" target="_blank" style="color:var(--navy-2)">${lat.toFixed(5)}, ${lon.toFixed(5)} · ${T("openmap")}</a></div>
-      <div class="sms">
-        <div style="font-family:inherit;font-size:12px;color:#BFDBFE">${T("prepared")} · ${r.length}/160</div>
-        <div class="bar"><i style="width:${r.length / 160 * 100}%"></i></div>
-        <div id="smstext">${esc(r.text)}</div>
-      </div>
-      ${body.return_deadline ? `<p style="font-size:12px;margin-top:8px;font-weight:700">${T("saved")}: ${esc($("ret").value.replace("T", " "))}</p>` : ""}
-      <button class="cta" id="shareGeo" style="margin-top:10px;padding:11px;font-size:14px">${T("sharegeo")}</button>
-      <div class="g2" style="margin-top:8px">
-        <a class="ghost solid" href="sms:112?body=${encodeURIComponent(shareText)}">${T("sms")}</a>
-        <button class="ghost" id="cp">${T("copy")}</button>
-      </div>
-      <div class="g2" style="margin-top:8px">
-        <a class="ghost" target="_blank" href="${tgUrl}">✈️ Telegram</a>
-        <a class="ghost" target="_blank" href="${waUrl}">🟢 WhatsApp</a>
-      </div>
-    </div>`;
-  $("cp").onclick = () => { navigator.clipboard.writeText(shareText); $("cp").textContent = T("copied"); };
-  $("shareGeo").onclick = async () => {
-    if (navigator.share) {
-      try { await navigator.share({ title: "SafeTrip SOS", text: r.text, url: r.maps_url }); return; } catch {}
-    }
-    navigator.clipboard.writeText(shareText);
-    $("shareGeo").textContent = T("copied");
-  };
-  renderRelay();
-};
+/* PLATFORM:outbox — исходящий ящик SOS (см. sendSos / obxFlush выше): блок SMS/Telegram/WhatsApp строится локально и сразу */
+$("mk").onclick = sendSos;
 
 /* ---------------- assistant ---------------- */
 function renderAsks() {
@@ -1250,8 +2021,10 @@ async function updateSlmStatus() {
     const s = await (await fetch("/api/slm/status")).json();
     if ($("slmTitle") && s.name) $("slmTitle").textContent = `🧠 ${s.name}`;
     if ($("slmSub")) {
-      const stateTxt = s.loaded ? "в памяти" : (s.available ? "готов офлайн" : "нет весов");
-      $("slmSub").textContent = `${T("slm_sub")} · ${s.size_mb || 328} МБ · ${stateTxt}`;
+      const ST = { ru: ["в памяти", "готов офлайн", "веса не загружены — ответы из базы знаний"], kk: ["жадта", "офлайн дайын", "салмақ жүктелмеген — жауаптар білім базасынан"], en: ["in memory", "ready offline", "weights not loaded — answers come from the knowledge base"] }[lang];
+      const stateTxt = s.loaded ? ST[0] : (s.available ? ST[1] : ST[2]);
+      $("slmSub").textContent = s.available ? `${T("slm_sub")} · ${s.size_mb || 328} МБ · ${stateTxt}` : stateTxt;
+      if (!s.available && USE_SLM) { USE_SLM = false; $("slmToggle").textContent = T("slm_off"); $("slmToggle").classList.remove("on"); }
     }
   } catch {}
 }
@@ -1308,6 +2081,7 @@ function showAuthGate() {
   $("roleBar").classList.add("hidden");
   $("authGate").classList.add("on");
   $("authErr").classList.add("hidden");
+  PLAN = null; if ($("planPanel")) $("planPanel").innerHTML = "";
 }
 $("logoutBtn").onclick = showAuthGate;
 
@@ -1318,8 +2092,10 @@ function applySession(sess) {
   $("roleBar").classList.remove("hidden");
 
   const isRescuer = sess.role === "rescuer";
-  $("roleWho").textContent = (isRescuer ? "🚁 " : "🧭 ") + sess.name;
+  renderRole();
   $("quickSwitchBtn").textContent = isRescuer ? T("sw_to_tourist") : T("sw_to_rescuer");
+  $("quickSwitchBtn").classList.toggle("hidden", !isRescuer && !DEMO);   // спасатель входит только по коду; кнопка туристу — лишь в demo
+  if (!isRescuer) { const ls = lastSos(); setIncChip(ls && !ls.pending ? (ls.dispatch_id != null ? ls.dispatch_id : ls.uid.slice(-4)) : null); } else setIncChip(null);
   $("nav").classList.toggle("hidden", isRescuer);
   $("rescuerNav").classList.toggle("hidden", !isRescuer);
   if (RESCUE_TIMER) { clearInterval(RESCUE_TIMER); RESCUE_TIMER = null; }
@@ -1329,6 +2105,8 @@ function applySession(sess) {
     loadDroneState();
     RESCUE_TIMER = setInterval(() => {
       if (SESSION && SESSION.role === "rescuer") {
+        const exp = tokenExpMs(SESSION);
+        if (exp && Date.now() > exp) return sessionExpired();
         loadRescueSos();
         loadDroneState();
       }
@@ -1344,17 +2122,25 @@ async function loginAs(role) {
   const payload = role === "rescuer"
     ? { role: "rescuer", name: $("authRescuerName").value.trim(), code: $("authRescuerCode").value.trim() }
     : { role: "tourist", name: $("authTouristName").value.trim(), code: "" };
-  const r = await (await fetch("/api/auth/login", {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(payload)
-  })).json();
+  let r;
+  try {
+    const res = await fetch("/api/auth/login", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload)
+    });
+    r = await res.json().catch(() => ({ ok: false, error: res.status === 429 ? "rate_limited" : "bad" }));
+    if (res.status === 429) r = { ok: false, error: "rate_limited" };
+  } catch (e) {
+    SERVER_OK = false; updOnline();
+    $("authErr").textContent = T("srv_down_long"); $("authErr").classList.remove("hidden"); return;
+  }
   if (!r.ok) {
-    $("authErr").textContent = T("bad_code");
+    $("authErr").textContent = /rate|many|429/i.test(String(r.error || "")) ? T("rate_limited") : T("bad_code");
     $("authErr").classList.remove("hidden");
     return;
   }
-  applySession({ role: r.role, name: r.name });
+  applySession({ role: r.role, name: r.name, token: r.token || null, exp: r.exp || null });   // токен — только в sessionStorage
 }
 $("btnLoginRescuer").onclick = () => loginAs("rescuer");
 $("btnLoginTourist").onclick = () => loginAs("tourist");
@@ -1371,6 +2157,7 @@ function initDroneMap() {
   L.tileLayer("/tiles/{z}/{x}/{y}.jpg?v=2", { minZoom: 6, maxZoom: 17, keepBuffer: 4 }).addTo(DRONE_MAP);
   DRONE_LAYER = L.layerGroup().addTo(DRONE_MAP);
   DRONE_AIR_LAYER = L.layerGroup().addTo(DRONE_MAP);
+  DRONE_MAP.on("zoomend", () => { if (PLAN && PLAN.status === "ok") renderDroneMapOnly(); });   // подписи ячеек зависят от масштаба
   DRONE_MAP.on("click", (ev) => {
     $("droneLat").value = Number(ev.latlng.lat).toFixed(5);
     $("droneLon").value = Number(ev.latlng.lng).toFixed(5);
@@ -1418,12 +2205,15 @@ function renderRescueSos() {
   $("resSosList").innerHTML = alerts.map(a => {
     const st = a.status === "resolved" ? "resolved" : (a.status === "searching" ? "searching" : "new");
     const stLbl = st === "resolved" ? T("st_resolved") : (st === "searching" ? T("st_searching") : T("st_new"));
+    const stIc = st === "resolved" ? "ok" : (st === "searching" ? "drone" : "danger");   // статус = цвет + слово + форма значка
+    const uid3 = alertUid(a);
+    const href3d = url3dLost(a.lat, a.lon, hoursSince(a.created_at), uid3);
     const hint = esc(a.search_query || extractClothingHint(a.incident) || "человек в черной футболке");
     return `
-      <div class="soscard ${st}">
+      <div class="soscard ${st}" data-uid="${esc(uid3)}" data-sid="${a.id}">
         <div class="sostop">
-          <span class="sosbadge ${st}">#${a.id} · ${stLbl}</span>
-          <span style="font-size:11px;font-weight:700;color:var(--muted)">${esc(String(a.created_at || "").slice(0, 16).replace("T", " "))}</span>
+          <span class="sosbadge ${st}">${ic(stIc)}${T("incident")} № ${a.id} · ${stLbl}</span>
+          <span style="font-size:12px;font-weight:700;color:var(--muted)">${esc(String(a.created_at || "").slice(0, 16).replace("T", " "))}</span>
         </div>
         <div class="sosinc">${esc(a.incident)}</div>
         <div class="ev">
@@ -1431,10 +2221,10 @@ function renderRescueSos() {
           <i>🚙 ${esc(a.vehicle)}</i>
           <i>💧 ${a.water_l} л</i>
           ${a.return_deadline ? `<i>⏰ ${esc(String(a.return_deadline).slice(0, 16).replace("T", " "))}</i>` : ""}
-          ${a.search_query ? `<i style="background:#DBEAFE;border-color:#2563EB">🚁 «${esc(a.search_query)}»</i>` : ""}
+          ${a.search_query ? `<i style="background:#D3E2F1;border-color:#1560A8">${ic("drone")} «${esc(a.search_query)}»</i>` : ""}
         </div>
         <div style="margin-top:8px;font-size:12px;font-weight:700">
-          <a href="${esc(a.maps_url)}" target="_blank" style="color:var(--navy-2)">📍 ${Number(a.lat).toFixed(5)}, ${Number(a.lon).toFixed(5)} · ${T("openmap")}</a>
+          <a href="${esc(a.maps_url)}" target="_blank" rel="noopener" style="color:var(--navy-2)">${ic("pin")} ${Number(a.lat).toFixed(5)}, ${Number(a.lon).toFixed(5)} · ${T("openmap")}</a>
         </div>
         ${st !== "resolved" ? `
           <div class="sosquick">
@@ -1442,14 +2232,21 @@ function renderRescueSos() {
             <button data-qsend="${a.id}">${T("quick_send")}</button>
           </div>
           <div class="g2" style="margin-top:8px">
-            <button class="ghost solid" data-take="${a.id}">${T("take_drone")}</button>
-            <button class="ghost" data-resolve="${a.id}">${T("resolved_btn")}</button>
+            <button class="ghost solid" data-take="${a.id}">${ic("drone")} ${T("take_drone")}</button>
+            <button class="ghost" data-resolve="${a.id}">${ic("ok")} ${T("resolved_btn")}</button>
           </div>
         ` : ""}
+        <div class="g2" style="margin-top:8px">
+          ${HAS_3D ? `<a class="ghost" target="_blank" rel="noopener" href="${esc(href3d)}" data-zone3d="${a.id}">${T("zone3d")}</a>` : `<span></span>`}
+          <button class="ghost solid" data-plan="${a.id}">${T("plan_btn")}</button>
+        </div>
       </div>`;
   }).join("");
 
   $("resSosList").querySelectorAll("[data-take]").forEach(b => b.onclick = () => takeSosToDrone(+b.dataset.take));
+  $("resSosList").querySelectorAll("[data-plan]").forEach(b => b.onclick = () => { const a = RES_ALERTS.find(x => x.id === +b.dataset.plan); if (a) openPlan(a); });
+  $("resSosList").querySelectorAll("[data-zone3d]").forEach(b => b.addEventListener("click", () => setIncChip(b.dataset.zone3d)));
+  pendingIncFlash();
   $("resSosList").querySelectorAll("[data-resolve]").forEach(b => b.onclick = () => markSosResolved(+b.dataset.resolve));
   $("resSosList").querySelectorAll("[data-qsend]").forEach(b => b.onclick = async () => {
     const id = +b.dataset.qsend;
@@ -1470,9 +2267,18 @@ function renderRescueSos() {
 
 async function loadRescueSos() {
   try {
-    const r = await (await fetch("/api/rescue/sos")).json();
+    await loadIncidents();      // uid инцидентов для карточек (PLATFORM:инцидент)
+    const res = await rfetch("/api/rescue/sos");
+    const r = await res.json();
     if (r.ok) { RES_ALERTS = r.alerts || []; renderRescueSos(); }
   } catch {}
+  expWarn();
+}
+function expWarn() {
+  const exp = tokenExpMs(SESSION), left = exp ? Math.floor((exp - Date.now()) / 60000) : null;
+  let el = $("expWarn");
+  if (!el) { el = document.createElement("div"); el.id = "expWarn"; el.className = "pad"; $("s-rsos").insertBefore(el, $("s-rsos").firstChild); }
+  el.innerHTML = (left != null && left <= 10 && left >= 0) ? `<div class="note-warn" style="margin:8px 0">${ic("caution")} ${T("exp_warn")(left)}</div>` : "";
 }
 $("refreshSosBtn").onclick = loadRescueSos;
 
@@ -1480,6 +2286,7 @@ function takeSosToDrone(sosId) {
   const a = RES_ALERTS.find(x => x.id === sosId);
   goRescuer("rdrone");
   if (!a) return;
+  setIncChip(a.id);
   $("droneSosSelect").value = String(a.id);
   $("droneLat").value = Number(a.lat).toFixed(5);
   $("droneLon").value = Number(a.lon).toFixed(5);
@@ -1490,11 +2297,13 @@ function takeSosToDrone(sosId) {
 }
 
 async function markSosResolved(sosId) {
-  await fetch(`/api/rescue/sos/${sosId}`, {
-    method: "PATCH",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ status: "resolved", assigned_rescuer: SESSION ? SESSION.name : "ДЧС-112" })
-  });
+  try {
+    await rfetch(`/api/rescue/sos/${sosId}`, {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ status: "resolved", assigned_rescuer: SESSION ? SESSION.name : "ДЧС-112" })
+    });
+  } catch {}
   await loadRescueSos();
 }
 
@@ -1536,6 +2345,7 @@ function startDroneAnimation(centerLat, centerLon) {
   DRONE_RAF = requestAnimationFrame(tick);
 }
 
+let DRONE_VIEW_KEY = "";
 function renderDroneMapOnly() {
   if (!DRONE_MAP || !DRONE_LAYER) return;
   DRONE_LAYER.clearLayers();
@@ -1544,24 +2354,21 @@ function renderDroneMapOnly() {
   const lat = parseFloat($("droneLat").value) || (active && active.target_lat) || 43.4150;
   const lon = parseFloat($("droneLon").value) || (active && active.target_lon) || 54.0700;
 
-  L.circle([lat, lon], {
-    radius: 750, color: isSearching ? "#2563EB" : "#0F172A", weight: 2.5,
-    fillColor: "#2563EB", fillOpacity: isSearching ? 0.16 : 0.08, dashArray: "6 5"
+  /* PLATFORM:ячейки — круг ≠ зона охвата: это ТОЛЬКО «зона вероятного нахождения (оценка)», отдельный цвет (коричневый пунктир) */
+  const est = L.circle([lat, lon], {
+    radius: 750, color: "#7A4A00", weight: 2, dashArray: "3 7",
+    fillColor: "#F2A900", fillOpacity: 0.06, interactive: true
   }).addTo(DRONE_LAYER);
-  L.circleMarker([lat, lon], { radius: 6, color: "#FFFFFF", weight: 2, fillColor: "#0F172A", fillOpacity: 1 }).addTo(DRONE_LAYER);
+  est.bindTooltip(T("est_zone"), { sticky: true });
+  drawPlanOnMap();
+  L.circleMarker([lat, lon], { radius: 6, color: "#FFFFFF", weight: 2, fillColor: "#0B2540", fillOpacity: 1 }).addTo(DRONE_LAYER);
+  drawFinds();    // находки — прямоугольник ячейки / штриховая рамка «положение неизвестно», не точка
 
-  const matches = (DRONE_STATE && DRONE_STATE.matches) || [];
-  matches.forEach(m => {
-    if (m.lat && m.lon) {
-      L.circleMarker([m.lat, m.lon], {
-        radius: 6.5, color: "#FFFFFF", weight: 2, fillColor: "#DC2626", fillOpacity: 1
-      }).addTo(DRONE_LAYER).bindTooltip(`#${m.id}: ${m.description} (${m.confidence}%)`, { direction: "top" });
-    }
-  });
-
-  if (isSearching) startDroneAnimation(lat, lon);
+  if (isSearching && !(PLAN && PLAN.status === "ok")) startDroneAnimation(lat, lon);   // с планом ячеек имитацию «дрона по кругу» не рисуем
   else stopDroneAnimation();
-  DRONE_MAP.setView([lat, lon], Math.max(DRONE_MAP.getZoom(), 11));
+  const key = lat.toFixed(5) + "|" + lon.toFixed(5);
+  if (!(PLAN && PLAN.status === "ok") && key !== DRONE_VIEW_KEY) { DRONE_VIEW_KEY = key; DRONE_MAP.setView([lat, lon], Math.max(DRONE_MAP.getZoom(), 11)); }
+  if ($("estLegend")) $("estLegend").textContent = T("est_zone");
 }
 
 function renderDronePresets() {
@@ -1580,17 +2387,17 @@ function renderDroneState() {
   if (active && (active.status === "searching" || active.status === "matched")) {
     const isMatched = active.status === "matched" || active.match_found;
     const camStatus = telem.online
-      ? `📹 Камера БПЛА онлайн · ${telem.fps || 0} FPS · Людей в кадре: ${telem.people_count || 0}`
-      : `🚁 Задание доставлено в модуль дрона (${active.status === "matched" ? "найдено совпадение" : "активно · ожидание потока ESP32-CAM"})`;
+      ? `Камера БПЛА онлайн · ${telem.fps || 0} FPS · Людей в кадре: ${telem.people_count || 0}`
+      : `Задание доставлено в модуль дрона (${active.status === "matched" ? "есть находка-кандидат" : "активно · ожидание потока ESP32-CAM"})`;
     $("droneActiveCard").innerHTML = `
       <div class="drone-live ${isMatched ? "matched" : ""}">
         <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
-          <span class="tag" style="background:rgba(255,255,255,.22)">#${active.id} · ${isMatched ? "🚨 НАЙДЕН!" : "ИДЁТ ПОИСК ИИ"}</span>
+          <span class="tag" style="background:rgba(255,255,255,.22)">#${active.id} · ${isMatched ? ic("danger") + T("cand_tag") : ic("drone") + T("search_run")}</span>
           <button class="rolebtn" id="stopDroneBtn">${T("stop_drone")}</button>
         </div>
         <div style="font-size:17px;font-weight:800;margin-top:8px">Запрос на дроне: «${esc(active.description)}»</div>
-        <div style="font-size:12px;color:#DBEAFE;margin-top:4px;font-weight:600">${camStatus}</div>
-        <div style="font-size:11px;color:#BFDBFE;margin-top:3px">📍 Сектор: ${Number(active.target_lat).toFixed(5)}, ${Number(active.target_lon).toFixed(5)}${active.sos_id ? ` · SOS #${active.sos_id}` : ""}</div>
+        <div style="font-size:12px;color:var(--st-on-brand);margin-top:4px;font-weight:600">${camStatus}</div>
+        <div style="font-size:12px;color:var(--st-on-brand);margin-top:3px">${ic("pin")} ${T("sector")}: ${Number(active.target_lat).toFixed(5)}, ${Number(active.target_lon).toFixed(5)}${active.sos_id ? ` · SOS #${active.sos_id}` : ""}</div>
         ${telem.preview_b64 ? `<img class="drone-preview" src="data:image/jpeg;base64,${telem.preview_b64}" alt="Live drone view" />` : ""}
       </div>`;
     $("stopDroneBtn").onclick = () => stopDroneMission(active.id);
@@ -1605,34 +2412,52 @@ function renderDroneState() {
     $("droneMatchesList").innerHTML = matches.map((m, idx) => {
       const hi = activeQuery && String(m.description || "").toLowerCase().includes(activeQuery.split(" ")[0]);
       const imgSrc = m.photo_base64 ? `data:${m.photo_mime || "image/jpeg"};base64,${m.photo_base64}` : "";
+      const g = findLoc(m), offl = isOfflineProv(m.provider);
       return `
         <div class="mcard ${hi ? "hi" : ""}">
-          ${imgSrc ? `<div class="mphoto" data-mzoom="${idx}"><img src="${imgSrc}" alt="#${m.id}" /><span class="mconf">#${m.id} · ${m.confidence}%</span><span class="mprov">${esc(m.provider || "AI")}</span></div>` : ""}
+          ${imgSrc ? `<div class="mphoto" data-mzoom="${idx}"><img src="${imgSrc}" alt="#${m.id}" /><span class="mconf">#${m.id} · ${m.confidence}%</span><span class="mprov">${provLabel(m.provider)}</span></div>` : ""}
           <div class="mbody">
             <div style="font-size:15px;font-weight:800;color:var(--navy)">«${esc(m.description)}»</div>
             <p class="pdesc" style="font-size:13px;margin-top:4px">${esc(m.reason || "")}</p>
-            <div style="font-size:12px;color:var(--muted);font-weight:700;margin-top:8px">🕒 ${esc(String(m.detected_at || "").slice(0, 19).replace("T", " "))}</div>
-            <div style="font-size:12px;font-weight:700;margin-top:4px"><a href="${esc(m.maps_url)}" target="_blank" style="color:var(--navy-2)">📍 ${Number(m.lat).toFixed(5)}, ${Number(m.lon).toFixed(5)} · ${T("openmap")}</a></div>
+            ${offl ? `<div class="note-warn">${ic("caution")} <b>${T("cand")}</b><br>${T("cand_off_sub")}</div>` : ""}
+            <div style="font-size:12px;color:var(--muted);font-weight:700;margin-top:8px">${ic("clock")} ${esc(String(m.detected_at || "").slice(0, 19).replace("T", " "))} · ${provLabel(m.provider)}</div>
+            <div class="findloc ${g.est ? "est" : ""}">${ic(g.est ? "caution" : "pin")} ${esc(findLabel(m, g))}</div>
+            ${g.kind === "cell" && m.maps_url ? `<div style="font-size:12px;font-weight:700;margin-top:4px"><a href="${esc(m.maps_url)}" target="_blank" rel="noopener" style="color:var(--navy-2)">${T("open_cell_map")}</a></div>` : ""}
           </div>
         </div>`;
     }).join("");
     $("droneMatchesList").querySelectorAll("[data-mzoom]").forEach(el => el.onclick = () => {
       const m = matches[+el.dataset.mzoom];
       if (!m || !m.photo_base64) return;
-      openSheet(`<h3 style="margin-top:0">#${m.id} · ${m.confidence}% · ${esc(m.provider || "AI")}</h3>
+      openSheet(`<h3 style="margin-top:0">#${m.id} · ${m.confidence}% · ${provLabel(m.provider)}</h3>
         <img src="data:${m.photo_mime || "image/jpeg"};base64,${m.photo_base64}" style="width:100%;border-radius:14px;border:2px solid var(--navy-2)" />
         <p class="pdesc" style="margin-top:10px"><b>${esc(m.description)}</b><br>${esc(m.reason || "")}</p>
-        <div style="margin-top:10px"><a class="ghost solid" href="${esc(m.maps_url)}" target="_blank">${T("openmap")}</a></div>`);
+        <div class="findloc ${findLoc(m).est ? "est" : ""}">${esc(findLabel(m, findLoc(m)))}</div>
+        ${isOfflineProv(m.provider) ? `<div class="note-warn">${ic("caution")} <b>${T("cand")}</b></div>` : ""}`);
     });
   }
+  renderPlanPanel();
   renderDroneMapOnly();
 }
 
 async function loadDroneState() {
   try {
-    const r = await (await fetch("/api/drone/state")).json();
-    if (r.ok) { DRONE_STATE = r; renderDroneState(); }
+    const res = await rfetch("/api/drone/state");
+    const r = await res.json();
+    if (r.ok) { DRONE_STATE = r; renderDroneState(); autoPlan(); }
   } catch {}
+}
+/* миссия с incident_uid, но план ещё не загружен (например, после перезагрузки страницы) — подтягиваем ячейки */
+const AUTOPLAN_TRIED = new Set();
+function autoPlan() {
+  const m = DRONE_STATE && DRONE_STATE.active_mission;
+  if (!m || PLAN || !m.incident_uid || AUTOPLAN_TRIED.has(m.incident_uid)) return;
+  AUTOPLAN_TRIED.add(m.incident_uid);
+  PLAN = { sosId: m.sos_id, num: m.sos_id != null ? m.sos_id : m.incident_uid.slice(-4), uid: m.incident_uid, lat: m.target_lat, lon: m.target_lon, status: "loading", data: null, fitted: false };
+  rfetch(`/api/incidents/${encodeURIComponent(m.incident_uid)}/cells?radius_m=150&profile=esp32cam`).then(r => r.json().then(j => ({ r, j }))).then(({ r, j }) => {
+    if (!r.ok || !Array.isArray(j.cells)) throw new Error(j.error || "HTTP " + r.status);
+    PLAN.data = j; PLAN.status = "ok"; renderPlanPanel(); renderDroneMapOnly();
+  }).catch(() => { PLAN = null; });
 }
 $("refreshDroneBtn").onclick = loadDroneState;
 
@@ -1650,11 +2475,14 @@ $("droneSosSelect").onchange = () => {
 
 async function dispatchMissionPayload(payload) {
   $("sendDroneBtn").classList.add("busy");
-  const r = await (await fetch("/api/drone/missions", {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(payload)
-  })).json();
+  let r = { ok: false };
+  try {
+    r = await (await rfetch("/api/drone/missions", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload)
+    })).json();
+  } catch { alert(T("cant_connect")); }
   $("sendDroneBtn").classList.remove("busy");
   if (r.ok) {
     await Promise.all([loadDroneState(), loadRescueSos()]);
@@ -1676,13 +2504,17 @@ $("sendDroneBtn").onclick = async () => {
 };
 
 async function stopDroneMission(missionId) {
-  await fetch(`/api/drone/missions/${missionId}/stop`, { method: "POST" });
+  try { await rfetch(`/api/drone/missions/${missionId}/stop`, { method: "POST" }); } catch {}
   await Promise.all([loadDroneState(), loadRescueSos()]);
 }
 
 /* ---------------- boot ---------------- */
 (async function () {
   META = await (await fetch("/api/meta")).json();
+  DEMO = META.demo === true;                                  // PLATFORM: код смены подставляем ТОЛЬКО в demo
+  $("authRescuerCode").value = DEMO ? "1120" : "";
+  if (DEMO) { $("authDemoHint").textContent = T("demo_hint"); $("authDemoHint").classList.remove("hidden"); }
+  detect3d().then(v => { HAS_3D = v; if (RES_ALERTS.length) renderRescueSos(); });
   initMap();
   initSosMap();
   initResSosMap();
@@ -1695,17 +2527,19 @@ async function stopDroneMission(missionId) {
   setDrive("4WD"); fillSelects(); $("to").value = "bozzhyra";
   applyLang(); go("trip");
   updateSlmStatus();
-  setSosCoords(43.6532, 51.1975);
+  updOnline(); renderGeoNote(); markSosPending(); obxFlush();      // PLATFORM:outbox — недоотправленный SOS уходит сразу при загрузке
   try {
     const qp = new URLSearchParams(location.search);
-    if (qp.get("role") === "rescuer" || location.hash === "#rescuer") {
+    if (qp.get("inc")) sessionStorage.setItem("pending_inc", qp.get("inc"));   // обратная ссылка из 3D: /?inc=<uid>&tab=incident
+    if (DEMO && (qp.get("role") === "rescuer" || location.hash === "#rescuer")) {
       await loginAs("rescuer");
       return;
     }
     const rawSess = sessionStorage.getItem("st_session");
     if (rawSess) {
       const s = JSON.parse(rawSess);
-      if (s && (s.role === "tourist" || s.role === "rescuer")) applySession(s);
+      const exp = tokenExpMs(s);
+      if (s && (s.role === "tourist" || s.role === "rescuer") && !(s.role === "rescuer" && (!s.token || (exp && Date.now() > exp)))) applySession(s);
     }
   } catch {}
 })();

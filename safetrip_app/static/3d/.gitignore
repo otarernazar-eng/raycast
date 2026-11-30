@@ -1,0 +1,9 @@
+# данные региона скачиваются отдельно (tools/fetch_region.py), в git не кладём
+region/
+places/
+tiles/
+data/route.geojson
+data/risks.geojson
+data/layers/
+data/search/
+__pycache__/

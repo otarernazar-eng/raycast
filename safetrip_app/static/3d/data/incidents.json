@@ -1,0 +1,30 @@
+{
+ "note": "Реальные случаи из региональных СМИ (первичные сообщения ДЧС напрямую не проверялись). Сводной статистики по туристам Мангистау не найдено.",
+ "items": [
+  {"date": "2026-04-27", "place": "bozzhyra", "kind": "rain",
+   "ru": "Бозжыра: два автобуса (50 человек) застряли на грунтовке после непогоды, спасатели их отбуксировали.",
+   "kk": "Бозжыра: екі автобус (50 адам) жаңбырдан кейін топырақ жолда қалып қойды, құтқарушылар сүйреп шығарды.",
+   "en": "Bozzhyra: two buses (50 people) got stuck on a dirt road after bad weather; rescuers towed them out.",
+   "url": "https://bizmedia.kz/2026-04-27-spasateli-mchs-prishli-na-pomoshh-turistam/"},
+  {"date": "2026-05-31", "place": "tuzbair", "kind": "rain",
+   "ru": "Тузбаир: семья из Великобритании (3 человека) застряла в солончаке, операция шла больше суток, сигнал пришёл на 112.",
+   "kk": "Тұзбайыр: Ұлыбританиядан келген отбасы (3 адам) сорға батып қалды, құтқару бір тәуліктен астам созылды, белгі 112-ге түсті.",
+   "en": "Tuzbair: a family from the UK (3 people) got stuck in the salt flat; the operation took more than a day, the call came via 112.",
+   "url": "https://bes.media/news/bolee-sutok-v-solonchake-v-mangistau-spasli-turistov-iz-velikobritanii/"},
+  {"date": "2022-07-25", "place": "region", "kind": "rain",
+   "ru": "Бекет-Ата (Жанаозен): 12 машин и 24 туриста увязли в грязи после ливня, вызволяли больше 2 часов.",
+   "kk": "Бекет-Ата (Жаңаөзен): нөсерден кейін 12 көлік пен 24 турист балшыққа батты, 2 сағаттан астам шығарды.",
+   "en": "Beket-Ata (Zhanaozen): 12 cars and 24 tourists got stuck in mud after a downpour; it took over 2 hours to free them.",
+   "url": "https://www.lada.kz/aktau_news/incidents/103373-v-mangistau-12-mashin-s-turistami-uvyazli-v-gryazi-posle-livnya.html"},
+  {"date": "2026-07-05", "place": "region", "kind": "rain",
+   "ru": "Дорога к Бекет-Ата: трое пропали, машина застряла в болотистой местности ~35 км от Кыдырша-ата; нашла полиция, все живы.",
+   "kk": "Бекет-Ата жолы: үш адам із-түзсіз кетті, көлік Қыдырша-атадан ~35 км жерде батпақта қалды; полиция тапты, бәрі аман.",
+   "en": "Road to Beket-Ata: three people went missing, their car stuck in marshy ground ~35 km from Kydyrsha-Ata; police found them alive.",
+   "url": "https://www.lada.kz/aktau_news/incidents/155071-troe-propavshikh-po-doroge-k-beket-ata-v-mangistau-naideny-ikh-avtomobil-zastrial-v-bolotistoi-mestnosti.html"},
+  {"date": "2020-08-31", "place": "region", "kind": "lost",
+   "ru": "Устюрт: женщина с подростком отстали от группы, связи не было, машина сгорела. Нашли примерно через 2 суток; заявление подали только после ночных самостоятельных поисков.",
+   "kk": "Үстірт: әйел мен жасөспірім топтан адасып қалды, байланыс болмады, көлік өртенді. Шамамен 2 тәуліктен кейін табылды; арызды түнгі өз бетімен іздеуден кейін ғана берген.",
+   "en": "Ustyurt: a woman and a teenager got separated from their group, no signal, the car burned. Found after about 2 days; the report was filed only after a night of searching on their own.",
+   "url": "https://www.nur.kz/incident/emergency/1872295-masina-sgorela-svazi-net-zensina-s-podrostkom-propali-v-stepi-na-usturte/"}
+ ]
+}

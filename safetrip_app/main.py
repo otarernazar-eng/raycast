@@ -6,29 +6,37 @@ Run:  python main.py   ->  http://127.0.0.1:8000     (no internet needed once ti
 from __future__ import annotations
 
 import base64
+import contextlib
 import io
 import json
+import mimetypes
 import os
+import re
 import sys
 import threading
 import time
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any, Dict, List, Optional
 
 import requests
 import uvicorn
-from fastapi import FastAPI, Response
+from fastapi import FastAPI, Request, Response
 from fastapi.responses import FileResponse, HTMLResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 from PIL import Image
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
 BASE = Path(__file__).resolve().parent
 sys.path.insert(0, str(BASE))
 
+from safetrip import auth, cells as cellslib  # noqa: E402
 from safetrip.assess import DISCLAIMER, Mitigations, assess_trip  # noqa: E402
 from safetrip.geo import Graph  # noqa: E402
+from safetrip.incidents import (  # noqa: E402
+    INCIDENTS_DDL, STATUSES as INCIDENT_STATUSES, IncidentStore, NeonIncidents, new_uid, public_view, full_view,
+    valid_uid,
+)
 from safetrip.kb import DATA_DIR, KnowledgeBase  # noqa: E402
 from safetrip.qa import Assistant, resolve_source  # noqa: E402
 from safetrip.slm import get_local_slm  # noqa: E402
@@ -40,11 +48,15 @@ TILES = STATIC / "tiles"
 LOCAL_TILES = DATA_DIR / "local" / "tiles_cache"
 ESP32_DIR = BASE.parent / "esp32_cam_usb"
 ACTIVE_MISSION_FILE = ESP32_DIR / "active_mission.json"
+ACTIVE_CELLS_FILE = ESP32_DIR / "active_cells.json"   # ONLY main.py writes this file (atomic)
 TELEMETRY_FILE = ESP32_DIR / "drone_telemetry.json"
 ESP32_ALERTS_FILE = ESP32_DIR / "alerts.json"
 LOCAL_MISSIONS_FILE = DATA_DIR / "local" / "drone_missions.json"
 SEED_MARKER_FILE = DATA_DIR / "local" / ".seeded_demo_sos"
 _ESRI_BACKOFF_UNTIL: float = 0.0
+for _ext, _mt in ((".js", "text/javascript"), (".mjs", "text/javascript"), (".json", "application/json"),
+                  (".woff2", "font/woff2"), (".geojson", "application/geo+json")):
+    mimetypes.add_type(_mt, _ext)
 
 
 def _make_fallback_jpeg() -> bytes:
@@ -100,8 +112,50 @@ ASSISTANT = Assistant(GRAPH, KB)
 CALC_REGISTRY: Dict[str, Any] = {}
 threading.Thread(target=lambda: get_local_slm().load(), daemon=True).start()
 
-app = FastAPI(title="SafeTrip Mangystau")
+SYNC_INTERVAL_S = 30
+_SYNC_STOP = threading.Event()
+_SYNC_THREAD: Optional[threading.Thread] = None
+
+
+@contextlib.asynccontextmanager
+async def _lifespan(_app: FastAPI):
+    _start_sync_thread()
+    try:
+        yield
+    finally:
+        _SYNC_STOP.set()
+
+
+app = FastAPI(title="SafeTrip Mangystau", lifespan=_lifespan)
 app.mount("/static", StaticFiles(directory=str(STATIC)), name="static")
+# 3D viewer (filled by another task; may be empty or missing). Same origin/port as the app: relative links work.
+_3D_DIR = STATIC / "3d"
+if os.environ.get("SAFETRIP_3D", "1") != "0" and _3D_DIR.is_dir():
+    app.mount("/3d", StaticFiles(directory=str(_3D_DIR), html=True), name="3d")
+
+
+def _client_ip(request: Request) -> str:
+    return request.client.host if request.client else "unknown"
+
+
+@app.middleware("http")
+async def _guard(request: Request, call_next):
+    """One place for the shift-token check + rate limits on the open critical paths.
+
+    Endpoint functions are plain functions (tests call them directly) - they never see this middleware.
+    """
+    method, path = request.method, request.url.path
+    ip = _client_ip(request)
+    if method == "POST" and path.rstrip("/") == "/api/sos/send":
+        if not auth.RATE.hit("sos:" + ip, auth.SOS_PER_MIN):
+            return JSONResponse({"ok": False, "error": "rate_limited"}, status_code=429, headers={"Retry-After": "60"})
+    elif method == "POST" and path.rstrip("/") == "/api/incidents":
+        if not auth.RATE.hit("inc:" + ip, auth.INCIDENT_POST_PER_MIN):
+            return JSONResponse({"ok": False, "error": "rate_limited"}, status_code=429, headers={"Retry-After": "60"})
+    if auth.auth_enabled() and auth.is_protected(method, path):
+        if auth.verify_token(request.headers.get(auth.TOKEN_HEADER)) is None:
+            return JSONResponse({"ok": False, "error": "auth_required"}, status_code=401)
+    return await call_next(request)
 
 
 class TripForm(BaseModel):
@@ -130,13 +184,16 @@ class AskForm(BaseModel):
 
 
 class SosForm(BaseModel):
-    lat: Optional[float] = None
-    lon: Optional[float] = None
-    people: int = 2
-    vehicle: str = "4WD"
-    water_l: float = 8
-    incident: str = ""
-    return_deadline: Optional[str] = None
+    # /api/sos/send is open (critical path), so every field is bounded.
+    lat: Optional[float] = Field(None, ge=-90, le=90)
+    lon: Optional[float] = Field(None, ge=-180, le=180)
+    people: int = Field(2, ge=0, le=500)
+    vehicle: str = Field("4WD", max_length=80)
+    water_l: float = Field(8, ge=0, le=100000)
+    incident: str = Field("", max_length=500)
+    return_deadline: Optional[str] = Field(None, max_length=40)
+    uid: Optional[str] = Field(None, max_length=64)            # client-generated incident uid (idempotency key)
+    incident_uid: Optional[str] = Field(None, max_length=64)   # alias; either one is accepted
 
 
 @app.get("/tiles/{z}/{x}/{y}.jpg")
@@ -194,7 +251,8 @@ def api_meta() -> Dict[str, Any]:
         edges.append({"id": e["id"], "from": e["from"], "to": e["to"], "km": e["km"], "surface": e["surface"],
                       "no_coverage": e["no_coverage"], "offroad": e["offroad"], "sor": e["sor"],
                       "path": e.get("path", [])})
-    return {"date": "2026-11-30", "places": places, "edges": edges, "disclaimer": DISCLAIMER}
+    return {"date": "2026-11-30", "places": places, "edges": edges, "disclaimer": DISCLAIMER,
+            "demo": auth.is_demo()}
 
 
 @app.post("/api/assess")
@@ -257,7 +315,16 @@ def api_sos(f: SosForm) -> Dict[str, Any]:
 
 @app.get("/api/locate")
 def api_locate() -> Dict[str, Any]:
-    """Best-effort offline-safe geolocation lookup (IP geolocation when online, Aktau fallback when offline)."""
+    """Never pretend to know where the *user* is.
+
+    The server cannot see the phone's GPS.  We only offer a coarse IP-based hint (the IP is the server's,
+    not necessarily the user's), always with ok=false + approximate=true so the UI must warn and ask for
+    manual coordinates.  No more silent "Aktau" fallback.
+    """
+    out: Dict[str, Any] = {"ok": False, "error": "no_browser_geo", "hint": "введите координаты вручную",
+                           "approximate": False}
+    if os.environ.get("SAFETRIP_OFFLINE") == "1":
+        return out
     try:
         r = requests.get("http://ip-api.com/json/?fields=status,lat,lon,city", timeout=2.5)
         if r.status_code == 200:
@@ -265,10 +332,11 @@ def api_locate() -> Dict[str, Any]:
             if data.get("status") == "success":
                 lat, lon = float(data["lat"]), float(data["lon"])
                 if 41.0 <= lat <= 46.5 and 49.5 <= lon <= 56.5:
-                    return {"lat": round(lat, 5), "lon": round(lon, 5), "source": str(data.get("city") or "ip")}
+                    out.update({"approximate": True, "lat": round(lat, 5), "lon": round(lon, 5),
+                                "source": str(data.get("city") or "ip")})
     except Exception:
         pass
-    return {"lat": 43.6532, "lon": 51.1975, "source": "fallback"}
+    return out
 
 
 def _write_json_atomic(path: Path, payload: Any) -> None:
@@ -294,67 +362,122 @@ def _get_db_url() -> str:
     return db_url
 
 
+_SCHEMA_OK = False
+_SCHEMA_LOCK = threading.Lock()
+
+
 def _ensure_rescue_tables(conn: Any) -> None:
-    with conn.cursor() as cur:
-        cur.execute(
-            """
-            CREATE TABLE IF NOT EXISTS sos_alerts (
-                id BIGSERIAL PRIMARY KEY,
-                created_at TIMESTAMPTZ DEFAULT NOW(),
-                lat DOUBLE PRECISION,
-                lon DOUBLE PRECISION,
-                maps_url TEXT,
-                people INTEGER,
-                vehicle TEXT,
-                water_l DOUBLE PRECISION,
-                return_deadline TEXT,
-                incident TEXT,
-                sms_text TEXT,
-                status TEXT DEFAULT 'new',
-                search_query TEXT,
-                assigned_rescuer TEXT
-            );
-            ALTER TABLE sos_alerts ADD COLUMN IF NOT EXISTS status TEXT DEFAULT 'new';
-            ALTER TABLE sos_alerts ADD COLUMN IF NOT EXISTS search_query TEXT;
-            ALTER TABLE sos_alerts ADD COLUMN IF NOT EXISTS assigned_rescuer TEXT;
+    """Create/upgrade tables. Additive only (IF NOT EXISTS); runs once per process, not on every poll."""
+    global _SCHEMA_OK
+    if _SCHEMA_OK:
+        return
+    with _SCHEMA_LOCK:
+        if _SCHEMA_OK:
+            return
+        with conn.cursor() as cur:
+            cur.execute(
+                """
+                CREATE TABLE IF NOT EXISTS sos_alerts (
+                    id BIGSERIAL PRIMARY KEY,
+                    created_at TIMESTAMPTZ DEFAULT NOW(),
+                    lat DOUBLE PRECISION,
+                    lon DOUBLE PRECISION,
+                    maps_url TEXT,
+                    people INTEGER,
+                    vehicle TEXT,
+                    water_l DOUBLE PRECISION,
+                    return_deadline TEXT,
+                    incident TEXT,
+                    sms_text TEXT,
+                    status TEXT DEFAULT 'new',
+                    search_query TEXT,
+                    assigned_rescuer TEXT
+                );
+                ALTER TABLE sos_alerts ADD COLUMN IF NOT EXISTS status TEXT DEFAULT 'new';
+                ALTER TABLE sos_alerts ADD COLUMN IF NOT EXISTS search_query TEXT;
+                ALTER TABLE sos_alerts ADD COLUMN IF NOT EXISTS assigned_rescuer TEXT;
 
-            CREATE TABLE IF NOT EXISTS drone_missions (
-                id BIGSERIAL PRIMARY KEY,
-                created_at TIMESTAMPTZ DEFAULT NOW(),
-                updated_at TIMESTAMPTZ DEFAULT NOW(),
-                sos_id BIGINT,
-                rescuer TEXT,
-                description TEXT NOT NULL,
-                target_lat DOUBLE PRECISION,
-                target_lon DOUBLE PRECISION,
-                status TEXT DEFAULT 'searching',
-                match_id BIGINT
-            );
+                CREATE TABLE IF NOT EXISTS drone_missions (
+                    id BIGSERIAL PRIMARY KEY,
+                    created_at TIMESTAMPTZ DEFAULT NOW(),
+                    updated_at TIMESTAMPTZ DEFAULT NOW(),
+                    sos_id BIGINT,
+                    rescuer TEXT,
+                    description TEXT NOT NULL,
+                    target_lat DOUBLE PRECISION,
+                    target_lon DOUBLE PRECISION,
+                    status TEXT DEFAULT 'searching',
+                    match_id BIGINT
+                );
 
-            CREATE TABLE IF NOT EXISTS person_matches (
-                id BIGSERIAL PRIMARY KEY,
-                detected_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
-                description TEXT NOT NULL,
-                confidence INTEGER NOT NULL,
-                reason TEXT,
-                provider TEXT,
-                lat DOUBLE PRECISION NOT NULL,
-                lon DOUBLE PRECISION NOT NULL,
-                maps_url TEXT NOT NULL,
-                bbox_x1 INTEGER,
-                bbox_y1 INTEGER,
-                bbox_x2 INTEGER,
-                bbox_y2 INTEGER,
-                photo_path TEXT,
-                photo_mime TEXT NOT NULL DEFAULT 'image/jpeg',
-                photo_base64 TEXT
-            );
-            """
-        )
-    conn.commit()
+                CREATE TABLE IF NOT EXISTS person_matches (
+                    id BIGSERIAL PRIMARY KEY,
+                    detected_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+                    description TEXT NOT NULL,
+                    confidence INTEGER NOT NULL,
+                    reason TEXT,
+                    provider TEXT,
+                    lat DOUBLE PRECISION NOT NULL,
+                    lon DOUBLE PRECISION NOT NULL,
+                    maps_url TEXT NOT NULL,
+                    bbox_x1 INTEGER,
+                    bbox_y1 INTEGER,
+                    bbox_x2 INTEGER,
+                    bbox_y2 INTEGER,
+                    photo_path TEXT,
+                    photo_mime TEXT NOT NULL DEFAULT 'image/jpeg',
+                    photo_base64 TEXT
+                );
+
+                -- incident hub (additive): string uid is the key shared by SOS, mission and matches
+                ALTER TABLE sos_alerts ADD COLUMN IF NOT EXISTS uid TEXT;
+                ALTER TABLE sos_alerts ADD COLUMN IF NOT EXISTS incident_uid TEXT;
+                CREATE UNIQUE INDEX IF NOT EXISTS sos_alerts_uid_ux ON sos_alerts(uid) WHERE uid IS NOT NULL;
+                ALTER TABLE drone_missions ADD COLUMN IF NOT EXISTS incident_uid TEXT;
+                ALTER TABLE person_matches ADD COLUMN IF NOT EXISTS incident_uid TEXT;
+                ALTER TABLE person_matches ADD COLUMN IF NOT EXISTS cell_id TEXT;
+                ALTER TABLE person_matches ADD COLUMN IF NOT EXISTS loc_kind TEXT;
+                """
+                + INCIDENTS_DDL
+            )
+        conn.commit()
+        _SCHEMA_OK = True
+
+
+_NEON_DOWN_UNTIL = 0.0
+NEON_BACKOFF_S = 25.0
+
+
+def _neon_connect(timeout: int = 5, force: bool = False) -> Any:
+    """psycopg2 connection with a timeout and a short back-off after a failure, so a dead Neon costs the
+    4-second polling of the dashboard one wait per ~25 s instead of one per request. Raises on failure."""
+    global _NEON_DOWN_UNTIL
+    db_url = _get_db_url()
+    if not db_url:
+        raise RuntimeError("no_db")
+    if not force and time.monotonic() < _NEON_DOWN_UNTIL:
+        raise RuntimeError("neon_backoff")
+    try:
+        import psycopg2  # optional dependency (online only)
+
+        conn = psycopg2.connect(db_url, connect_timeout=timeout)
+        try:
+            _ensure_rescue_tables(conn)
+        except Exception:
+            conn.close()
+            raise
+    except Exception:
+        _NEON_DOWN_UNTIL = time.monotonic() + NEON_BACKOFF_S
+        raise
+    _NEON_DOWN_UNTIL = 0.0
+    return conn
+
+
+INCIDENTS = IncidentStore(DATA_DIR / "local" / "incidents.json", cloud=NeonIncidents(lambda: _neon_connect(5)))
 
 
 def _sync_sos_neon(rec: Dict[str, Any]) -> Optional[int]:
+    """Insert one SOS into Neon (idempotent by uid). Returns the Neon id or None."""
     db_url = _get_db_url()
     if not db_url:
         return None
@@ -366,8 +489,9 @@ def _sync_sos_neon(rec: Dict[str, Any]) -> Optional[int]:
             with conn.cursor() as cur:
                 cur.execute(
                     """
-                    INSERT INTO sos_alerts (lat, lon, maps_url, people, vehicle, water_l, return_deadline, incident, sms_text, status, search_query, assigned_rescuer)
-                    VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
+                    INSERT INTO sos_alerts (lat, lon, maps_url, people, vehicle, water_l, return_deadline, incident, sms_text, status, search_query, assigned_rescuer, uid, incident_uid)
+                    VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
+                    ON CONFLICT (uid) WHERE uid IS NOT NULL DO NOTHING
                     RETURNING id;
                     """,
                     (
@@ -375,9 +499,13 @@ def _sync_sos_neon(rec: Dict[str, Any]) -> Optional[int]:
                         rec["vehicle"], rec["water_l"], rec.get("return_deadline"),
                         rec["incident"], rec["text"],
                         rec.get("status", "new"), rec.get("search_query"), rec.get("assigned_rescuer"),
+                        rec.get("uid"), rec.get("incident_uid"),
                     ),
                 )
                 row = cur.fetchone()
+                if row is None and rec.get("uid"):
+                    cur.execute("SELECT id FROM sos_alerts WHERE uid = %s;", (rec["uid"],))
+                    row = cur.fetchone()
             conn.commit()
             return int(row[0]) if row else None
         finally:
@@ -386,8 +514,15 @@ def _sync_sos_neon(rec: Dict[str, Any]) -> Optional[int]:
         return None
 
 
+_SOS_LOCK = threading.RLock()   # read-modify-write of sos_dispatches.jsonl (request threads + sync thread)
+
+
+def _sos_file() -> Path:
+    return DATA_DIR / "local" / "sos_dispatches.jsonl"
+
+
 def _read_local_sos() -> List[Dict[str, Any]]:
-    dispatch_file = DATA_DIR / "local" / "sos_dispatches.jsonl"
+    dispatch_file = _sos_file()
     if not dispatch_file.exists():
         return []
     out: List[Dict[str, Any]] = []
@@ -401,10 +536,12 @@ def _read_local_sos() -> List[Dict[str, Any]]:
 
 
 def _write_local_sos(rows: List[Dict[str, Any]]) -> None:
-    dispatch_file = DATA_DIR / "local" / "sos_dispatches.jsonl"
+    dispatch_file = _sos_file()
     dispatch_file.parent.mkdir(parents=True, exist_ok=True)
     text = "\n".join(json.dumps(r, ensure_ascii=False) for r in rows) + ("\n" if rows else "")
-    dispatch_file.write_text(text, encoding="utf-8")
+    tmp = dispatch_file.with_name(f"{dispatch_file.stem}.{os.getpid()}.{threading.get_ident()}.tmp")
+    tmp.write_text(text, encoding="utf-8")
+    os.replace(tmp, dispatch_file)
 
 
 def _normalize_sos_row(r: Dict[str, Any]) -> Dict[str, Any]:
@@ -416,6 +553,8 @@ def _normalize_sos_row(r: Dict[str, Any]) -> Dict[str, Any]:
     sid = r.get("id") or r.get("dispatch_id")
     return {
         "id": int(sid) if sid is not None else 0,
+        "uid": r.get("uid") or r.get("incident_uid"),
+        "incident_uid": r.get("incident_uid") or r.get("uid"),
         "created_at": created_at or "",
         "lat": float(lat) if lat is not None else 43.6532,
         "lon": float(lon) if lon is not None else 51.1975,
@@ -429,7 +568,144 @@ def _normalize_sos_row(r: Dict[str, Any]) -> Dict[str, Any]:
         "status": str(r.get("status") or "new"),
         "search_query": r.get("search_query"),
         "assigned_rescuer": r.get("assigned_rescuer"),
+        "drill": bool(r.get("drill")),
     }
+
+
+# SOS statuses use the frontend vocabulary (new / searching / resolved); rank decides the winner on merge.
+_SOS_RANK = {"new": 0, "assigned": 1, "accepted": 1, "searching": 2, "found": 3, "resolved": 4, "closed": 4}
+_SOS_TO_INCIDENT = {"resolved": "closed", "closed": "closed", "found": "found", "searching": "searching",
+                    "assigned": "assigned", "accepted": "assigned"}
+
+
+def _ts_key(s: Any) -> float:
+    try:
+        d = datetime.fromisoformat(str(s))
+        if d.tzinfo is None:
+            d = d.replace(tzinfo=TZ_LOCAL)
+        return d.timestamp()
+    except Exception:
+        return 0.0
+
+
+def _merge_sos(neon_rows: List[Dict[str, Any]], local_rows: List[Dict[str, Any]], limit: int = 100) -> List[Dict[str, Any]]:
+    """Union of Neon and local SOS rows (both already normalized), one row per uid.
+
+    Rows without a uid (legacy) are matched by numeric id.  On a duplicate the Neon row wins (its id is the
+    canonical one) but the furthest status of the two is kept, so a status set while Neon was down survives.
+    """
+    merged: Dict[str, Dict[str, Any]] = {}
+    for r in neon_rows:
+        merged[r["uid"] or f"id:{r['id']}"] = dict(r)
+    for r in local_rows:
+        key = r["uid"] or f"id:{r['id']}"
+        cur = merged.get(key)
+        if cur is None:
+            merged[key] = dict(r)
+        elif _SOS_RANK.get(r["status"], 0) > _SOS_RANK.get(cur["status"], 0):
+            cur["status"] = r["status"]
+            for f in ("assigned_rescuer", "search_query"):
+                if r.get(f) is not None:
+                    cur[f] = r[f]
+    out = sorted(merged.values(), key=lambda r: (_ts_key(r["created_at"]), r["id"]), reverse=True)
+    return out[:limit]
+
+
+def _fetch_neon_sos() -> List[Dict[str, Any]]:
+    """Neon rows (normalized). Raises if Neon is unavailable - the caller falls back to the local file."""
+    import psycopg2.extras
+
+    conn = _neon_connect(3)
+    try:
+        with conn.cursor(cursor_factory=psycopg2.extras.RealDictCursor) as cur:
+            cur.execute("SELECT * FROM sos_alerts ORDER BY id DESC LIMIT 100;")
+            return [_normalize_sos_row(dict(r)) for r in cur.fetchall()]
+    finally:
+        conn.close()
+
+
+def _sos_matches(r: Dict[str, Any], sos_id: Optional[int], uid: Optional[str]) -> bool:
+    """uid wins when given; the numeric id is only a legacy fallback."""
+    if uid:
+        return r.get("uid") == uid or r.get("incident_uid") == uid
+    return sos_id is not None and int(r.get("id") or r.get("dispatch_id") or 0) == sos_id
+
+
+def _sync_sos_pending() -> int:
+    """Push local SOS rows Neon has not seen (synced == False) and status edits made while it was down."""
+    done = 0
+    with _SOS_LOCK:
+        rows = _read_local_sos()
+        todo = [r for r in rows if r.get("synced") is False and r.get("uid")]
+        dirty = [r for r in rows if r.get("status_dirty") and r.get("uid") and r.get("synced") is not False]
+    for r in todo:
+        nid = _sync_sos_neon(r)
+        if nid is None:
+            break
+        done += 1
+        with _SOS_LOCK:
+            cur_rows = _read_local_sos()
+            for c in cur_rows:
+                if c.get("uid") == r["uid"]:
+                    c["synced"] = True
+                    c["neon_id"] = nid
+            _write_local_sos(cur_rows)
+    for r in dirty:
+        try:
+            conn = _neon_connect(3, force=True)
+            try:
+                with conn.cursor() as cur:
+                    cur.execute(
+                        "UPDATE sos_alerts SET status = %s, assigned_rescuer = COALESCE(%s, assigned_rescuer),"
+                        " search_query = COALESCE(%s, search_query) WHERE uid = %s;",
+                        (r.get("status"), r.get("assigned_rescuer"), r.get("search_query"), r["uid"]),
+                    )
+                conn.commit()
+            finally:
+                conn.close()
+        except Exception:
+            break
+        done += 1
+        with _SOS_LOCK:
+            cur_rows = _read_local_sos()
+            for c in cur_rows:
+                if c.get("uid") == r["uid"]:
+                    c.pop("status_dirty", None)
+            _write_local_sos(cur_rows)
+    return done
+
+
+def _sync_pass() -> Dict[str, int]:
+    """One background pass: if Neon answers (5 s timeout), push everything local that is not synced yet."""
+    if not _get_db_url():
+        return {"incidents": 0, "sos": 0}
+    try:
+        _neon_connect(5, force=True).close()
+    except Exception:
+        return {"incidents": 0, "sos": 0}
+    return {"incidents": INCIDENTS.sync_pending(), "sos": _sync_sos_pending()}
+
+
+def _sync_loop() -> None:
+    while not _SYNC_STOP.is_set():
+        try:
+            _sync_pass()
+        except Exception:
+            pass
+        if _SYNC_STOP.wait(SYNC_INTERVAL_S):
+            break
+
+
+def _start_sync_thread() -> None:
+    """At startup and then every 30 s, in a daemon thread. SAFETRIP_SYNC=0 disables it."""
+    global _SYNC_THREAD
+    if os.environ.get("SAFETRIP_SYNC", "1") == "0":
+        return
+    if _SYNC_THREAD is not None and _SYNC_THREAD.is_alive():
+        return
+    _SYNC_STOP.clear()
+    _SYNC_THREAD = threading.Thread(target=_sync_loop, name="safetrip-sync", daemon=True)
+    _SYNC_THREAD.start()
 
 
 def _seed_initial_sos_if_needed() -> None:
@@ -472,6 +748,9 @@ def _seed_initial_sos_if_needed() -> None:
                 rec = {
                     "dispatch_id": idx,
                     "id": idx,
+                    "uid": f"inc_demo_{idx:04d}",
+                    "incident_uid": f"inc_demo_{idx:04d}",
+                    "drill": True,   # fictional demo data, flagged as such
                     "created_at": now_iso,
                     "lat": d["lat"],
                     "lon": d["lon"],
@@ -490,8 +769,15 @@ def _seed_initial_sos_if_needed() -> None:
                 if neon_id is not None:
                     rec["id"] = neon_id
                     rec["dispatch_id"] = neon_id
+                rec["synced"] = neon_id is not None
                 new_local.append(rec)
-            _write_local_sos(new_local)
+                try:
+                    INCIDENTS.create(rec["uid"], "drill", lat=d["lat"], lon=d["lon"], people=d["people"],
+                                     vehicle=d["vehicle"], note=d["incident"][:500], sos_id=rec["id"])
+                except Exception:
+                    pass
+            with _SOS_LOCK:
+                _write_local_sos(new_local)
         SEED_MARKER_FILE.parent.mkdir(parents=True, exist_ok=True)
         SEED_MARKER_FILE.write_text(datetime.now(TZ_LOCAL).isoformat(timespec="seconds"), encoding="utf-8")
     except Exception:
@@ -499,36 +785,86 @@ def _seed_initial_sos_if_needed() -> None:
 
 
 class LoginForm(BaseModel):
-    role: str
-    name: str = ""
-    code: str = ""
+    role: str = Field(max_length=20)
+    name: str = Field("", max_length=80)
+    code: str = Field("", max_length=64)
 
 
 class SosPatchForm(BaseModel):
-    status: str
-    assigned_rescuer: Optional[str] = None
-    search_query: Optional[str] = None
+    status: str = Field(max_length=20)
+    assigned_rescuer: Optional[str] = Field(None, max_length=120)
+    search_query: Optional[str] = Field(None, max_length=500)
+    uid: Optional[str] = Field(None, max_length=64)   # preferred over the numeric id in the URL
 
 
 class DroneMissionForm(BaseModel):
     description: str
     sos_id: Optional[int] = None
+    incident_uid: Optional[str] = Field(None, max_length=64)
     target_lat: Optional[float] = None
     target_lon: Optional[float] = None
     rescuer: str = "ДЧС-112"
 
 
+class IncidentForm(BaseModel):
+    uid: Optional[str] = Field(None, max_length=64)
+    kind: str = Field("lost", max_length=10)
+    lat: Optional[float] = Field(None, ge=-90, le=90)
+    lon: Optional[float] = Field(None, ge=-180, le=180)
+    people: Optional[int] = Field(None, ge=0, le=500)
+    vehicle: Optional[str] = Field(None, max_length=80)
+    note: Optional[str] = Field(None, max_length=500)
+    sos_id: Optional[int] = None
+    mission_id: Optional[int] = None
+    best_match_id: Optional[int] = None
+    zone: Optional[Dict[str, Any]] = None
+
+
+class IncidentPatchForm(BaseModel):
+    status: str = Field(max_length=20)
+
+
+class CellMarkForm(BaseModel):
+    cell_id: str = Field(max_length=8)
+    state: str = Field(max_length=10)
+    incident_uid: Optional[str] = Field(None, max_length=64)
+
+
 @app.post("/api/auth/login")
-def api_auth_login(f: LoginForm) -> Dict[str, Any]:
+def api_auth_login(f: LoginForm, request: Request = None) -> Dict[str, Any]:  # type: ignore[assignment]
     role = f.role.strip().lower()
     if role not in ("tourist", "rescuer"):
         return {"ok": False, "error": "invalid_role"}
     if role == "rescuer":
-        code = f.code.strip()
-        if code not in ("", "1120", "112", "admin"):
+        ip = _client_ip(request) if request is not None else None
+        if ip is not None and auth.RATE.count("login:" + ip) >= auth.LOGIN_FAILS_PER_MIN:
+            return {"ok": False, "error": "too_many_attempts"}
+        if not auth.check_code(f.code):
+            if ip is not None:
+                auth.RATE.add("login:" + ip)
             return {"ok": False, "error": "invalid_code"}
     default_name = "Спасатель ДЧС-112" if role == "rescuer" else "Турист"
-    return {"ok": True, "role": role, "name": f.name.strip() or default_name}
+    name = f.name.strip() or default_name
+    if role == "rescuer":
+        token, exp = auth.issue_token(name)
+        return {"ok": True, "role": role, "name": name, "token": token, "exp": exp}
+    return {"ok": True, "role": role, "name": name}
+
+
+def _sos_send_response(sos_res: Dict[str, Any], rec: Dict[str, Any], neon_saved: bool, duplicate: bool = False) -> Dict[str, Any]:
+    out = {
+        **sos_res,
+        "sent": True,
+        "dispatch_id": rec["dispatch_id"],
+        "uid": rec.get("uid"),
+        "incident_uid": rec.get("incident_uid"),
+        "neon_saved": neon_saved,
+        "maps_url": rec["maps_url"],
+        "created_at": rec["created_at"],
+    }
+    if duplicate:
+        out["duplicate"] = True
+    return out
 
 
 @app.post("/api/sos/send")
@@ -539,69 +875,77 @@ def api_sos_send(f: SosForm) -> Dict[str, Any]:
     lat, lon = float(f.lat), float(f.lon)  # type: ignore[arg-type]
     maps_url = f"https://maps.google.com/?q={lat:.5f},{lon:.5f}"
     created_at = datetime.now(TZ_LOCAL).isoformat(timespec="seconds")
-    existing = _read_local_sos()
-    next_id = max([int(x.get("id") or x.get("dispatch_id") or 0) for x in existing] + [0]) + 1
-    record = {
-        "dispatch_id": next_id,
-        "id": next_id,
-        "created_at": created_at,
-        "lat": round(lat, 5),
-        "lon": round(lon, 5),
-        "maps_url": maps_url,
-        "people": f.people,
-        "vehicle": f.vehicle,
-        "water_l": f.water_l,
-        "return_deadline": f.return_deadline,
-        "incident": f.incident or "Need help",
-        "text": sos_res["text"],
-        "status": "new",
-        "search_query": None,
-        "assigned_rescuer": None,
-    }
+    uid = f.uid or f.incident_uid
+    if not valid_uid(uid):
+        uid = new_uid()
+    with _SOS_LOCK:
+        existing = _read_local_sos()
+        dup = next((r for r in existing if r.get("uid") == uid or r.get("incident_uid") == uid), None)
+        if dup is not None:   # same uid again (client retry / outbox replay): no second record
+            return _sos_send_response(sos_res, dup, bool(dup.get("neon_id") or dup.get("synced")), duplicate=True)
+        next_id = max([int(x.get("id") or x.get("dispatch_id") or 0) for x in existing] + [0]) + 1
+        record = {
+            "dispatch_id": next_id,
+            "id": next_id,
+            "uid": uid,
+            "incident_uid": uid,
+            "created_at": created_at,
+            "lat": round(lat, 5),
+            "lon": round(lon, 5),
+            "maps_url": maps_url,
+            "people": f.people,
+            "vehicle": f.vehicle,
+            "water_l": f.water_l,
+            "return_deadline": f.return_deadline,
+            "incident": f.incident or "Need help",
+            "text": sos_res["text"],
+            "status": "new",
+            "search_query": None,
+            "assigned_rescuer": None,
+            "synced": False,
+        }
+        # Local copy first: the SOS must survive even if Neon hangs for its 3 s timeout.
+        existing.append(record)
+        _write_local_sos(existing)
     neon_id = _sync_sos_neon(record)
     neon_saved = neon_id is not None
-    if neon_id is not None:
-        record["id"] = neon_id
-        record["dispatch_id"] = neon_id
-    existing.append(record)
-    _write_local_sos(existing)
-    return {
-        **sos_res,
-        "sent": True,
-        "dispatch_id": record["dispatch_id"],
-        "neon_saved": neon_saved,
-        "maps_url": maps_url,
-        "created_at": created_at,
-    }
+    if neon_saved:
+        with _SOS_LOCK:
+            rows = _read_local_sos()
+            for r in rows:
+                if r.get("uid") == uid:
+                    r["synced"] = True
+                    r["neon_id"] = neon_id
+                    r["id"] = neon_id
+                    r["dispatch_id"] = neon_id
+            _write_local_sos(rows)
+        record["id"] = record["dispatch_id"] = neon_id
+    try:
+        INCIDENTS.create(uid, "sos", lat=round(lat, 5), lon=round(lon, 5), people=f.people, vehicle=f.vehicle,
+                         note=(f.incident or "Need help")[:500], sos_id=record["dispatch_id"])
+        INCIDENTS.update(uid, sos_id=record["dispatch_id"])
+    except Exception:
+        pass
+    return _sos_send_response(sos_res, record, neon_saved)
 
 
 @app.get("/api/rescue/sos")
 def api_rescue_sos() -> Dict[str, Any]:
     _seed_initial_sos_if_needed()
-    alerts: List[Dict[str, Any]] = []
-    db_url = _get_db_url()
-    if db_url:
-        try:
-            import psycopg2
-            import psycopg2.extras
-            conn = psycopg2.connect(db_url, connect_timeout=3)
-            try:
-                _ensure_rescue_tables(conn)
-                with conn.cursor(cursor_factory=psycopg2.extras.RealDictCursor) as cur:
-                    cur.execute("SELECT * FROM sos_alerts ORDER BY id DESC LIMIT 100;")
-                    alerts = [_normalize_sos_row(dict(r)) for r in cur.fetchall()]
-            finally:
-                conn.close()
-        except Exception:
-            alerts = []
-    if not alerts:
-        local_rows = _read_local_sos()
-        alerts = [_normalize_sos_row(r) for r in reversed(local_rows)]
-    return {"ok": True, "alerts": alerts}
+    try:
+        neon_rows = _fetch_neon_sos() if _get_db_url() else []
+    except Exception:
+        neon_rows = []
+    with _SOS_LOCK:
+        local_rows = [_normalize_sos_row(r) for r in _read_local_sos()]
+    # MERGE (not "Neon, else local"): an SOS created while Neon was down must not vanish when it comes back.
+    return {"ok": True, "alerts": _merge_sos(neon_rows, local_rows)}
 
 
 @app.patch("/api/rescue/sos/{sos_id}")
 def api_rescue_sos_patch(sos_id: int, f: SosPatchForm) -> Dict[str, Any]:
+    uid = f.uid if valid_uid(f.uid) else None
+    neon_ok = False
     db_url = _get_db_url()
     if db_url:
         try:
@@ -616,28 +960,38 @@ def api_rescue_sos_patch(sos_id: int, f: SosPatchForm) -> Dict[str, Any]:
                         SET status = %s,
                             assigned_rescuer = COALESCE(%s, assigned_rescuer),
                             search_query = COALESCE(%s, search_query)
-                        WHERE id = %s;
-                        """,
-                        (f.status, f.assigned_rescuer, f.search_query, sos_id),
+                        WHERE """ + ("uid = %s;" if uid else "id = %s;"),
+                        (f.status, f.assigned_rescuer, f.search_query, uid or sos_id),
                     )
                 conn.commit()
+                neon_ok = True
             finally:
                 conn.close()
         except Exception:
             pass
-    local_rows = _read_local_sos()
-    changed = False
-    for r in local_rows:
-        rid = int(r.get("id") or r.get("dispatch_id") or 0)
-        if rid == sos_id:
-            r["status"] = f.status
-            if f.assigned_rescuer is not None:
-                r["assigned_rescuer"] = f.assigned_rescuer
-            if f.search_query is not None:
-                r["search_query"] = f.search_query
-            changed = True
-    if changed:
-        _write_local_sos(local_rows)
+    inc_uid = uid
+    with _SOS_LOCK:
+        local_rows = _read_local_sos()
+        changed = False
+        for r in local_rows:
+            if _sos_matches(r, sos_id, uid):
+                r["status"] = f.status
+                if f.assigned_rescuer is not None:
+                    r["assigned_rescuer"] = f.assigned_rescuer
+                if f.search_query is not None:
+                    r["search_query"] = f.search_query
+                if not neon_ok:
+                    r["status_dirty"] = True    # background sync pushes it when Neon is back
+                inc_uid = inc_uid or r.get("incident_uid") or r.get("uid")
+                changed = True
+        if changed:
+            _write_local_sos(local_rows)
+    mapped = _SOS_TO_INCIDENT.get(f.status)
+    if inc_uid and mapped:
+        try:
+            INCIDENTS.update(inc_uid, status=mapped)
+        except Exception:
+            pass
     return {"ok": True}
 
 
@@ -660,6 +1014,14 @@ def api_create_drone_mission(f: DroneMissionForm) -> Dict[str, Any]:
     tlon = float(f.target_lon) if f.target_lon is not None else 51.1975
     now_iso = datetime.now(TZ_LOCAL).isoformat(timespec="seconds")
 
+    inc_uid: Optional[str] = f.incident_uid if valid_uid(f.incident_uid) else None
+    if inc_uid is None and f.sos_id is not None:
+        with _SOS_LOCK:
+            for r in _read_local_sos():
+                if _sos_matches(r, f.sos_id, None):
+                    inc_uid = r.get("incident_uid") or r.get("uid")
+                    break
+
     local_missions = _read_local_missions()
     for m in local_missions:
         if m.get("status") == "searching":
@@ -678,11 +1040,11 @@ def api_create_drone_mission(f: DroneMissionForm) -> Dict[str, Any]:
                     cur.execute("UPDATE drone_missions SET status = 'superseded', updated_at = NOW() WHERE status = 'searching';")
                     cur.execute(
                         """
-                        INSERT INTO drone_missions (sos_id, rescuer, description, target_lat, target_lon, status)
-                        VALUES (%s, %s, %s, %s, %s, 'searching')
+                        INSERT INTO drone_missions (sos_id, rescuer, description, target_lat, target_lon, status, incident_uid)
+                        VALUES (%s, %s, %s, %s, %s, 'searching', %s)
                         RETURNING id;
                         """,
-                        (f.sos_id, f.rescuer, desc, tlat, tlon),
+                        (f.sos_id, f.rescuer, desc, tlat, tlon, inc_uid),
                     )
                     row = cur.fetchone()
                     if row:
@@ -692,7 +1054,7 @@ def api_create_drone_mission(f: DroneMissionForm) -> Dict[str, Any]:
                             """
                             UPDATE sos_alerts
                             SET status = 'searching', search_query = %s, assigned_rescuer = %s
-                            WHERE id = %s;
+                            WHERE id = %s AND status NOT IN ('resolved', 'closed', 'found');
                             """,
                             (desc, f.rescuer, f.sos_id),
                         )
@@ -705,6 +1067,7 @@ def api_create_drone_mission(f: DroneMissionForm) -> Dict[str, Any]:
     mission = {
         "id": mission_id,
         "sos_id": f.sos_id,
+        "incident_uid": inc_uid,
         "rescuer": f.rescuer,
         "description": desc,
         "target_lat": round(tlat, 5),
@@ -717,18 +1080,30 @@ def api_create_drone_mission(f: DroneMissionForm) -> Dict[str, Any]:
     _write_json_atomic(LOCAL_MISSIONS_FILE, local_missions[:50])
 
     if f.sos_id is not None:
-        local_sos = _read_local_sos()
         sos_changed = False
-        for r in local_sos:
-            if int(r.get("id") or r.get("dispatch_id") or 0) == f.sos_id:
-                r["status"] = "searching"
-                r["search_query"] = desc
-                r["assigned_rescuer"] = f.rescuer
-                sos_changed = True
-        if sos_changed:
-            _write_local_sos(local_sos)
+        with _SOS_LOCK:
+            local_sos = _read_local_sos()
+            for r in local_sos:
+                if _sos_matches(r, f.sos_id, None):
+                    if _SOS_RANK.get(str(r.get("status") or "new"), 0) < _SOS_RANK["searching"]:   # never go back
+                        r["status"] = "searching"
+                    r["search_query"] = desc
+                    r["assigned_rescuer"] = f.rescuer
+                    sos_changed = True
+            if sos_changed:
+                _write_local_sos(local_sos)
+
+    if inc_uid:
+        try:
+            INCIDENTS.update(inc_uid, status="searching", mission_id=mission_id)
+        except Exception:
+            pass
 
     _write_json_atomic(ACTIVE_MISSION_FILE, mission)
+    # New mission -> stale cell marks of the previous one must not leak. Only an existing file is reset
+    # (the first real mark creates it), main.py stays the single writer.
+    if ACTIVE_CELLS_FILE.exists():
+        _write_cells_file(mission_id, inc_uid, None, {})
     return {"ok": True, "dispatched_to_drone": True, "mission": mission}
 
 
@@ -812,7 +1187,7 @@ def api_drone_state() -> Dict[str, Any]:
                     cur.execute(
                         """
                         SELECT id, detected_at, description, confidence, reason, provider,
-                               lat, lon, maps_url, photo_mime, photo_base64
+                               lat, lon, maps_url, photo_mime, photo_base64, cell_id, loc_kind, incident_uid
                         FROM person_matches
                         ORDER BY detected_at DESC, id DESC
                         LIMIT 24;
@@ -837,6 +1212,7 @@ def api_drone_state() -> Dict[str, Any]:
             if isinstance(raw_alerts, list):
                 for idx, item in enumerate(reversed(raw_alerts[-24:]), start=1):
                     coords = item.get("coordinates") or {}
+                    loc = item.get("location") if isinstance(item.get("location"), dict) else {}
                     p_b64 = None
                     p_path = item.get("photo_path")
                     if p_path:
@@ -858,6 +1234,9 @@ def api_drone_state() -> Dict[str, Any]:
                         "maps_url": coords.get("maps_url") or "",
                         "photo_mime": "image/jpeg",
                         "photo_base64": p_b64,
+                        "cell_id": loc.get("cell_id", item.get("cell_id")),
+                        "loc_kind": loc.get("kind", item.get("loc_kind")),
+                        "incident_uid": item.get("incident_uid"),
                     })
         except Exception:
             pass
@@ -873,12 +1252,181 @@ def api_drone_state() -> Dict[str, Any]:
                     break
         active_mission["match_found"] = matched_flag
 
+    for mt in matches:
+        # A finding has no GPS (ESP32-CAM): its place is a search cell / the sector centre, i.e. an ESTIMATE.
+        mt["loc_kind"] = mt.get("loc_kind") or "sector_center"
+        mt["cell_id"] = mt.get("cell_id")
+        mt["location_is_estimate"] = mt["loc_kind"] != "exact"
+
+    cells_doc = _read_cells_file()
+    cur_id = int(active_mission.get("id") or 0) if isinstance(active_mission, dict) else None
+    if cells_doc is not None and cur_id is not None and int(cells_doc.get("mission_id") or 0) != cur_id:
+        cells_doc = None     # marks of an older mission
     return {
         "ok": True,
         "active_mission": active_mission,
         "telemetry": telemetry,
         "missions": missions,
         "matches": matches,
+        "cells": dict(cells_doc.get("cells") or {}) if cells_doc else {},
+        "cells_current": cells_doc.get("current") if cells_doc else None,
+    }
+
+
+CELL_STATES = ("flying", "done", "skipped")
+_CELL_ID_RE = re.compile(r"^C\d{2,4}$")
+_CELLS_LOCK = threading.Lock()
+
+
+def _read_cells_file() -> Optional[Dict[str, Any]]:
+    try:
+        data = json.loads(ACTIVE_CELLS_FILE.read_text(encoding="utf-8"))
+        return data if isinstance(data, dict) else None
+    except Exception:
+        return None
+
+
+def _write_cells_file(mission_id: int, incident_uid: Optional[str], current: Optional[Dict[str, Any]],
+                      cells: Dict[str, str]) -> None:
+    """The ONLY writer of esp32_cam_usb/active_cells.json (atomic: tmp + os.replace)."""
+    _write_json_atomic(ACTIVE_CELLS_FILE, {
+        "mission_id": mission_id,
+        "incident_uid": incident_uid,
+        "updated_at": datetime.now(TZ_LOCAL).isoformat(timespec="seconds"),
+        "current": current,
+        "cells": cells,
+    })
+
+
+@app.post("/api/drone/missions/{mission_id}/cell")
+def api_drone_mission_cell(mission_id: int, f: CellMarkForm) -> Any:
+    """Pilot/assistant marks a search cell: flying -> done | skipped.  Honest record: "the pilot said so at T"."""
+    if f.state not in CELL_STATES:
+        return JSONResponse({"ok": False, "error": "invalid_state"}, status_code=400)
+    if not _CELL_ID_RE.match(f.cell_id):
+        return JSONResponse({"ok": False, "error": "invalid_cell_id"}, status_code=400)
+    mission = next((m for m in _read_local_missions() if int(m.get("id") or 0) == mission_id), None)
+    if mission is None and ACTIVE_MISSION_FILE.exists():
+        try:
+            am = json.loads(ACTIVE_MISSION_FILE.read_text(encoding="utf-8"))
+            if int(am.get("id") or 0) == mission_id:
+                mission = am
+        except Exception:
+            pass
+    if mission is None:
+        return JSONResponse({"ok": False, "error": "mission_not_found"}, status_code=404)
+    inc_uid = mission.get("incident_uid") or (f.incident_uid if valid_uid(f.incident_uid) else None)
+    now = datetime.now(TZ_LOCAL).isoformat(timespec="seconds")
+    with _CELLS_LOCK:
+        doc = _read_cells_file() or {}
+        cells_map: Dict[str, str] = dict(doc.get("cells") or {}) if int(doc.get("mission_id") or 0) == mission_id else {}
+        cells_map[f.cell_id] = f.state
+        # `current` = the last mark (also after done/skipped: the drone may still attribute a frame taken
+        # within a few seconds of "done"); null only before the first mark of this mission.
+        current = {"cell_id": f.cell_id, "state": f.state, "marked_at": now}
+        _write_cells_file(mission_id, inc_uid, current, cells_map)
+    return {"ok": True, "mission_id": mission_id, "incident_uid": inc_uid, "current": current, "cells": cells_map}
+
+
+@app.post("/api/incidents")
+def api_incident_create(f: IncidentForm) -> Any:
+    """Open (like /api/sos/send), idempotent by uid: the same uid again never creates a second incident."""
+    if f.kind not in ("sos", "lost", "drill"):
+        return JSONResponse({"ok": False, "error": "invalid_kind"}, status_code=400)
+    if f.uid is not None and not valid_uid(f.uid):
+        return JSONResponse({"ok": False, "error": "bad_uid"}, status_code=400)
+    if f.zone is not None and len(json.dumps(f.zone, ensure_ascii=False)) > 20000:
+        return JSONResponse({"ok": False, "error": "zone_too_large"}, status_code=400)
+    rec, created = INCIDENTS.create(
+        f.uid, f.kind, lat=f.lat, lon=f.lon, people=f.people, vehicle=f.vehicle, note=f.note,
+        sos_id=f.sos_id, mission_id=f.mission_id, best_match_id=f.best_match_id, zone=f.zone,
+    )
+    # An open endpoint must not leak what others typed: the caller already knows what it sent.
+    return {"ok": True, "uid": rec["uid"], "created": created, "incident": public_view(rec)}
+
+
+@app.get("/api/incidents")
+def api_incident_list() -> Dict[str, Any]:
+    """Shift token required (middleware). Neon + local merged, one row per uid."""
+    return {"ok": True, "incidents": [full_view(r) for r in INCIDENTS.list()]}
+
+
+@app.get("/api/incidents/{uid}")
+def api_incident_get(uid: str) -> Any:
+    """Open: a tourist polls the status of their own incident. Status only, no coordinates or notes."""
+    rec = INCIDENTS.get(uid) if valid_uid(uid) else None
+    if rec is None:
+        return JSONResponse({"ok": False, "error": "not_found"}, status_code=404)
+    return {"ok": True, "incident": public_view(rec)}
+
+
+@app.patch("/api/incidents/{uid}")
+def api_incident_patch(uid: str, f: IncidentPatchForm) -> Any:
+    if f.status not in INCIDENT_STATUSES:
+        return JSONResponse({"ok": False, "error": "invalid_status"}, status_code=400)
+    rec, changed = INCIDENTS.set_status(uid, f.status) if valid_uid(uid) else (None, False)
+    if rec is None:
+        return JSONResponse({"ok": False, "error": "not_found"}, status_code=404)
+    return {"ok": True, "applied": changed, "incident": rec}
+
+
+@app.get("/api/incidents/{uid}/cells")
+def api_incident_cells(uid: str, radius_m: float = 150, profile: str = "esp32cam") -> Any:
+    if profile not in cellslib.PROFILES:
+        return JSONResponse({"ok": False, "error": "unknown_profile", "profiles": sorted(cellslib.PROFILES)}, status_code=400)
+    if not (20 <= radius_m <= 1000):
+        return JSONResponse({"ok": False, "error": "radius_out_of_range", "min": 20, "max": 1000}, status_code=400)
+    rec = INCIDENTS.get(uid) if valid_uid(uid) else None
+    if rec is None:
+        return JSONResponse({"ok": False, "error": "not_found"}, status_code=404)
+    if rec.get("lat") is None or rec.get("lon") is None:
+        return JSONResponse({"ok": False, "error": "coords_required"}, status_code=400)
+    return {"uid": uid, "ok": True, **_cells_payload(float(rec["lat"]), float(rec["lon"]), radius_m, profile)}
+
+
+def _cells_payload(lat: float, lon: float, radius_m: float, profile: str) -> Dict[str, Any]:
+    p = cellslib.get_profile(profile)
+    cs = cellslib.make_cells(lat, lon, radius_m, profile)
+    packs = cellslib.pack_batteries(cs, profile)
+    per_batt = len(packs[0]["cells"]) if packs else 0
+    total_s = sum(b["time_s"] for b in packs)
+    out_cells = [
+        {"id": c["id"], "center": c["center"], "size_m": c["size_m"], "bounds": c["bounds"],
+         "order": c["order"], "battery": c["battery"]}
+        for c in sorted(cs, key=lambda c: c["order"])
+    ]
+    batteries_detail = [
+        {"n": b["n"], "cells": b["cells"], "time_s": b["time_s"], "mean_dist_m": b["mean_dist_m"],
+         "relocate_landing": b["relocate_landing"],
+         "landing": cellslib.xy_to_latlon(lat, lon, b["landing_xy_m"][0], b["landing_xy_m"][1])}
+        for b in packs
+    ]
+    return {
+        "profile": profile,
+        "camera": dict(p),
+        "assumptions": [
+            f"Все параметры профиля — {cellslib.ASSUMPTION}.",
+            f"Кадр на земле {p['frame_m'][0]}x{p['frame_m'][1]} м: угол {p.get('fov_diag_deg', '—')}° по диагонали, "
+            f"кадр {p['aspect']}, камера смотрит вниз — не подтверждено.",
+            f"Шаг прохода {p['lane_m']} м = {p['lane_step_factor']}·ширина кадра (перекрытие ~{p['lane_overlap_pct']} %).",
+            f"Скорость {p['speed_m_s']} м/с, разворот {p['turn_s']} с, бюджет батареи {p['battery_budget_min']} мин "
+            f"из ~{p['battery_nominal_min']} — не измерено.",
+            "Время и число батарей — оценка; поле (замер кадра и облёт) может её изменить.",
+        ],
+        "cells": out_cells,
+        "batteries": len(packs),
+        "batteries_detail": batteries_detail,
+        "home": [round(lat, 6), round(lon, 6)],
+        "coverage": {
+            "radius_m": radius_m,
+            "cells_total": len(cs),
+            "cells_per_battery": per_batt,
+            "covered_by_one_battery_radius_m": cellslib.equivalent_covered_radius_m(per_batt, p, radius_m),
+            "est_flight_min_total": round(total_s / 60.0),
+        },
+        "note": ("Оценка, не измерено в поле. Дрон закрывает ближние ячейки, а не весь круг: «покрыто» не значит "
+                 "«проверено» (вероятность обнаружения за проход не измерена). Положение находки — ячейка, "
+                 "которую отметил пилот, а не GPS."),
     }
 
 
@@ -894,4 +1442,8 @@ def index() -> HTMLResponse:
 
 
 if __name__ == "__main__":
-    uvicorn.run(app, host="127.0.0.1", port=8000)
+    _host = os.environ.get("SAFETRIP_HOST", "127.0.0.1").strip() or "127.0.0.1"
+    _port = int(os.environ.get("SAFETRIP_PORT", "8000") or 8000)
+    if _host not in ("127.0.0.1", "localhost", "::1") and not auth.auth_enabled():
+        print("WARNING: listening on a non-loopback address with SAFETRIP_AUTH=0 - the rescue API is open to the LAN")
+    uvicorn.run(app, host=_host, port=_port)

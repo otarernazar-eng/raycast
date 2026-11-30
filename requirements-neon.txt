@@ -1,0 +1,2 @@
+# Optional: Neon Postgres sync (SOS, drone matches). The offline build works without it.
+psycopg2-binary>=2.9

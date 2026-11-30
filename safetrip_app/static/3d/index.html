@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SafeTrip · Мангистау в 3D</title>
+<script>/* открыто как /3d без «/»: относительные пути (./vendor, ./data) ломаются */ if (!/\/$|\.html$/.test(location.pathname)) location.replace(location.pathname + '/' + location.search + location.hash);</script>
+<!-- общие токены SafeTrip (создаёт фронтенд: /shared/safetrip.css). Нет файла — действуют запасные значения в ui.css -->
+<link rel="stylesheet" href="../shared/safetrip.css" onerror="this.remove()">
+<link rel="stylesheet" href="./ui.css">
+<script type="importmap">
+{ "imports": { "three": "./vendor/three.module.js", "three/addons/": "./vendor/addons/" } }
+</script>
+</head>
+<body>
+<div id="app"></div>
+
+<header id="top" class="hud">
+  <div class="brand">
+    <svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><g fill="none" stroke="#a0703f" stroke-width="1.4"><path d="M3 19c4-1 6-6 10-6s6 4 10 3"/><path d="M5 22c4-1 6-3 8-3s5 2 8 1"/><path d="M6 15c3-1 4-5 7-5s4 3 6 3"/></g><path d="M13 3l3.5 6h-7z" fill="#C42B2B"/></svg>
+    <span id="title">SafeTrip</span>
+  </div>
+  <button id="backBtn" class="btn" style="display:none" data-i18n="back">← Мангистау</button>
+  <div class="titleblock">
+    <div class="tl"><span id="crumb"></span><span id="risk" class="badge" style="display:none"></span><span id="demo" class="badge" data-i18n="demo">демо-слои</span></div>
+    <span id="summary"></span>
+  </div>
+  <div class="tools">
+    <div class="seg" id="langSeg" role="group" aria-label="Язык">
+      <button data-lang="kk" aria-pressed="false" lang="kk">KK</button><button data-lang="ru" aria-pressed="true" lang="ru">RU</button><button data-lang="en" aria-pressed="false" lang="en">EN</button>
+    </div>
+    <label class="relief"><span data-i18n="exag">Рельеф ×</span><b id="exv">3</b><input id="exag" type="range" min="1" max="10" step="0.5" value="3"></label>
+    <div class="safebar" role="group" aria-label="Безопасность"><button id="rainBtn" class="btn"></button><button id="tripBtn" class="btn"></button><button id="rulesBtn" class="btn"></button><button id="lostBtn" class="btn sos"></button><button id="demoBtn" class="btn"></button></div>
+    <button id="standBtn" class="btn">👁 Встать здесь</button>
+    <button id="fly" class="btn" style="display:none">▶ Пролёт по маршруту</button>
+  </div>
+</header>
+
+<aside id="listWrap" class="hud"><h4 id="listTitle"></h4><div id="list"></div></aside>
+<div id="fly-hud" class="hud"></div>
+<aside id="info" class="hud" aria-live="polite"></aside>
+<div id="look" class="hud" data-i18n="lookHint"></div>
+
+<section id="profile" class="hud" aria-label="Профиль дороги">
+  <div class="head"><b data-i18n="profileT">Профиль дороги</b><span id="profileSub"></span></div>
+  <canvas id="profileCv"></canvas>
+</section>
+
+<div id="legend" class="hud">
+  <span class="sw" style="background:var(--danger)"></span><span data-i18n="lg_red">опасно</span>
+  <span class="sw" style="background:var(--caution)"></span><span data-i18n="lg_yellow">внимание</span>
+  <span class="sw" style="background:#e0b54a"></span><span data-i18n="lg_road">дорога OSM</span>
+  <span class="sw" style="background:#fff;border:1px solid var(--line)"></span><span data-i18n="lg_sor">солончак</span>
+  <span class="sw" style="background:#e0402f"></span><span data-i18n="lg_cliff">линия обрыва</span>
+  <span class="sw" style="background:rgba(62,134,87,.45)"></span><span data-i18n="lg_cov">зона связи (оценка)</span>
+</div>
+
+<footer id="foot" class="hud"><span id="attr"></span><span id="asof"></span></footer>
+<div id="msg" class="hud"></div>
+
+<script type="module" src="./app.js"></script>
+</body>
+</html>

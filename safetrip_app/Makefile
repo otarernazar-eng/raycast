@@ -1,4 +1,4 @@
-.PHONY: data test eval run tiles docker docker-run
+.PHONY: data test eval run tiles docker docker-slm docker-run
 
 PY ?= python
 
@@ -20,6 +20,9 @@ tiles:
 docker:
 	docker build -t safetrip .
 
+docker-slm:
+	docker build --build-arg WITH_SLM=1 -t safetrip .
+
 docker-run:
-	docker run --rm --network none -v "$(CURDIR)/out:/app/out" safetrip assess --trips data/trips_val_synth.jsonl --graph data/geo/test_graph.geojson --out out/assess_val.jsonl
+	docker run --rm --network none -v "$(CURDIR)/out:/app/out" safetrip assess --trips data/trips_val.jsonl --graph data/geo/test_graph.geojson --out out/assess_val.jsonl
 	docker run --rm --network none -v "$(CURDIR)/out:/app/out" safetrip ask --questions data/qa_val.jsonl --out out/answers_val.jsonl

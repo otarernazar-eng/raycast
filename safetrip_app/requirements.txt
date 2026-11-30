@@ -6,3 +6,4 @@ pillow>=10.0
 onnxruntime>=1.18
 tokenizers>=0.19
 numpy>=1.26
+# psycopg2 (Neon sync) is optional: see requirements-neon.txt
