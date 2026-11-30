@@ -1,0 +1,17 @@
+/* «Нить инцидента»: общий элемент, склеивающий интерфейс туриста и пульт. Только отображение. */
+.thread{list-style:none;margin:0;padding:8px 16px 10px;display:flex;align-items:flex-start;gap:0;background:var(--st-brand,#0B2540);position:relative}
+.thread li{flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center;gap:5px;position:relative;font-size:12px;line-height:1.2;color:var(--st-on-brand,#C9D6E6);text-align:center}
+.thread li i{width:12px;height:12px;border-radius:50%;border:2px solid rgba(201,214,230,.55);background:transparent;position:relative;z-index:1;transition:background-color .25s ease,border-color .25s ease,transform .35s cubic-bezier(.2,.7,.2,1)}
+/* линия между узлами; дорисовывается у пройденных шагов */
+.thread li::before{content:"";position:absolute;top:6px;right:50%;width:100%;height:2px;background:rgba(201,214,230,.28);z-index:0}
+.thread li:first-child::before{display:none}
+.thread li::after{content:"";position:absolute;top:6px;right:50%;width:100%;height:2px;background:#fff;transform:scaleX(0);transform-origin:right center;transition:transform .35s cubic-bezier(.2,.7,.2,1);z-index:0}
+.thread li:first-child::after{display:none}
+.thread li.done::after,.thread li.now::after{transform:scaleX(1)}
+.thread li.done i{background:#fff;border-color:#fff}
+.thread li.now i{background:var(--st-warn,#F2A900);border-color:#fff;transform:scale(1.35)}
+.thread li.now{color:#fff;font-weight:600}
+.thread li.done{color:#fff}
+/* телефон: подпись только у текущего шага, остальные узлы — точки (все подписи есть в aria-label) */
+@media (max-width:640px){.thread li:not(.now) span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}}
+@media (prefers-reduced-motion:reduce){.thread li i,.thread li::after{transition:none}}
