@@ -1,0 +1,73 @@
+name: docker-offline-check
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+      - ai/hardware
+
+jobs:
+  root-layer:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Build root Docker image
+        run: docker build -t safetrip-mangystau:latest .
+
+      - name: Run root assess & ask with --network none
+        run: |
+          mkdir -p /tmp/root_out
+          chmod 777 /tmp/root_out
+          docker run --rm --network none --cpus=4 --memory=8g -v "/tmp/root_out:/work" safetrip-mangystau:latest \
+            safetrip assess --trips /app/data/trips_val.jsonl --graph /app/data/geo/roads.geojson --out /work/assess_check.jsonl
+          docker run --rm --network none --cpus=4 --memory=8g -v "/tmp/root_out:/work" safetrip-mangystau:latest \
+            safetrip ask --questions /app/data/qa_val.jsonl --graph /app/data/geo/roads.geojson --out /work/answers_check.jsonl
+
+      - name: Compare root outputs byte-for-byte
+        run: |
+          tr -d '\r' < assess_val.jsonl > /tmp/assess_ref.jsonl
+          tr -d '\r' < /tmp/root_out/assess_check.jsonl > /tmp/assess_got.jsonl
+          cmp -s /tmp/assess_ref.jsonl /tmp/assess_got.jsonl && echo "root assess: IDENTICAL" || (diff -u /tmp/assess_ref.jsonl /tmp/assess_got.jsonl | head -n 40 && exit 1)
+
+          tr -d '\r' < answers_val.jsonl > /tmp/answers_ref.jsonl
+          tr -d '\r' < /tmp/root_out/answers_check.jsonl > /tmp/answers_got.jsonl
+          cmp -s /tmp/answers_ref.jsonl /tmp/answers_got.jsonl && echo "root ask: IDENTICAL" || (diff -u /tmp/answers_ref.jsonl /tmp/answers_got.jsonl | head -n 40 && exit 1)
+
+  app-layer:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Build safetrip_app Docker image (WITH_SLM=0)
+        working-directory: safetrip_app
+        run: docker build --build-arg WITH_SLM=0 -t safetrip:latest .
+
+      - name: Run safetrip_app assess & ask with --network none
+        working-directory: safetrip_app
+        run: |
+          mkdir -p /tmp/app_out
+          chmod 777 /tmp/app_out
+          docker run --rm --network none --cpus=4 --memory=8g -v "/tmp/app_out:/work" safetrip:latest \
+            assess --trips data/trips_val.jsonl --graph data/geo/test_graph.geojson --out /work/assess_check.jsonl
+          docker run --rm --network none --cpus=4 --memory=8g -v "/tmp/app_out:/work" safetrip:latest \
+            ask --questions data/qa_val.jsonl --out /work/answers_check.jsonl
+
+      - name: Compare safetrip_app outputs byte-for-byte
+        working-directory: safetrip_app
+        run: |
+          tr -d '\r' < out/assess_val.jsonl > /tmp/app_assess_ref.jsonl
+          tr -d '\r' < /tmp/app_out/assess_check.jsonl > /tmp/app_assess_got.jsonl
+          cmp -s /tmp/app_assess_ref.jsonl /tmp/app_assess_got.jsonl && echo "safetrip_app assess: IDENTICAL" || (diff -u /tmp/app_assess_ref.jsonl /tmp/app_assess_got.jsonl | head -n 40 && exit 1)
+
+          tr -d '\r' < out/answers_val.jsonl > /tmp/app_answers_ref.jsonl
+          tr -d '\r' < /tmp/app_out/answers_check.jsonl > /tmp/app_answers_got.jsonl
+          cmp -s /tmp/app_answers_ref.jsonl /tmp/app_answers_got.jsonl && echo "safetrip_app ask: IDENTICAL" || (diff -u /tmp/app_answers_ref.jsonl /tmp/app_answers_got.jsonl | head -n 40 && exit 1)
+
+      - name: Run unit tests inside container with --network none
+        working-directory: safetrip_app
+        run: |
+          docker run --rm --network none --entrypoint python safetrip:latest -m unittest discover -s tests -v
