@@ -1033,5 +1033,44 @@ class TestNoSilentAktauCoordinates(PlatformCase):
         self.assertTrue(mt["location_is_estimate"])
 
 
+class TestT18ThreeDUrlRouteContract(PlatformCase):
+    def test_trip_js_decodes_and_builds_url3d_route_payload_from_index_html(self):
+        import subprocess
+        # Exact payload shape produced by url3dRoute(r) in safetrip_app/web/index.html:
+        # {v:1, nodes:["aktau","shetpe","bozzhyra"], pts:[{id,lat,lon},...], risk:"red", start_at:"...", factors:[{code,day,evidence}]}
+        payload = {
+            "v": 1,
+            "nodes": ["aktau", "shetpe", "bozzhyra"],
+            "pts": [
+                {"id": "aktau", "lat": 43.6532, "lon": 51.1975},
+                {"id": "shetpe", "lat": 44.1667, "lon": 52.1167},
+                {"id": "bozzhyra", "lat": 43.4150, "lon": 54.0700},
+            ],
+            "risk": "red",
+            "start_at": "2026-12-01T07:00",
+            "factors": [
+                {"code": "sor_wet", "day": 1, "evidence": {"rain_72h_mm": 6.5, "segment": "shetpe-bozzhyra"}},
+                {"code": "fuel_gap", "day": 1, "evidence": {"distance_km": 290, "available_range_km": 250}},
+            ],
+        }
+        import base64
+        b64 = base64.urlsafe_b64encode(json.dumps(payload, ensure_ascii=False).encode("utf-8")).decode("ascii").rstrip("=")
+        trip_js_url = (self.main.BASE / "static" / "3d" / "trip.js").resolve().as_uri()
+        js_code = (
+            f"import({json.dumps(trip_js_url)}).then(m => {{"
+            f"  const obj = m.decodeTrip({json.dumps(b64)});"
+            f"  const built = m.buildTrip(obj);"
+            f"  console.log(JSON.stringify({{nodes: built.nodes.length, features: built.route.features.length, risk: built.risk, risks: built.risks.features.length, loose: built.loose.length}}));"
+            f"}}).catch(e => {{ console.error(e.message); process.exit(1); }});"
+        )
+        proc = subprocess.run(["node", "-e", js_code], capture_output=True, text=True, timeout=15)
+        self.assertEqual(proc.returncode, 0, f"trip.js failed on url3dRoute payload: {proc.stderr}")
+        out = json.loads(proc.stdout.strip())
+        self.assertEqual(out["nodes"], 3)
+        self.assertEqual(out["features"], 2)
+        self.assertEqual(out["risk"], "danger")
+        self.assertGreaterEqual(out["risks"] + out["loose"], 2)
+
+
 if __name__ == "__main__":
     unittest.main()
