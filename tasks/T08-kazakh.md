@@ -1,4 +1,4 @@
-status: todo
+status: doing
 needs: none
 files: reports/T08.md (файлы не править)
 
