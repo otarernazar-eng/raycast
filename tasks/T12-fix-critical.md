@@ -1,4 +1,4 @@
-status: todo
+status: doing
 needs: none
 files: safetrip_app/main.py, safetrip_app/safetrip/*.py (только места из reports/T06.md), safetrip_app/tests/test_platform.py (в конец), esp32_cam_usb/core.py (только читать как образец)
 
