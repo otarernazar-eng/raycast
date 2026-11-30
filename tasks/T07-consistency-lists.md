@@ -1,4 +1,4 @@
-status: todo
+status: doing
 needs: none
 files: reports/T07.md (код не править)
 
