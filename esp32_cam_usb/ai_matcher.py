@@ -138,10 +138,11 @@ def match_with_gemini(
     }
     models_to_try = (model,) if model else GEMINI_FALLBACK_MODELS
     last_err = ""
+    headers = {"x-goog-api-key": api_key}
     for m in models_to_try:
-        url = f"https://generativelanguage.googleapis.com/v1beta/models/{m}:generateContent?key={api_key}"
+        url = f"https://generativelanguage.googleapis.com/v1beta/models/{m}:generateContent"
         try:
-            resp = requests.post(url, json=payload, timeout=20)
+            resp = requests.post(url, json=payload, headers=headers, timeout=20)
         except requests.RequestException as exc:
             last_err = f"{m}: {exc}"
             continue

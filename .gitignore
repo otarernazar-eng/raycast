@@ -6,6 +6,8 @@
 **/.env.*
 !**/.env.example
 .neon
+.shift_secret
+**/.shift_secret
 
 # Environments & caches
 .venv/
@@ -23,6 +25,8 @@ esp32_cam_usb/captures/
 esp32_cam_usb/matches/
 esp32_cam_usb/alerts.json
 esp32_cam_usb/active_mission.json
+esp32_cam_usb/active_cells.json
+esp32_cam_usb/candidates.jsonl
 esp32_cam_usb/drone_telemetry.json
 
 # Large generated bundles & >100MB weight shard (restored via tools/download_slm.py)
