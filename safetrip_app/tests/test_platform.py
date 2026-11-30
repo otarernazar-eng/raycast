@@ -1033,7 +1033,11 @@ class TestNoSilentAktauCoordinates(PlatformCase):
         self.assertTrue(mt["location_is_estimate"])
 
 
+import shutil as _shutil
+
+
 class TestT18ThreeDUrlRouteContract(PlatformCase):
+    @unittest.skipUnless(_shutil.which("node"), "node не установлен (офлайн-контейнер без Node); проверяется в e2e CI и локально")
     def test_trip_js_decodes_and_builds_url3d_route_payload_from_index_html(self):
         import subprocess
         # Exact payload shape produced by url3dRoute(r) in safetrip_app/web/index.html:
