@@ -21,3 +21,22 @@
   .shell:has(#rescuerNav:not(.hidden)) .thread li span{white-space:nowrap}
   .shell:has(#rescuerNav:not(.hidden)) .thread li:not(.now) span{position:static;width:auto;height:auto;clip:auto}
 }
+
+/* PLATFORM:track — путь вызова туриста (тот же язык, что «нить инцидента» и статусы пульта) */
+.inctrack { margin: 12px 0 4px; padding: 14px 14px 10px; border-radius: 12px; background: #F3F6FA; border: 1px solid #D5DEE8; }
+.inctrack .ittitle { display: block; font-size: 14px; font-weight: 700; color: var(--st-ink); margin-bottom: 12px; }
+.inctrack ol { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(5, 1fr); position: relative; }
+.inctrack ol::before, .inctrack ol::after { content: ""; position: absolute; top: 7px; left: 10%; height: 2px; border-radius: 2px; }
+.inctrack ol::before { right: 10%; background: #CBD3DC; }
+.inctrack ol::after { width: calc(80% * var(--i, 0) / 4); background: var(--st-ok); transition: width .6s cubic-bezier(.2, .8, .2, 1); }
+.inctrack li { position: relative; z-index: 1; display: flex; flex-direction: column; align-items: center; gap: 6px; text-align: center; font-size: 12px; line-height: 1.25; color: var(--st-ink-2); }
+.inctrack li i { width: 16px; height: 16px; border-radius: 50%; background: #fff; border: 2px solid #CBD3DC; box-sizing: border-box; }
+.inctrack li.done i { background: var(--st-ok); border-color: var(--st-ok); }
+.inctrack li.now { color: var(--st-ink); font-weight: 700; }
+.inctrack li.now i { background: #fff; border: 5px solid var(--st-primary); }
+.inctrack[data-now="found"] li.now i { border-color: var(--st-found); }
+.inctrack[data-now="closed"] li.now i { border-color: var(--st-ok); }
+.inctrack .itnote { margin: 10px 0 0; font-size: 12px; color: var(--st-ink-2); }
+.inctrack.bump li.now i { animation: trkBump .7s cubic-bezier(.2, .8, .2, 1); }
+@keyframes trkBump { 0% { transform: scale(.6); } 60% { transform: scale(1.25); } 100% { transform: scale(1); } }
+@media (prefers-reduced-motion: reduce) { .inctrack ol::after { transition: none; } .inctrack.bump li.now i { animation: none; } }

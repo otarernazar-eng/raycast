@@ -1006,7 +1006,7 @@ const P_L10N = {
     geo_fail_insecure: "Браузер не даёт GPS на http:// по адресу в сети (нужен https или localhost).",
     geo_fail_denied: "Доступ к геолокации запрещён.", geo_fail_none: "Положение не определено: введите координаты вручную или тапните по карте.",
     sos_last: "Последний SOS", sos_last_status: "статус",
-    inc_st_new: "новый", inc_st_assigned: "назначен", inc_st_searching: "идёт поиск", inc_st_found: "найден", inc_st_closed: "закрыт",
+    track_title: "Ваш вызов на пульте 112", track_wait: "Ждём ответ пульта…", track_off: "Нет сети — показан последний известный статус", track_upd: (s) => s < 5 ? "Обновлено только что" : `Обновлено ${s} с назад`, trk_new: "Принят", trk_assigned: "Экипаж назначен", trk_searching: "Дрон ищет", trk_found: "Найден", trk_closed: "Закрыт", inc_st_new: "новый", inc_st_assigned: "назначен", inc_st_searching: "идёт поиск", inc_st_found: "найден", inc_st_closed: "закрыт",
     plan_btn: "План поиска", zone3d: "Показать зону в 3D", live3d: "Облёт в 3D / VR — те же ячейки, онлайн", view3d: "Показать в 3D / VR", plan_title: "План поиска",
     plan_loading: "Строим план…", plan_err: "План недоступен", plan_close: "Закрыть план",
     plan_sum: (o) => `Что успеем: ${o.n} ${ruPl(o.n, "батарея покрывает", "батареи покрывают", "батарей покрывают")} радиус ${o.r} м (${o.cells} ${ruPl(+o.cells || 0, "ячейка", "ячейки", "ячеек")}, по ${o.perb} на батарею). Одна батарея ≈ радиус ${o.r1} м. Всё, что дальше ${o.r} м, не покрывается.`,
@@ -1053,7 +1053,7 @@ const P_L10N = {
     geo_fail_insecure: "Желідегі http:// мекенжайында браузер GPS бермейді (https немесе localhost қажет).",
     geo_fail_denied: "Геолокацияға рұқсат жоқ.", geo_fail_none: "Орын анықталмады: координаттарды қолмен енгізіңіз немесе картаны түртіңіз.",
     sos_last: "Соңғы SOS", sos_last_status: "күйі",
-    inc_st_new: "жаңа", inc_st_assigned: "тағайындалды", inc_st_searching: "іздеу жүріп жатыр", inc_st_found: "табылды", inc_st_closed: "жабылды",
+    track_title: "Сіздің шақыруыңыз 112 пультінде", track_wait: "Пульттің жауабын күтеміз…", track_off: "Желі жоқ — соңғы белгілі мәртебе көрсетілген", track_upd: (s) => s < 5 ? "Жаңа ғана жаңартылды" : `${s} с бұрын жаңартылды`, trk_new: "Қабылданды", trk_assigned: "Экипаж тағайындалды", trk_searching: "Дрон іздеуде", trk_found: "Табылды", trk_closed: "Жабылды", inc_st_new: "жаңа", inc_st_assigned: "тағайындалды", inc_st_searching: "іздеу жүріп жатыр", inc_st_found: "табылды", inc_st_closed: "жабылды",
     plan_btn: "Іздеу жоспары", zone3d: "Аймақты 3D-да көрсету", live3d: "3D / VR-дағы ұшу — сол ұяшықтар, онлайн", view3d: "3D / VR-да көрсету", plan_title: "Іздеу жоспары",
     plan_loading: "Жоспар құрылуда…", plan_err: "Жоспар қолжетімсіз", plan_close: "Жоспарды жабу",
     plan_sum: (o) => `Үлгеретініміз: ${o.n} батарея ${o.r} м радиусты жабады (${o.cells} ұяшық, әр батареяға ${o.perb}). Бір батарея ≈ ${o.r1} м радиус. ${o.r} м-ден әрі — жабылмайды.`,
@@ -1099,7 +1099,7 @@ const P_L10N = {
     geo_fail_insecure: "The browser does not give GPS on a network http:// address (needs https or localhost).",
     geo_fail_denied: "Location access was denied.", geo_fail_none: "Position unknown: type coordinates or tap the map.",
     sos_last: "Last SOS", sos_last_status: "status",
-    inc_st_new: "new", inc_st_assigned: "assigned", inc_st_searching: "searching", inc_st_found: "found", inc_st_closed: "closed",
+    track_title: "Your call at the 112 console", track_wait: "Waiting for the console…", track_off: "No network — showing the last known status", track_upd: (s) => s < 5 ? "Updated just now" : `Updated ${s} s ago`, trk_new: "Received", trk_assigned: "Crew assigned", trk_searching: "Drone searching", trk_found: "Found", trk_closed: "Closed", inc_st_new: "new", inc_st_assigned: "assigned", inc_st_searching: "searching", inc_st_found: "found", inc_st_closed: "closed",
     plan_btn: "Search plan", zone3d: "Show the area in 3D", live3d: "Sweep in 3D / VR — same cells, live", view3d: "Show in 3D / VR", plan_title: "Search plan",
     plan_loading: "Building the plan…", plan_err: "Plan unavailable", plan_close: "Close plan",
     plan_sum: (o) => `What we can do: ${o.n} ${o.n === 1 ? "battery covers" : "batteries cover"} a radius of ${o.r} m (${o.cells} cells, ${o.perb} per battery). One battery ≈ radius ${o.r1} m. Everything beyond ${o.r} m is not covered.`,
@@ -1251,11 +1251,38 @@ function markSosPending() {
 function sosStateHtml(it) {
   const rt = SOS_RT[it.uid] || {};
   const n = it.dispatch_id != null ? it.dispatch_id : it.uid.slice(-4);
-  if (it.state === "sent") return `<div class="sosstate sent">${ic("ok")}<div><b>${T("sos_sent")} · ${T("incident_no")} ${esc(n)}</b>${it.neon_saved === false ? "" : ""}<small>${T("sos_sent_sub")}</small></div></div>`;
+  if (it.state === "sent") return `<div class="sosstate sent">${ic("ok")}<div><b>${T("sos_sent")} · ${T("incident_no")} ${esc(n)}</b>${it.neon_saved === false ? "" : ""}<small>${T("sos_sent_sub")}</small></div></div>` + incTrackHtml(it.uid);
   if (rt.phase === "sending") return `<div class="sosstate sending">${ic("clock")}<div><b>${T("sos_sending")}</b></div></div>`;
   if (it.state === "error") return `<div class="sosstate error">${ic("danger")}<div><b>${T("sos_err")} (${esc(it.err || "")})</b><small>${T("sos_queued_sub")}</small><button class="ghost solid" data-obx-retry="${esc(it.uid)}" style="margin-top:8px">${T("sos_retry")}</button></div></div>`;
   return `<div class="sosstate queued">${ic("caution")}<div><b>${T("sos_queued")}</b><small>${T("sos_queued_sub")}</small>${it.tries ? `<small>${it.tries}× · ${new Date(it.last_try || Date.now()).toTimeString().slice(0, 5)}</small>` : ""}</div></div>`;
 }
+/* PLATFORM:track — турист видит путь СВОЕГО вызова на пульте 112: принят → экипаж → дрон ищет → найден → закрыт.
+   GET /api/incidents/{uid} открыт и отдаёт только статус (без координат). Каждые 10 с, пока вкладка видна. */
+const INC_FLOW = ["new", "assigned", "searching", "found", "closed"], INC_LIVE = {};
+function incTrackHtml(uid) {
+  const L = INC_LIVE[uid]; if (!L || !L.status) return `<div class="inctrack" id="incTrack" data-uid="${esc(uid)}"><p class="itnote">${T("track_wait")}</p></div>`;
+  const ni = INC_FLOW.indexOf(L.status), age = Math.max(0, Math.round((Date.now() - L.at) / 1000));
+  const steps = INC_FLOW.map((st, i) => `<li class="${i < ni ? "done" : i === ni ? "now" : ""}"${i === ni ? ' aria-current="step"' : ""}><i aria-hidden="true"></i><span>${T("trk_" + st)}</span></li>`).join("");
+  const note = L.offline ? `${ic("caution")} ${T("track_off")}` : T("track_upd")(age);
+  return `<div class="inctrack" id="incTrack" data-uid="${esc(uid)}" data-now="${esc(L.status)}"><b class="ittitle">${T("track_title")}</b><ol style="--i:${ni}">${steps}</ol><p class="itnote">${note}</p></div>`;
+}
+async function pollMyIncident() {
+  const uid = CUR_SOS_UID; if (!uid || document.hidden) return;
+  const ls = lastSos(); if (!ls || ls.uid !== uid || ls.pending) return;
+  const prev = INC_LIVE[uid] || {};
+  try {
+    const r = await fetch(`/api/incidents/${encodeURIComponent(uid)}`, { cache: "no-store" });
+    if (!r.ok) throw new Error("HTTP " + r.status);
+    const j = await r.json(); const st = j.incident && j.incident.status;
+    if (INC_FLOW.includes(st)) INC_LIVE[uid] = { status: st, at: Date.now(), offline: false, changed: prev.status && prev.status !== st };
+  } catch { if (prev.status) INC_LIVE[uid] = Object.assign({}, prev, { offline: true }); }
+  const el = $("incTrack"); if (!el || el.dataset.uid !== uid) return;
+  const was = el.dataset.now; el.outerHTML = incTrackHtml(uid);
+  const now = $("incTrack"); if (now && was && now.dataset.now && was !== now.dataset.now) now.classList.add("bump");   // смена статуса — единственная анимация трекера
+}
+setInterval(pollMyIncident, 10000);
+document.addEventListener("visibilitychange", () => { if (!document.hidden) pollMyIncident(); });
+
 function renderSosState(uid, itOverride) {
   if (uid !== CUR_SOS_UID) return;
   const el = $("sosState"); if (!el) return;
@@ -1263,7 +1290,7 @@ function renderSosState(uid, itOverride) {
   if (!it) return;
   el.innerHTML = sosStateHtml(it);
   el.querySelectorAll("[data-obx-retry]").forEach(b => b.onclick = () => obxFlush(true));
-  if (it.state === "sent") setIncChip(it.dispatch_id != null ? it.dispatch_id : it.uid.slice(-4));
+  if (it.state === "sent") { setIncChip(it.dispatch_id != null ? it.dispatch_id : it.uid.slice(-4)); if (!INC_LIVE[uid]) setTimeout(pollMyIncident, 400); }
 }
 
 /* блок «SMS на 112 / Telegram / WhatsApp» — не зависит от сети и сервера */

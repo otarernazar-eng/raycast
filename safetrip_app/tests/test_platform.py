@@ -1128,5 +1128,18 @@ class TestT20CloseIncidentFromConsole(PlatformCase):
         for k in ("liveOn", "liveLost", "liveAuth", "liveSeen", "liveFind"):
             self.assertEqual(js.count(k + ":"), 3, k)               # RU/KK/EN
 
+    def test_tourist_tracks_own_incident_status(self):
+        html = (self.main.BASE / "web" / "index.html").read_text(encoding="utf-8")
+        self.assertIn("function pollMyIncident", html)
+        self.assertIn('INC_FLOW = ["new", "assigned", "searching", "found", "closed"]', html)
+        for st in ("new", "assigned", "searching", "found", "closed"):
+            self.assertEqual(html.count(f"trk_{st}:"), 3, st)
+        # статус туриста читается открытым GET без токена и без координат
+        r = self.client.post("/api/incidents", json={"uid": "inc_track_t1", "kind": "sos", "lat": 43.4, "lon": 54.0})
+        self.assertIn(r.status_code, (200, 201))
+        j = self.client.get("/api/incidents/inc_track_t1").json()
+        self.assertEqual(j["incident"]["status"], "new")
+        self.assertNotIn("lat", j["incident"])
+
 if __name__ == "__main__":
     unittest.main()
