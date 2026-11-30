@@ -1,0 +1,31 @@
+# Secrets & credentials
+.env
+.env.*
+!.env.example
+**/.env
+**/.env.*
+!**/.env.example
+.neon
+
+# Environments & caches
+.venv/
+node_modules/
+__pycache__/
+**/__pycache__/
+*.py[cod]
+.pytest_cache/
+*.tmp
+*.part
+
+# Runtime local state & camera captures
+safetrip_app/data/local/
+esp32_cam_usb/captures/
+esp32_cam_usb/matches/
+esp32_cam_usb/alerts.json
+esp32_cam_usb/active_mission.json
+esp32_cam_usb/drone_telemetry.json
+
+# Large generated bundles & >100MB weight shard (restored via tools/download_slm.py)
+safetrip_app/out/*.zip
+safetrip_app/out/ui.js
+*.onnx_data

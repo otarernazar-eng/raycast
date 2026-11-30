@@ -1,0 +1,58 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "assess result",
+  "type": "object",
+  "required": [
+    "trip_id",
+    "status",
+    "risk",
+    "factors",
+    "mitigations"
+  ],
+  "properties": {
+    "trip_id": {
+      "type": "string"
+    },
+    "status": {
+      "enum": [
+        "ok",
+        "insufficient_data"
+      ]
+    },
+    "risk": {
+      "enum": [
+        "red",
+        "yellow",
+        "green",
+        null
+      ]
+    },
+    "segments": {
+      "type": "array"
+    },
+    "factors": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "code",
+          "segment",
+          "day",
+          "evidence"
+        ]
+      }
+    },
+    "mitigations": {
+      "type": "array"
+    },
+    "summary_ru": {
+      "type": "string"
+    },
+    "summary_kk": {
+      "type": "string"
+    },
+    "summary_en": {
+      "type": "string"
+    }
+  }
+}

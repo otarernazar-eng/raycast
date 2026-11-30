@@ -1,0 +1,52 @@
+{"trip_id": "T-001", "status": "ok", "risk": "red", "factors": [{"code": "fuel_gap", "segment": "A-C", "day": 1}], "mitigations": [{"code": "fuel_at_start", "param": null}]}
+{"trip_id": "FUEL-01", "status": "ok", "risk": "red", "factors": [{"code": "fuel_gap", "segment": "A-C", "day": 1}], "mitigations": [{"code": "fuel_at_start", "param": null}]}
+{"trip_id": "FUEL-02", "status": "ok", "risk": "green", "factors": [], "mitigations": []}
+{"trip_id": "FUEL-03", "status": "ok", "risk": "green", "factors": [], "mitigations": []}
+{"trip_id": "FUEL-04", "status": "ok", "risk": "green", "factors": [], "mitigations": []}
+{"trip_id": "FUEL-ST1", "status": "ok", "risk": "green", "factors": [], "mitigations": []}
+{"trip_id": "FUEL-ST2", "status": "ok", "risk": "red", "factors": [{"code": "fuel_gap", "segment": "A-B", "day": 1}], "mitigations": [{"code": "fuel_at_start", "param": null}]}
+{"trip_id": "SOR-00", "status": "ok", "risk": "green", "factors": [], "mitigations": []}
+{"trip_id": "SOR-01", "status": "ok", "risk": "green", "factors": [], "mitigations": []}
+{"trip_id": "SOR-02", "status": "ok", "risk": "green", "factors": [], "mitigations": []}
+{"trip_id": "SOR-03", "status": "ok", "risk": "red", "factors": [{"code": "sor_wet", "segment": "S", "day": 1}], "mitigations": [{"code": "avoid_sor_after_rain", "param": null}]}
+{"trip_id": "SOR-04", "status": "ok", "risk": "red", "factors": [{"code": "sor_wet", "segment": "S", "day": 1}], "mitigations": [{"code": "avoid_sor_after_rain", "param": null}]}
+{"trip_id": "SOR-05", "status": "ok", "risk": "red", "factors": [{"code": "sor_wet", "segment": "S", "day": 1}], "mitigations": [{"code": "avoid_sor_after_rain", "param": null}]}
+{"trip_id": "SOR-2DAY", "status": "ok", "risk": "red", "factors": [{"code": "sor_wet", "segment": "S", "day": 2}], "mitigations": [{"code": "avoid_sor_after_rain", "param": null}]}
+{"trip_id": "SUN-0030", "status": "ok", "risk": "yellow", "factors": [{"code": "after_sunset", "segment": "C", "day": 1}], "mitigations": [{"code": "depart_earlier", "param": null}]}
+{"trip_id": "SUN-1700", "status": "ok", "risk": "green", "factors": [], "mitigations": []}
+{"trip_id": "SUN-1701", "status": "ok", "risk": "yellow", "factors": [{"code": "after_sunset", "segment": "C", "day": 1}], "mitigations": [{"code": "depart_earlier", "param": null}]}
+{"trip_id": "SUN-0800", "status": "ok", "risk": "green", "factors": [], "mitigations": []}
+{"trip_id": "SUN-0759", "status": "ok", "risk": "yellow", "factors": [{"code": "after_sunset", "segment": "C", "day": 1}], "mitigations": [{"code": "depart_earlier", "param": null}]}
+{"trip_id": "SUN-1400", "status": "ok", "risk": "green", "factors": [], "mitigations": []}
+{"trip_id": "SUN-2200", "status": "ok", "risk": "yellow", "factors": [{"code": "after_sunset", "segment": "C", "day": 1}], "mitigations": [{"code": "depart_earlier", "param": null}]}
+{"trip_id": "OFF-1", "status": "ok", "risk": "red", "factors": [{"code": "no_coverage_long", "segment": "O", "day": 1}, {"code": "single_vehicle_offroad", "segment": "O", "day": 1}], "mitigations": [{"code": "share_checkin", "param": null}, {"code": "second_vehicle", "param": null}]}
+{"trip_id": "OFF-2", "status": "ok", "risk": "yellow", "factors": [{"code": "no_coverage_long", "segment": "O", "day": 1}], "mitigations": [{"code": "share_checkin", "param": null}]}
+{"trip_id": "CLIFF-00", "status": "ok", "risk": "yellow", "factors": [{"code": "cliff_camp", "segment": "camp1", "day": 1}], "mitigations": [{"code": "move_camp_from_cliff", "param": 30}]}
+{"trip_id": "CLIFF-01", "status": "ok", "risk": "yellow", "factors": [{"code": "cliff_camp", "segment": "camp1", "day": 1}], "mitigations": [{"code": "move_camp_from_cliff", "param": 30}]}
+{"trip_id": "CLIFF-02", "status": "ok", "risk": "yellow", "factors": [{"code": "cliff_camp", "segment": "camp1", "day": 1}], "mitigations": [{"code": "move_camp_from_cliff", "param": 30}]}
+{"trip_id": "CLIFF-03", "status": "ok", "risk": "green", "factors": [], "mitigations": []}
+{"trip_id": "CLIFF-04", "status": "ok", "risk": "green", "factors": [], "mitigations": []}
+{"trip_id": "CLIFF-05", "status": "ok", "risk": "green", "factors": [], "mitigations": []}
+{"trip_id": "SACRED-1", "status": "ok", "risk": "green", "factors": [{"code": "sacred_site_rules", "segment": "K1", "day": 1}], "mitigations": [{"code": "follow_site_rules", "param": "K1"}]}
+{"trip_id": "4WD-1", "status": "ok", "risk": "red", "factors": [{"code": "vehicle_mismatch", "segment": "J", "day": 1}], "mitigations": [{"code": "use_4wd_vehicle", "param": null}]}
+{"trip_id": "4WD-2", "status": "ok", "risk": "green", "factors": [], "mitigations": []}
+{"trip_id": "WIND-00", "status": "ok", "risk": "green", "factors": [], "mitigations": []}
+{"trip_id": "WIND-01", "status": "ok", "risk": "green", "factors": [], "mitigations": []}
+{"trip_id": "WIND-02", "status": "ok", "risk": "green", "factors": [], "mitigations": []}
+{"trip_id": "WIND-03", "status": "ok", "risk": "yellow", "factors": [{"code": "wind_dust", "segment": "W", "day": 1}], "mitigations": [{"code": "slow_down_wind", "param": null}]}
+{"trip_id": "WIND-04", "status": "ok", "risk": "yellow", "factors": [{"code": "wind_dust", "segment": "W", "day": 1}], "mitigations": [{"code": "slow_down_wind", "param": null}]}
+{"trip_id": "WIND-05", "status": "ok", "risk": "yellow", "factors": [{"code": "wind_dust", "segment": "W", "day": 1}], "mitigations": [{"code": "slow_down_wind", "param": null}]}
+{"trip_id": "HEAT-00", "status": "ok", "risk": "yellow", "factors": [{"code": "heat_water", "segment": "trip", "day": 1}], "mitigations": [{"code": "add_water", "param": 2}]}
+{"trip_id": "HEAT-01", "status": "ok", "risk": "green", "factors": [], "mitigations": []}
+{"trip_id": "HEAT-02", "status": "ok", "risk": "yellow", "factors": [{"code": "heat_water", "segment": "trip", "day": 1}], "mitigations": [{"code": "add_water", "param": 1}]}
+{"trip_id": "HEAT-03", "status": "ok", "risk": "green", "factors": [], "mitigations": []}
+{"trip_id": "HEAT-04", "status": "ok", "risk": "green", "factors": [], "mitigations": []}
+{"trip_id": "HEAT-05", "status": "ok", "risk": "yellow", "factors": [{"code": "heat_water", "segment": "trip", "day": 1}], "mitigations": [{"code": "add_water", "param": 4}]}
+{"trip_id": "HEAT-06", "status": "ok", "risk": "green", "factors": [], "mitigations": []}
+{"trip_id": "HEAT-07", "status": "ok", "risk": "yellow", "factors": [{"code": "heat_water", "segment": "trip", "day": 1}], "mitigations": [{"code": "add_water", "param": 1}]}
+{"trip_id": "LONG-1", "status": "ok", "risk": "yellow", "factors": [{"code": "long_drive", "segment": "day", "day": 1}], "mitigations": [{"code": "split_driving_day", "param": null}]}
+{"trip_id": "LONG-2", "status": "ok", "risk": "green", "factors": [], "mitigations": []}
+{"trip_id": "LONG-3", "status": "ok", "risk": "green", "factors": [], "mitigations": []}
+{"trip_id": "LONG-4", "status": "ok", "risk": "yellow", "factors": [{"code": "long_drive", "segment": "day", "day": 1}], "mitigations": [{"code": "split_driving_day", "param": null}]}
+{"trip_id": "PERMIT-1", "status": "ok", "risk": "yellow", "factors": [{"code": "permit_required", "segment": "R", "day": 1}], "mitigations": [{"code": "check_permit", "param": null}]}
+{"trip_id": "MISS-1", "status": "insufficient_data", "risk": null, "factors": [], "mitigations": []}

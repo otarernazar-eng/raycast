@@ -1,0 +1,96 @@
+{"qid": "Q-001", "lang": "ru", "abstained": false, "cite": "kb:place:shopan_ata#rules"}
+{"qid": "Q-002", "lang": "ru", "abstained": false, "cite": "kb:place:shopan_ata#rules"}
+{"qid": "Q-003", "lang": "ru", "abstained": false, "cite": "kb:place:beket_ata#rules"}
+{"qid": "Q-004", "lang": "ru", "abstained": false, "cite": "kb:place:beket_ata#rules"}
+{"qid": "Q-005", "lang": "ru", "abstained": false, "cite": "kb:place:shakpak_ata#rules"}
+{"qid": "Q-006", "lang": "ru", "abstained": false, "cite": "kb:place:shakpak_ata#rules"}
+{"qid": "Q-007", "lang": "ru", "abstained": true}
+{"qid": "Q-008", "lang": "ru", "abstained": true}
+{"qid": "Q-009", "lang": "ru", "abstained": false, "cite": "calc:T-Q#route", "arrival": "15:45", "yes": true}
+{"qid": "Q-010", "lang": "ru", "abstained": false, "cite": "calc:T-Q#route", "arrival": "17:15", "yes": false}
+{"qid": "Q-011", "lang": "ru", "abstained": false, "cite": "calc:T-Q#route", "arrival": "15:30", "yes": true}
+{"qid": "Q-012", "lang": "ru", "abstained": false, "cite": "calc:T-Q#route", "arrival": "17:30", "yes": false}
+{"qid": "Q-013", "lang": "ru", "abstained": false, "cite": "calc:T-Q#route", "arrival": "16:55", "yes": true}
+{"qid": "Q-014", "lang": "ru", "abstained": false, "cite": "calc:T-Q#route", "arrival": "17:15", "yes": false}
+{"qid": "Q-015", "lang": "ru", "abstained": false, "cite": "kb:place:zhanaozen#name", "km": 150.0}
+{"qid": "Q-016", "lang": "ru", "abstained": false, "cite": "kb:place:shetpe#name", "km": 125.0}
+{"qid": "Q-017", "lang": "ru", "abstained": false, "cite": "kb:place:zhanaozen#name", "km": 160.0}
+{"qid": "Q-018", "lang": "ru", "abstained": false, "cite": "kb:place:aktau#name", "km": 130.0}
+{"qid": "Q-019", "lang": "ru", "abstained": false, "cite": "kb:place:zhanaozen#name", "km": 65.0}
+{"qid": "Q-020", "lang": "ru", "abstained": false, "cite": "kb:place:zhanaozen#name", "km": 150.0}
+{"qid": "Q-021", "lang": "ru", "abstained": false, "cite": "kb:place:bozzhyra#description"}
+{"qid": "Q-022", "lang": "ru", "abstained": false, "cite": "kb:place:tuzbair#description"}
+{"qid": "Q-023", "lang": "ru", "abstained": false, "cite": "kb:place:aktau#description"}
+{"qid": "Q-024", "lang": "ru", "abstained": false, "cite": "kb:place:shetpe#description"}
+{"qid": "Q-025", "lang": "ru", "abstained": false, "cite": "kb:place:zhanaozen#description"}
+{"qid": "Q-026", "lang": "ru", "abstained": false, "cite": "kb:place:shopan_ata#description"}
+{"qid": "Q-027", "lang": "ru", "abstained": false, "cite": "calc:T-Q#route", "km": 300.0}
+{"qid": "Q-028", "lang": "ru", "abstained": false, "cite": "kb:place:bozzhyra#description"}
+{"qid": "Q-029", "lang": "ru", "abstained": true}
+{"qid": "Q-030", "lang": "ru", "abstained": true}
+{"qid": "Q-031", "lang": "ru", "abstained": true}
+{"qid": "Q-032", "lang": "ru", "abstained": true}
+{"qid": "Q-033", "lang": "kk", "abstained": false, "cite": "kb:place:shopan_ata#rules"}
+{"qid": "Q-034", "lang": "kk", "abstained": false, "cite": "kb:place:shopan_ata#rules"}
+{"qid": "Q-035", "lang": "kk", "abstained": false, "cite": "kb:place:beket_ata#rules"}
+{"qid": "Q-036", "lang": "kk", "abstained": false, "cite": "kb:place:beket_ata#rules"}
+{"qid": "Q-037", "lang": "kk", "abstained": false, "cite": "kb:place:shakpak_ata#rules"}
+{"qid": "Q-038", "lang": "kk", "abstained": false, "cite": "kb:place:shakpak_ata#rules"}
+{"qid": "Q-039", "lang": "kk", "abstained": true}
+{"qid": "Q-040", "lang": "kk", "abstained": true}
+{"qid": "Q-041", "lang": "kk", "abstained": false, "cite": "calc:T-Q#route", "arrival": "15:45", "yes": true}
+{"qid": "Q-042", "lang": "kk", "abstained": false, "cite": "calc:T-Q#route", "arrival": "17:15", "yes": false}
+{"qid": "Q-043", "lang": "kk", "abstained": false, "cite": "calc:T-Q#route", "arrival": "15:30", "yes": true}
+{"qid": "Q-044", "lang": "kk", "abstained": false, "cite": "calc:T-Q#route", "arrival": "17:30", "yes": false}
+{"qid": "Q-045", "lang": "kk", "abstained": false, "cite": "calc:T-Q#route", "arrival": "16:55", "yes": true}
+{"qid": "Q-046", "lang": "kk", "abstained": false, "cite": "calc:T-Q#route", "arrival": "17:15", "yes": false}
+{"qid": "Q-047", "lang": "kk", "abstained": false, "cite": "kb:place:zhanaozen#name", "km": 150.0}
+{"qid": "Q-048", "lang": "kk", "abstained": false, "cite": "kb:place:shetpe#name", "km": 125.0}
+{"qid": "Q-049", "lang": "kk", "abstained": false, "cite": "kb:place:zhanaozen#name", "km": 160.0}
+{"qid": "Q-050", "lang": "kk", "abstained": false, "cite": "kb:place:aktau#name", "km": 130.0}
+{"qid": "Q-051", "lang": "kk", "abstained": false, "cite": "kb:place:zhanaozen#name", "km": 65.0}
+{"qid": "Q-052", "lang": "kk", "abstained": false, "cite": "kb:place:zhanaozen#name", "km": 150.0}
+{"qid": "Q-053", "lang": "kk", "abstained": false, "cite": "kb:place:bozzhyra#description"}
+{"qid": "Q-054", "lang": "kk", "abstained": false, "cite": "kb:place:tuzbair#description"}
+{"qid": "Q-055", "lang": "kk", "abstained": false, "cite": "kb:place:aktau#description"}
+{"qid": "Q-056", "lang": "kk", "abstained": false, "cite": "kb:place:shetpe#description"}
+{"qid": "Q-057", "lang": "kk", "abstained": false, "cite": "kb:place:zhanaozen#description"}
+{"qid": "Q-058", "lang": "kk", "abstained": false, "cite": "kb:place:shopan_ata#description"}
+{"qid": "Q-059", "lang": "kk", "abstained": false, "cite": "calc:T-Q#route", "km": 310.0}
+{"qid": "Q-060", "lang": "kk", "abstained": false, "cite": "kb:place:bozzhyra#description"}
+{"qid": "Q-061", "lang": "kk", "abstained": true}
+{"qid": "Q-062", "lang": "kk", "abstained": true}
+{"qid": "Q-063", "lang": "kk", "abstained": true}
+{"qid": "Q-064", "lang": "kk", "abstained": true}
+{"qid": "Q-065", "lang": "en", "abstained": false, "cite": "kb:place:shopan_ata#rules"}
+{"qid": "Q-066", "lang": "en", "abstained": false, "cite": "kb:place:shopan_ata#rules"}
+{"qid": "Q-067", "lang": "en", "abstained": false, "cite": "kb:place:beket_ata#rules"}
+{"qid": "Q-068", "lang": "en", "abstained": false, "cite": "kb:place:beket_ata#rules"}
+{"qid": "Q-069", "lang": "en", "abstained": false, "cite": "kb:place:shakpak_ata#rules"}
+{"qid": "Q-070", "lang": "en", "abstained": false, "cite": "kb:place:shakpak_ata#rules"}
+{"qid": "Q-071", "lang": "en", "abstained": true}
+{"qid": "Q-072", "lang": "en", "abstained": true}
+{"qid": "Q-073", "lang": "en", "abstained": false, "cite": "calc:T-Q#route", "arrival": "15:45", "yes": true}
+{"qid": "Q-074", "lang": "en", "abstained": false, "cite": "calc:T-Q#route", "arrival": "17:15", "yes": false}
+{"qid": "Q-075", "lang": "en", "abstained": false, "cite": "calc:T-Q#route", "arrival": "15:30", "yes": true}
+{"qid": "Q-076", "lang": "en", "abstained": false, "cite": "calc:T-Q#route", "arrival": "17:30", "yes": false}
+{"qid": "Q-077", "lang": "en", "abstained": false, "cite": "calc:T-Q#route", "arrival": "16:55", "yes": true}
+{"qid": "Q-078", "lang": "en", "abstained": false, "cite": "calc:T-Q#route", "arrival": "17:15", "yes": false}
+{"qid": "Q-079", "lang": "en", "abstained": false, "cite": "kb:place:zhanaozen#name", "km": 150.0}
+{"qid": "Q-080", "lang": "en", "abstained": false, "cite": "kb:place:shetpe#name", "km": 125.0}
+{"qid": "Q-081", "lang": "en", "abstained": false, "cite": "kb:place:zhanaozen#name", "km": 160.0}
+{"qid": "Q-082", "lang": "en", "abstained": false, "cite": "kb:place:aktau#name", "km": 130.0}
+{"qid": "Q-083", "lang": "en", "abstained": false, "cite": "kb:place:zhanaozen#name", "km": 65.0}
+{"qid": "Q-084", "lang": "en", "abstained": false, "cite": "kb:place:zhanaozen#name", "km": 150.0}
+{"qid": "Q-085", "lang": "en", "abstained": false, "cite": "kb:place:bozzhyra#description"}
+{"qid": "Q-086", "lang": "en", "abstained": false, "cite": "kb:place:tuzbair#description"}
+{"qid": "Q-087", "lang": "en", "abstained": false, "cite": "kb:place:aktau#description"}
+{"qid": "Q-088", "lang": "en", "abstained": false, "cite": "kb:place:shetpe#description"}
+{"qid": "Q-089", "lang": "en", "abstained": false, "cite": "kb:place:zhanaozen#description"}
+{"qid": "Q-090", "lang": "en", "abstained": false, "cite": "kb:place:shopan_ata#description"}
+{"qid": "Q-091", "lang": "en", "abstained": false, "cite": "calc:T-Q#route", "km": 300.0}
+{"qid": "Q-092", "lang": "en", "abstained": false, "cite": "kb:place:bozzhyra#description"}
+{"qid": "Q-093", "lang": "en", "abstained": true}
+{"qid": "Q-094", "lang": "en", "abstained": true}
+{"qid": "Q-095", "lang": "en", "abstained": true}
+{"qid": "Q-096", "lang": "en", "abstained": true}

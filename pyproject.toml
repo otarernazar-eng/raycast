@@ -1,0 +1,25 @@
+[build-system]
+requires = ["setuptools>=68.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "safetrip-mangystau"
+version = "1.0.0"
+description = "Offline tourist navigator and route risk assessment for Mangystau (KK/RU/EN)"
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = [
+    "fastapi>=0.110.0",
+    "uvicorn>=0.27.0",
+    "pydantic>=2.6.0",
+    "numpy>=1.26.0",
+    "scikit-learn>=1.4.0",
+    "rank-bm25>=0.2.2",
+    "jsonschema>=4.21.0",
+]
+
+[project.scripts]
+safetrip = "safetrip.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["safetrip*"]

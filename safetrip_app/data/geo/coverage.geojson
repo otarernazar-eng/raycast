@@ -1,0 +1,71 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "properties": {
+        "name": "Ustyurt / Oglandy no coverage (approx.)"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              53.4,
+              43.2
+            ],
+            [
+              54.5,
+              43.2
+            ],
+            [
+              54.5,
+              44.1
+            ],
+            [
+              53.4,
+              44.1
+            ],
+            [
+              53.4,
+              43.2
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "name": "Tupkaragan north no coverage (approx.)"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              50.85,
+              44.35
+            ],
+            [
+              51.35,
+              44.35
+            ],
+            [
+              51.35,
+              44.65
+            ],
+            [
+              50.85,
+              44.65
+            ],
+            [
+              50.85,
+              44.35
+            ]
+          ]
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,51 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "properties": {
+        "name": "Bozzhyra cliff line (approx.)"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            54.06,
+            43.405
+          ],
+          [
+            54.075,
+            43.418
+          ],
+          [
+            54.09,
+            43.425
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "name": "Tuzbair chink rim (approx.)"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            53.18,
+            44.005
+          ],
+          [
+            53.215,
+            44.022
+          ],
+          [
+            53.25,
+            44.035
+          ]
+        ]
+      }
+    }
+  ]
+}

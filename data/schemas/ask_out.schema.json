@@ -1,0 +1,22 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "SafeTrip Ask Output",
+  "type": "object",
+  "required": [
+    "qid",
+    "answer",
+    "citations",
+    "abstained"
+  ],
+  "properties": {
+    "citations": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "abstained": {
+      "type": "boolean"
+    }
+  }
+}

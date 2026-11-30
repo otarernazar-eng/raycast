@@ -1,0 +1,55 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "SafeTrip Place Record",
+  "type": "object",
+  "required": [
+    "id",
+    "type",
+    "coordinates",
+    "name_ru",
+    "name_kk",
+    "name_en",
+    "source",
+    "as_of"
+  ],
+  "properties": {
+    "id": {
+      "type": "string"
+    },
+    "type": {
+      "type": "string"
+    },
+    "coordinates": {
+      "type": "array",
+      "items": {
+        "type": "number"
+      },
+      "minItems": 2,
+      "maxItems": 2
+    },
+    "name_ru": {
+      "type": "string"
+    },
+    "name_kk": {
+      "type": "string"
+    },
+    "name_en": {
+      "type": "string"
+    },
+    "aliases": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "source": {
+      "type": "string"
+    },
+    "as_of": {
+      "type": "string"
+    },
+    "translated": {
+      "type": "boolean"
+    }
+  }
+}

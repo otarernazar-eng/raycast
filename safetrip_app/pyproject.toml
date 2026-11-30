@@ -1,0 +1,11 @@
+[project]
+name = "safetrip"
+version = "1.0.0"
+description = "SafeTrip Mangystau: offline trip risk check, assistant and SOS"
+requires-python = ">=3.10"
+
+[project.scripts]
+safetrip = "safetrip.cli:main"
+
+[tool.setuptools]
+packages = ["safetrip"]

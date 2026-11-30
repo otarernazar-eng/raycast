@@ -1,0 +1,52 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "roads.geojson (directed edges)",
+  "type": "object",
+  "properties": {
+    "features": {
+      "type": "array",
+      "items": {
+        "properties": {
+          "properties": {
+            "type": "object",
+            "required": [
+              "id",
+              "from",
+              "to",
+              "length_km",
+              "surface"
+            ],
+            "properties": {
+              "surface": {
+                "enum": [
+                  "asphalt",
+                  "grader",
+                  "dirt",
+                  "offroad"
+                ]
+              },
+              "offroad": {
+                "type": "boolean"
+              },
+              "requires_4wd": {
+                "type": "boolean"
+              },
+              "no_coverage": {
+                "type": "boolean"
+              },
+              "sor": {
+                "type": "boolean"
+              },
+              "open_terrain": {
+                "type": "boolean"
+              },
+              "restricted": {
+                "type": "boolean"
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

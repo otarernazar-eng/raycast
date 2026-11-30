@@ -1,0 +1,1714 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+<meta name="theme-color" content="#0F172A" />
+<title>SafeTrip Mangystau</title>
+<link rel="stylesheet" href="/static/leaflet/leaflet.css" />
+<script src="/static/leaflet/leaflet.js"></script>
+<style>
+  /* Dark-Blue + Crisp White + Black Mobile UI with Bold Typography */
+  :root {
+    --bg: #F8FAFC;
+    --card: #FFFFFF;
+    --navy: #0F172A;
+    --navy-2: #1E3A8A;
+    --blue: #1D4ED8;
+    --blue-2: #2563EB;
+    --tint: #EFF6FF;
+    --tint-2: #DBEAFE;
+    --line: #CBD5E1;
+    --ink: #0F172A;
+    --muted: #475569;
+    --r: 18px;
+    --ease: cubic-bezier(.22,1,.36,1);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    height: 100%;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", "Segoe UI", Roboto, sans-serif;
+    font-weight: 500;
+    -webkit-font-smoothing: antialiased;
+  }
+  button, input, select { font: inherit; color: inherit; }
+  button { cursor: pointer; }
+
+  .shell {
+    position: relative; max-width: 430px; height: 100dvh; margin: 0 auto;
+    display: flex; flex-direction: column; background: var(--bg);
+    border-inline: 1px solid var(--line); overflow: hidden;
+    box-shadow: 0 12px 40px rgba(15, 23, 42, .12);
+  }
+  @media (max-width: 440px) { .shell { border-inline: 0; box-shadow: none; } }
+
+  /* ---------- dark-blue top bar ---------- */
+  .top {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    padding: 10px 14px;
+    background: linear-gradient(135deg, var(--navy) 0%, var(--navy-2) 100%);
+    color: #FFFFFF;
+    z-index: 20;
+    box-shadow: 0 2px 10px rgba(15, 23, 42, .18);
+  }
+  @keyframes pulse { 0%,100% { transform: scale(1); } 50% { transform: scale(1.25); } }
+  .toprole { display: flex; align-items: center; gap: 6px; min-width: 0; }
+  .toprole .who { font-size: 12px; font-weight: 800; color: #FFFFFF; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .lang {
+    display: flex; padding: 3px; gap: 2px; flex: none;
+    background: rgba(255, 255, 255, .14); border: 1px solid rgba(255, 255, 255, .28); border-radius: 999px;
+  }
+  .lang button {
+    border: 0; background: none; color: #E2E8F0; font-weight: 700;
+    border-radius: 999px; padding: 4px 9px; font-size: 11px; transition: all .22s var(--ease);
+  }
+  .lang button.on { background: #FFFFFF; color: var(--navy); }
+
+  /* ---------- screens ---------- */
+  .screens { position: relative; flex: 1; overflow: hidden; }
+  .screen {
+    position: absolute; inset: 0; overflow-y: auto; padding-bottom: 104px;
+    opacity: 0; pointer-events: none; transform: translateX(14px);
+    transition: opacity .28s var(--ease), transform .34s var(--ease);
+  }
+  .screen.on { opacity: 1; pointer-events: auto; transform: none; }
+  .pad { padding: 0 16px; }
+
+  /* ---------- map + moving cars ---------- */
+  .mapwrap { position: relative; }
+  #map { height: 295px; width: 100%; background: #CBBDA3; }
+  .maptag {
+    position: absolute; left: 12px; top: 12px; z-index: 500;
+    background: rgba(15, 23, 42, .88); backdrop-filter: blur(8px);
+    color: #FFFFFF; border: 1px solid rgba(255, 255, 255, .24);
+    border-radius: 999px; padding: 5px 12px; font-size: 11px; font-weight: 700;
+    display: flex; align-items: center; gap: 6px;
+  }
+  .maptag i { width: 7px; height: 7px; border-radius: 50%; background: #38BDF8; display: inline-block; }
+  .car-icon { background: transparent; border: none; pointer-events: none; }
+  .car-wrap {
+    width: 28px; height: 28px; display: grid; place-items: center;
+    transition: transform 0.08s linear;
+    filter: drop-shadow(0 2px 4px rgba(0, 0, 0, .55));
+  }
+  .sos-pin-pulse {
+    width: 18px; height: 18px; border-radius: 50%; background: #DC2626;
+    border: 3px solid #FFFFFF; box-shadow: 0 0 0 6px rgba(220, 38, 38, .35);
+    animation: pulse 1.6s infinite var(--ease);
+  }
+  .leaflet-container { font-family: inherit; background: #CBBDA3; }
+  .leaflet-tooltip { border-radius: 8px; border: 1.5px solid var(--navy-2); color: var(--ink); font-weight: 700; box-shadow: 0 4px 12px rgba(15, 23, 42, .16); }
+
+  /* ---------- planner card ---------- */
+  .planner {
+    position: relative; margin-top: -22px; background: var(--card);
+    border-top: 2px solid var(--navy-2); border-radius: 24px 24px 0 0;
+    padding: 16px 16px 18px; z-index: 5; animation: rise .45s var(--ease) both;
+  }
+  @keyframes rise { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: none; } }
+  .chips { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 12px; scrollbar-width: none; }
+  .chips::-webkit-scrollbar { display: none; }
+  .chip {
+    flex: none; border: 1.5px solid var(--line); background: var(--card); color: var(--ink);
+    border-radius: 999px; padding: 7px 13px; font-size: 13px; font-weight: 700;
+    transition: all .22s var(--ease);
+  }
+  .chip:hover { border-color: var(--navy-2); background: var(--tint); }
+  .chip.on { background: var(--navy-2); border-color: var(--navy); color: #FFFFFF; }
+
+  .route {
+    position: relative; border: 1.5px solid var(--navy-2); border-radius: 16px;
+    padding: 4px 48px 4px 14px; background: var(--card);
+  }
+  .rrow { display: flex; align-items: center; gap: 12px; }
+  .rrow + .rrow { border-top: 1px solid var(--line); }
+  .dot { width: 10px; height: 10px; border-radius: 50%; flex: none; }
+  .dot.a { background: var(--navy); }
+  .dot.b { background: var(--blue-2); box-shadow: 0 0 0 4px var(--tint-2); }
+  .rrow select { flex: 1; border: 0; background: none; padding: 12px 0; font-size: 15px; font-weight: 700; outline: none; appearance: none; }
+  .swap {
+    position: absolute; right: 8px; top: 50%; transform: translateY(-50%);
+    width: 34px; height: 34px; border-radius: 50%;
+    border: 1.5px solid var(--navy-2); background: var(--tint);
+    transition: transform .35s var(--ease), background .2s;
+  }
+  .swap:active { transform: translateY(-50%) rotate(180deg); background: var(--tint-2); }
+
+  .label {
+    display: block; font-size: 11px; font-weight: 700; letter-spacing: .04em;
+    text-transform: uppercase; color: var(--navy-2); margin: 14px 0 6px;
+  }
+  .seg {
+    display: grid; grid-template-columns: 1fr 1fr; padding: 3px;
+    border: 1.5px solid var(--navy-2); border-radius: 12px; gap: 3px; position: relative; background: var(--tint);
+  }
+  .seg button {
+    position: relative; z-index: 1; border: 0; background: none;
+    padding: 9px; border-radius: 9px; font-size: 14px; font-weight: 700; color: var(--ink);
+    transition: color .25s var(--ease);
+  }
+  .seg button.on { color: #FFFFFF; }
+  .seg .glide {
+    position: absolute; top: 3px; bottom: 3px; left: 3px; width: calc(50% - 4.5px);
+    background: var(--navy-2); border-radius: 9px; transition: transform .35s var(--ease);
+  }
+  .field {
+    width: 100%; border: 1.5px solid var(--line); border-radius: 12px;
+    padding: 10px 12px; font-size: 15px; font-weight: 600; background: var(--card); outline: none;
+    transition: border-color .2s, box-shadow .2s;
+  }
+  .field:focus { border-color: var(--navy-2); box-shadow: 0 0 0 3px var(--tint-2); }
+  .g2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .g3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; }
+  .g2 > div > .label, .g3 > div > .label { margin-top: 12px; }
+
+  .more {
+    width: 100%; margin-top: 14px; border: 1.5px solid var(--line); background: var(--tint);
+    border-radius: 12px; padding: 11px 14px; display: flex; justify-content: space-between;
+    font-size: 14px; font-weight: 700; color: var(--navy); transition: background .2s;
+  }
+  .more:hover { background: var(--tint-2); }
+  .more span:last-child { transition: transform .3s var(--ease); }
+  .more.on span:last-child { transform: rotate(180deg); }
+  .fold { max-height: 0; overflow: hidden; opacity: 0; transition: max-height .45s var(--ease), opacity .3s; }
+  .fold.on { max-height: 520px; opacity: 1; }
+
+  .cta {
+    width: 100%; margin-top: 16px; border: 0;
+    background: linear-gradient(135deg, var(--navy) 0%, var(--navy-2) 100%);
+    color: #FFFFFF; border-radius: 14px; padding: 14px; font-size: 16px; font-weight: 800;
+    box-shadow: 0 6px 18px rgba(30, 58, 138, .28);
+    transition: transform .15s var(--ease), opacity .2s;
+  }
+  .cta:hover { opacity: .94; } .cta:active { transform: scale(.98); }
+  .cta.busy { opacity: .75; }
+  .ghost {
+    border: 1.5px solid var(--navy-2); background: var(--card); border-radius: 999px;
+    padding: 7px 14px; font-size: 13px; font-weight: 700; transition: all .2s var(--ease);
+    text-decoration: none; display: inline-block; color: var(--navy-2); text-align: center;
+  }
+  .ghost:hover { background: var(--navy-2); color: #FFFFFF; }
+  .ghost.solid { background: var(--navy-2); color: #FFFFFF; }
+
+  /* ---------- dark-blue bottom nav ---------- */
+  .nav {
+    position: absolute; left: 14px; right: 14px; bottom: 14px; height: 64px;
+    display: grid; grid-template-columns: repeat(4, 1fr); padding: 5px;
+    background: rgba(255, 255, 255, .97); backdrop-filter: blur(10px);
+    border: 1.5px solid var(--navy); border-radius: 999px; z-index: 30;
+    box-shadow: 0 8px 24px rgba(15, 23, 42, .16);
+  }
+  .nav .glide {
+    position: absolute; top: 5px; bottom: 5px; left: 5px; width: calc((100% - 10px) / 4);
+    background: linear-gradient(135deg, var(--navy) 0%, var(--navy-2) 100%);
+    border-radius: 999px; transition: transform .38s var(--ease);
+  }
+  .nav button {
+    position: relative; z-index: 1; border: 0; background: none;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+    font-size: 11px; font-weight: 700; color: var(--navy); transition: color .25s var(--ease), transform .2s var(--ease);
+  }
+  .nav button svg { stroke: var(--navy); transition: transform .3s var(--ease), stroke .25s; }
+  .nav button.on { color: #FFFFFF; }
+  .nav button.on svg { stroke: #FFFFFF; transform: translateY(-1px) scale(1.06); }
+  .nav button:active { transform: scale(.92); }
+
+  /* ---------- sheets ---------- */
+  .veil { position: absolute; inset: 0; background: rgba(15, 23, 42, .42); opacity: 0; pointer-events: none; transition: opacity .3s; z-index: 40; }
+  .veil.on { opacity: 1; pointer-events: auto; }
+  .sheet {
+    position: absolute; left: 0; right: 0; bottom: 0; max-height: 88%; overflow-y: auto;
+    background: var(--card); border-top: 2px solid var(--navy-2);
+    border-radius: 26px 26px 0 0; padding: 10px 18px 28px;
+    transform: translateY(105%); transition: transform .48s var(--ease); z-index: 50;
+  }
+  .sheet.on { transform: none; }
+  .grab { width: 44px; height: 4px; border-radius: 4px; background: var(--navy-2); margin: 0 auto 14px; opacity: .7; }
+
+  .verdict { border: 1.5px solid var(--line); border-left: 6px solid var(--navy-2); border-radius: 16px; padding: 14px 16px; margin-bottom: 14px; animation: rise .45s var(--ease) both; }
+  .verdict.red { border-left-color: #DC2626; background: #FEF2F2; }
+  .verdict.yellow { border-left-color: #D97706; background: #FFFBEB; }
+  .verdict.green { border-left-color: #16A34A; background: #F0FDF4; }
+  .tag { display: inline-flex; align-items: center; gap: 6px; border-radius: 999px; padding: 4px 12px; font-size: 12px; font-weight: 800; letter-spacing: .04em; text-transform: uppercase; background: var(--navy); color: #FFFFFF; }
+  .verdict.red .tag { background: #DC2626; }
+  .verdict.yellow .tag { background: #D97706; }
+  .verdict.green .tag { background: #16A34A; }
+  .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 12px; }
+  .stat { border: 1px solid var(--line); background: var(--card); border-radius: 12px; padding: 9px 11px; }
+  .stat small { display: block; font-size: 11px; font-weight: 600; color: var(--muted); }
+  .stat span { font-size: 16px; font-weight: 800; color: var(--navy); }
+  h3 { font-size: 12px; font-weight: 800; letter-spacing: .05em; text-transform: uppercase; color: var(--navy-2); margin: 18px 0 8px; }
+  .leg { display: flex; justify-content: space-between; padding: 9px 0; border-bottom: 1px solid var(--line); font-size: 14px; font-weight: 600; }
+  .fac { border: 1.5px solid var(--line); border-radius: 14px; padding: 12px 14px; margin-bottom: 9px; animation: rise .45s var(--ease) both; background: var(--card); }
+  .fac.red { border-color: #DC2626; }
+  .fac .t { font-size: 15px; font-weight: 800; color: var(--navy); }
+  .fac p { font-size: 14px; margin-top: 4px; line-height: 1.45; }
+  .ev { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+  .ev i { font-style: normal; font-size: 11px; font-weight: 700; border: 1px solid var(--line); background: var(--tint); color: var(--navy-2); border-radius: 8px; padding: 2px 8px; }
+  .mit { display: flex; gap: 10px; padding: 9px 0; border-bottom: 1px solid var(--line); font-size: 14px; font-weight: 600; line-height: 1.45; }
+  .mit::before { content: ""; width: 9px; height: 9px; margin-top: 6px; border-radius: 50%; background: var(--navy-2); flex: none; }
+  .note { font-size: 12px; color: var(--muted); margin-top: 16px; border-top: 1px solid var(--line); padding-top: 12px; line-height: 1.45; }
+
+  /* ---------- places ---------- */
+  .search { position: sticky; top: 0; background: var(--bg); padding: 14px 16px 8px; z-index: 5; }
+  .pcard { border: 1.5px solid var(--line); border-radius: var(--r); padding: 14px 16px; margin: 10px 16px; background: var(--card); animation: rise .4s var(--ease) both; transition: border-color .2s, transform .2s var(--ease); }
+  .pcard:hover { border-color: var(--navy-2); transform: translateY(-2px); }
+  .prow { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+  .pname { font-size: 17px; font-weight: 800; color: var(--navy); }
+  .pdesc { font-size: 14px; line-height: 1.45; margin-top: 6px; }
+  .badge { font-size: 11px; font-weight: 700; background: var(--navy-2); color: #FFFFFF; border-radius: 999px; padding: 3px 10px; }
+  .rules { margin-top: 10px; border: 1.5px solid var(--navy-2); background: var(--tint); border-radius: 12px; padding: 10px 12px; font-size: 13px; font-weight: 600; line-height: 1.45; color: var(--navy); }
+
+  /* ---------- sos & geolocation sender ---------- */
+  .banner {
+    margin: 14px 16px; border-radius: var(--r); padding: 16px;
+    background: linear-gradient(135deg, var(--navy) 0%, var(--navy-2) 100%);
+    color: #FFFFFF;
+    box-shadow: 0 6px 18px rgba(15, 23, 42, .22);
+  }
+  .banner h2 { font-size: 20px; font-weight: 800; color: #FFFFFF; }
+  .banner p { font-size: 13px; font-weight: 500; color: #DBEAFE; margin-top: 4px; line-height: 1.4; }
+  .relay { margin: 0 16px 12px; border: 1.5px dashed var(--navy-2); border-radius: 14px; padding: 11px 14px; font-size: 13px; font-weight: 600; line-height: 1.5; background: var(--tint); color: var(--navy); }
+  #sosMap {
+    height: 170px; width: 100%; border-radius: 14px;
+    border: 2px solid var(--navy-2); margin-bottom: 10px; background: #CBBDA3; z-index: 1;
+  }
+  .sent-card {
+    margin-top: 14px; border: 2px solid var(--navy-2); background: var(--tint);
+    border-radius: 16px; padding: 14px; animation: rise .35s var(--ease) both;
+  }
+  .sent-head { display: flex; justify-content: space-between; align-items: center; font-weight: 800; font-size: 14px; color: var(--navy-2); margin-bottom: 8px; }
+  .sms {
+    margin-top: 10px; border: 1.5px solid var(--navy); background: var(--navy);
+    color: #FFFFFF; border-radius: 14px; padding: 14px;
+    font-family: ui-monospace, Consolas, monospace; font-size: 13px; font-weight: 600; word-break: break-word;
+  }
+  .bar { height: 5px; border-radius: 5px; background: rgba(255, 255, 255, .25); overflow: hidden; margin: 8px 0; }
+  .bar i { display: block; height: 100%; background: #38BDF8; transition: width .4s var(--ease); }
+  .warn { margin-top: 12px; border: 1.5px solid #DC2626; background: #FEF2F2; color: #991B1B; font-weight: 700; border-radius: 12px; padding: 10px 12px; font-size: 13px; }
+
+  /* ---------- chat ---------- */
+  .ctx { margin: 14px 16px 0; }
+  .chat { display: flex; flex-direction: column; gap: 10px; padding: 14px 16px; min-height: 240px; }
+  .msg { max-width: 88%; padding: 11px 14px; border-radius: 18px; font-size: 14px; font-weight: 500; line-height: 1.5; animation: rise .35s var(--ease) both; }
+  .msg.bot { align-self: flex-start; background: var(--card); border: 1.5px solid var(--line); border-bottom-left-radius: 5px; }
+  .msg.me { align-self: flex-end; background: var(--navy-2); color: #FFFFFF; font-weight: 600; border-bottom-right-radius: 5px; }
+  .cites { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 9px; }
+  .cite { border: 1.5px solid var(--navy-2); background: var(--tint); color: var(--navy-2); font-weight: 700; border-radius: 999px; padding: 3px 10px; font-size: 11px; transition: all .2s; }
+  .cite:hover { background: var(--navy-2); color: #FFFFFF; }
+  .composer { position: sticky; bottom: 0; display: flex; gap: 8px; padding: 10px 16px 12px; background: var(--card); border-top: 1px solid var(--line); }
+  .composer .field { flex: 1; }
+  .composer button { border: 0; background: var(--navy-2); color: #FFFFFF; font-weight: 800; border-radius: 12px; padding: 0 18px; }
+  .typing { display: flex; gap: 4px; } .typing i { width: 6px; height: 6px; border-radius: 50%; background: var(--navy-2); animation: bounce 1s infinite; }
+  .typing i:nth-child(2) { animation-delay: .15s; } .typing i:nth-child(3) { animation-delay: .3s; }
+  @keyframes bounce { 0%,80%,100% { transform: scale(.6); opacity: .4; } 40% { transform: scale(1); opacity: 1; } }
+  table.kv { width: 100%; border-collapse: collapse; font-size: 14px; } table.kv td { padding: 8px 0; border-bottom: 1px solid var(--line); vertical-align: top; }
+  table.kv td:first-child { width: 42%; font-weight: 700; color: var(--navy); padding-right: 10px; }
+
+  /* ---------- dual login + rescuer SOS & drone search ---------- */
+  .hidden { display: none !important; }
+  .mainarea { position: relative; flex: 1; overflow: hidden; display: flex; flex-direction: column; }
+  .rolebtn {
+    border: 1px solid rgba(255, 255, 255, .34); background: rgba(255, 255, 255, .14);
+    color: #FFFFFF; font-weight: 800; font-size: 11px; border-radius: 999px;
+    padding: 5px 10px; transition: background .2s var(--ease); white-space: nowrap;
+  }
+  .rolebtn:hover { background: rgba(255, 255, 255, .24); }
+
+  .authgate {
+    position: absolute; inset: 0; z-index: 60; background: var(--bg);
+    overflow-y: auto; padding: 18px 16px 28px;
+    display: flex; flex-direction: column; gap: 14px;
+    opacity: 0; pointer-events: none; transition: opacity .25s var(--ease);
+  }
+  .authgate.on { opacity: 1; pointer-events: auto; }
+  .authhero {
+    border-radius: 20px; padding: 20px 18px;
+    background: linear-gradient(135deg, var(--navy) 0%, var(--navy-2) 100%);
+    color: #FFFFFF; box-shadow: 0 10px 26px rgba(15, 23, 42, .22);
+  }
+  .authhero h2 { font-size: 22px; font-weight: 800; margin-top: 6px; }
+  .authhero p { font-size: 13px; color: #DBEAFE; margin-top: 6px; line-height: 1.45; }
+  .authcard {
+    background: var(--card); border: 1.5px solid var(--line); border-radius: 20px;
+    padding: 16px; box-shadow: 0 4px 16px rgba(15, 23, 42, .06);
+  }
+  .authhint {
+    margin-top: 8px; padding: 9px 12px; border-radius: 12px;
+    background: var(--tint); border: 1px solid var(--tint-2);
+    font-size: 12px; font-weight: 600; color: var(--navy-2); line-height: 1.4;
+  }
+
+  .nav.resnav { grid-template-columns: repeat(2, 1fr); }
+  .nav.resnav .glide { width: calc((100% - 10px) / 2); }
+
+  #resSosMap, #droneMap { height: 225px; width: 100%; background: #CBBDA3; }
+  .kpis { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; padding: 12px 16px 6px; }
+  .kpi {
+    background: var(--card); border: 1.5px solid var(--line); border-radius: 14px;
+    padding: 10px 11px; text-align: center;
+  }
+  .kpi.alert { border-color: #DC2626; background: #FEF2F2; }
+  .kpi small { display: block; font-size: 10px; font-weight: 800; text-transform: uppercase; color: var(--muted); }
+  .kpi b { display: block; font-size: 21px; font-weight: 800; color: var(--navy); margin-top: 2px; }
+  .kpi.alert b { color: #B91C1C; }
+
+  .soscard {
+    background: var(--card); border: 1.5px solid var(--line); border-left: 6px solid #DC2626;
+    border-radius: 16px; padding: 14px; margin-bottom: 12px;
+    box-shadow: 0 3px 12px rgba(15, 23, 42, .05); animation: rise .35s var(--ease) both;
+  }
+  .soscard.searching { border-left-color: var(--blue-2); background: #F8FAFF; }
+  .soscard.resolved { border-left-color: #16A34A; opacity: .78; }
+  .sostop { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+  .sosbadge {
+    font-size: 11px; font-weight: 800; border-radius: 999px; padding: 3px 10px;
+    text-transform: uppercase; letter-spacing: .03em; color: #FFFFFF; background: #DC2626;
+  }
+  .sosbadge.searching { background: var(--blue-2); }
+  .sosbadge.resolved { background: #16A34A; }
+  .sosinc { font-size: 15px; font-weight: 800; color: var(--ink); margin-top: 8px; line-height: 1.4; }
+  .sosquick {
+    display: flex; gap: 6px; margin-top: 10px; padding-top: 10px; border-top: 1px dashed var(--line);
+  }
+  .sosquick input { flex: 1; padding: 8px 10px; font-size: 13px; }
+  .sosquick button {
+    border: 0; border-radius: 12px; background: var(--navy-2); color: #FFFFFF;
+    font-weight: 800; font-size: 12px; padding: 0 12px; white-space: nowrap;
+  }
+
+  .drone-box {
+    margin: 12px 16px 0; border: 2px solid var(--navy-2); border-radius: 18px;
+    background: var(--card); padding: 14px; box-shadow: 0 6px 18px rgba(30, 58, 138, .12);
+  }
+  .drone-live {
+    margin: 12px 16px 0; border-radius: 16px; padding: 14px;
+    background: linear-gradient(135deg, var(--navy) 0%, var(--navy-2) 100%);
+    color: #FFFFFF; box-shadow: 0 6px 18px rgba(15, 23, 42, .22);
+  }
+  .drone-live.matched { background: linear-gradient(135deg, #991B1B 0%, #DC2626 100%); }
+  .drone-preview {
+    width: 100%; border-radius: 12px; margin-top: 10px; border: 1.5px solid rgba(255, 255, 255, .35);
+    max-height: 170px; object-fit: cover; display: block;
+  }
+
+  .mcard {
+    background: var(--card); border: 1.5px solid var(--line); border-radius: 16px;
+    overflow: hidden; margin-bottom: 12px; animation: rise .35s var(--ease) both;
+  }
+  .mcard.hi { border: 2px solid var(--blue-2); box-shadow: 0 6px 18px rgba(37, 99, 235, .15); }
+  .mphoto { position: relative; height: 175px; background: var(--navy); cursor: zoom-in; }
+  .mphoto img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .mconf {
+    position: absolute; left: 10px; top: 10px; background: var(--navy); color: #FFFFFF;
+    border: 1.5px solid #FFFFFF; border-radius: 999px; padding: 3px 10px; font-size: 11px; font-weight: 800;
+  }
+  .mprov {
+    position: absolute; right: 10px; top: 10px; background: rgba(15, 23, 42, .85); color: #BFDBFE;
+    border-radius: 999px; padding: 3px 10px; font-size: 11px; font-weight: 700;
+  }
+  .mbody { padding: 12px 14px; }
+  .sos-pin-blue {
+    width: 18px; height: 18px; border-radius: 50%; background: #2563EB;
+    border: 3px solid #FFFFFF; box-shadow: 0 0 0 6px rgba(37, 99, 235, .35);
+    animation: pulse 1.6s infinite var(--ease);
+  }
+  .drone-wrap {
+    width: 34px; height: 34px; display: grid; place-items: center;
+    filter: drop-shadow(0 3px 6px rgba(15, 23, 42, .6));
+  }
+  .rolebar {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    padding: 7px 14px; background: var(--tint); border-bottom: 1.5px solid var(--tint-2);
+    z-index: 19;
+  }
+  .rolebar .who { font-size: 12px; font-weight: 800; color: var(--navy); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .rolebar .rbtns { display: flex; align-items: center; gap: 6px; flex: none; }
+  .rswitch {
+    border: 0; background: var(--navy-2); color: #FFFFFF; font-weight: 800;
+    font-size: 11px; border-radius: 999px; padding: 6px 12px;
+  }
+  .rout {
+    border: 1.5px solid var(--navy); background: #FFFFFF; color: var(--navy);
+    font-weight: 800; font-size: 11px; border-radius: 999px; padding: 5px 10px;
+  }
+  .authcard.res { border: 2px solid var(--navy-2); background: #F8FAFF; }
+  .slmcard {
+    margin: 12px 16px 0; border: 1.5px solid var(--navy-2); border-radius: 14px;
+    padding: 10px 12px; background: var(--tint);
+    display: flex; justify-content: space-between; align-items: center; gap: 8px;
+  }
+  .slmcard b { font-size: 12px; font-weight: 800; color: var(--navy); display: block; }
+  .slmcard small { font-size: 11px; font-weight: 600; color: var(--muted); display: block; margin-top: 2px; }
+  .slmtip {
+    margin-top: 9px; padding: 8px 10px; border-radius: 10px;
+    background: #EFF6FF; border-left: 3.5px solid #1D4ED8;
+    font-size: 12px; font-weight: 600; color: #0F172A; line-height: 1.4;
+  }
+  .slmtip b {
+    font-size: 10px; font-weight: 800; color: #1E3A8A; display: block;
+    margin-bottom: 2px; letter-spacing: .02em; text-transform: uppercase;
+  }
+</style>
+</head>
+<body>
+<div class="shell">
+  <header class="top">
+    <div id="roleBar" class="toprole hidden">
+      <span class="who" id="roleWho"></span>
+      <button class="rswitch" id="quickSwitchBtn" style="background:#FFFFFF;color:var(--navy)"></button>
+      <button class="rout" id="logoutBtn" data-t="logout">Выйти</button>
+    </div>
+    <div class="lang" id="lang" style="margin-left:auto">
+      <button data-l="ru" class="on">RU</button><button data-l="kk">KZ</button><button data-l="en">EN</button>
+    </div>
+  </header>
+
+  <div class="mainarea">
+  <div class="screens">
+    <!-- ROUTE -->
+    <section class="screen on" id="s-trip">
+      <div class="mapwrap"><div id="map"></div><div class="maptag"><i></i><span data-t="sat">Спутник · дороги</span></div></div>
+      <div class="planner">
+        <div class="chips" id="quick"></div>
+        <div class="route">
+          <div class="rrow"><span class="dot a"></span><select id="from"></select></div>
+          <div class="rrow" id="viaRow" style="display:none"><span class="dot" style="background:var(--navy);opacity:.5"></span><select id="via"></select></div>
+          <div class="rrow"><span class="dot b"></span><select id="to"></select></div>
+          <button class="swap" id="swap" aria-label="swap"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#0F172A" stroke-width="2"><path d="M7 4v16M7 4 3 8m4-4 4 4M17 20V4m0 16 4-4m-4 4-4-4"/></svg></button>
+        </div>
+        <div style="display:flex;justify-content:flex-end;margin-top:8px">
+          <button class="ghost" id="toggleVia" style="padding:4px 12px;font-size:12px">+ Промежуточная точка</button>
+        </div>
+        <span class="label" data-t="depart">Выезд (UTC+5)</span>
+        <input class="field" type="datetime-local" id="start" />
+        <span class="label" data-t="drive">Привод</span>
+        <div class="seg" id="drive"><div class="glide"></div><button data-v="4WD">4WD</button><button data-v="2WD">2WD</button></div>
+
+        <button class="more" id="more"><span data-t="cond">Условия поездки</span><span>▾</span></button>
+        <div class="fold" id="fold">
+          <div class="g3">
+            <div><span class="label" data-t="people">Людей</span><input class="field" type="number" id="people" value="2" min="1" /></div>
+            <div><span class="label" data-t="cars">Машин</span><input class="field" type="number" id="cars" value="1" min="1" /></div>
+            <div><span class="label" data-t="days">Дней</span><input class="field" type="number" id="days" value="1" min="1" /></div>
+          </div>
+          <div class="g3">
+            <div><span class="label" data-t="water">Вода, л</span><input class="field" type="number" id="water" value="20" min="0" /></div>
+            <div><span class="label" data-t="fuel">Топливо, %</span><input class="field" type="number" id="fuel" value="80" min="0" max="100" /></div>
+            <div><span class="label" data-t="range">Бак, км</span><input class="field" type="number" id="range" value="450" min="50" /></div>
+          </div>
+          <div class="g3">
+            <div><span class="label" data-t="temp">Темп., °C</span><input class="field" type="number" id="temp" value="22" /></div>
+            <div><span class="label" data-t="wind">Ветер, м/с</span><input class="field" type="number" id="wind" value="7" /></div>
+            <div><span class="label" data-t="rain">Дождь 72 ч, мм</span><input class="field" type="number" id="rain" value="0" /></div>
+          </div>
+          <span class="label" data-t="cliff">Стоянка: расстояние до обрыва, м (необязательно)</span>
+          <input class="field" type="number" id="cliff" placeholder="—" />
+        </div>
+        <button class="cta" id="check" data-t="check">Проверить поездку</button>
+      </div>
+    </section>
+
+    <!-- PLACES -->
+    <section class="screen" id="s-places">
+      <div class="search"><input class="field" id="q" type="search" data-p="search" placeholder="Поиск места" /></div>
+      <div class="chips pad" id="ptypes"></div>
+      <div id="plist"></div>
+    </section>
+
+    <!-- SOS + GEOLOCATION DISPATCH -->
+    <section class="screen" id="s-sos">
+      <div class="banner"><h2>SOS и Геолокация</h2><p data-t="sosinfo">Отправьте точную геолокацию в 112/близким через SMS, мессенджеры или локальную базу.</p></div>
+      <div class="relay" id="relay"></div>
+      <div class="pad">
+        <div id="sosMap"></div>
+        <div class="g2">
+          <div><span class="label" data-t="lat">Широта</span><input class="field" type="number" step="0.0001" id="lat" /></div>
+          <div><span class="label" data-t="lon">Долгота</span><input class="field" type="number" step="0.0001" id="lon" /></div>
+        </div>
+        <div class="chips" style="padding:10px 0 0">
+          <button class="chip" id="gps" data-t="gps">📍 Моя геолокация</button>
+          <button class="chip" id="fromroute" data-t="fromroute">🏁 Конец маршрута</button>
+        </div>
+        <div class="g3">
+          <div><span class="label" data-t="people">Людей</span><input class="field" type="number" id="sp" value="2" min="1" /></div>
+          <div><span class="label" data-t="car">Машина</span><input class="field" id="sv" value="Prado 4WD" /></div>
+          <div><span class="label" data-t="water">Вода, л</span><input class="field" type="number" id="sw" value="8" /></div>
+        </div>
+        <span class="label" data-t="ret">Контрольное время возвращения</span>
+        <input class="field" type="datetime-local" id="ret" />
+        <span class="label" data-t="inc">Что случилось</span>
+        <input class="field" id="inc" value="Увязли в солончаке, нужна помощь" />
+        <button class="cta" id="mk" data-t="mksos">📍 Отправить геолокацию и SOS</button>
+        <div id="sosout"></div>
+      </div>
+    </section>
+
+    <!-- ASSISTANT -->
+    <section class="screen" id="s-ask">
+      <div class="slmcard">
+        <div>
+          <b id="slmTitle">🧠 Локальный ИИ: Gemma-3-270M Q4</b>
+          <small id="slmSub">Офлайн на устройстве (ONNX · ~328 МБ · телефон/CPU)</small>
+        </div>
+        <button class="chip on" id="slmToggle">ИИ: ВКЛ</button>
+      </div>
+      <div class="ctx" style="margin-top:10px">
+        <button class="more" id="ctxbtn" style="margin-top:0"><span data-t="ctx">Где вы сейчас</span><span>▾</span></button>
+        <div class="fold" id="ctxfold">
+          <div class="g2">
+            <div><span class="label" data-t="here">Я здесь</span><select class="field" id="cnode"></select></div>
+            <div><span class="label" data-t="goal">Цель</span><select class="field" id="ctarget"></select></div>
+          </div>
+          <span class="label" data-t="now">Сейчас</span><input class="field" type="datetime-local" id="cnow" />
+        </div>
+      </div>
+      <div class="chips pad" id="asks" style="padding-top:12px"></div>
+      <div class="chat" id="chat"></div>
+      <p class="note pad" id="askDataNote" style="margin:4px 0 8px;border:0;padding-top:0"></p>
+      <div class="composer"><input class="field" id="qi" data-p="ask" placeholder="Вопрос" /><button id="send">→</button></div>
+    </section>
+
+    <!-- RESCUER: SOS WARNINGS -->
+    <section class="screen" id="s-rsos">
+      <div class="mapwrap">
+        <div id="resSosMap"></div>
+        <div class="maptag"><i></i><span data-t="sosmaptag">СОС предупреждения · 112</span></div>
+        <button class="rolebtn" id="refreshSosBtn" style="position:absolute;right:12px;top:12px;z-index:500;background:rgba(15,23,42,.88)">↻</button>
+      </div>
+      <div class="kpis">
+        <div class="kpi alert"><small data-t="kpi_new">Активных SOS</small><b id="kpiNew">0</b></div>
+        <div class="kpi"><small data-t="kpi_search">Ищет дрон</small><b id="kpiSearch">0</b></div>
+        <div class="kpi"><small data-t="kpi_found">Найдено ИИ</small><b id="kpiFound">0</b></div>
+      </div>
+      <div class="pad">
+        <h3 style="margin-top:8px" data-t="soslist_h">Сигналы бедствия туристов</h3>
+        <div id="resSosList"></div>
+      </div>
+    </section>
+
+    <!-- RESCUER: DRONE AI SEARCH -->
+    <section class="screen" id="s-rdrone">
+      <div class="mapwrap">
+        <div id="droneMap"></div>
+        <div class="maptag"><i></i><span data-t="dronemaptag">Сектор поиска БПЛА + YOLO + ИИ</span></div>
+        <button class="rolebtn" id="refreshDroneBtn" style="position:absolute;right:12px;top:12px;z-index:500;background:rgba(15,23,42,.88)">↻</button>
+      </div>
+
+      <div class="drone-box">
+        <span class="label" style="margin-top:0" data-t="link_sos">Привязка к SOS предупреждению</span>
+        <select class="field" id="droneSosSelect"></select>
+        <div class="g2">
+          <div><span class="label" data-t="lat">Широта</span><input class="field" type="number" step="0.0001" id="droneLat" /></div>
+          <div><span class="label" data-t="lon">Долгота</span><input class="field" type="number" step="0.0001" id="droneLon" /></div>
+        </div>
+        <span class="label" data-t="person_desc">Кого ищем (описание для ИИ дрона)</span>
+        <input class="field" id="droneDesc" placeholder="Например: человек в черной футболке" />
+        <div class="chips" id="dronePresets" style="padding:10px 0 2px"></div>
+        <button class="cta" id="sendDroneBtn" style="margin-top:10px" data-t="dispatch_drone">🚁 Отправить запрос на дрон — начать поиск</button>
+      </div>
+
+      <div id="droneActiveCard"></div>
+
+      <div class="pad">
+        <h3 data-t="drone_matches_h">Обнаруженные дроном совпадения</h3>
+        <div id="droneMatchesList"></div>
+      </div>
+    </section>
+  </div>
+
+  <nav class="nav" id="nav">
+    <div class="glide" id="nglide"></div>
+    <button class="on" data-s="trip"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke-width="2"><path d="m3 6 6-3 6 3 6-3v15l-6 3-6-3-6 3z"/></svg><span data-t="n_trip">Маршрут</span></button>
+    <button data-s="places"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke-width="2"><path d="M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 0 1 16 0z"/><circle cx="12" cy="10" r="3"/></svg><span data-t="n_places">Места</span></button>
+    <button data-s="sos"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v6m0 3v.01"/></svg><span>SOS</span></button>
+    <button data-s="ask"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H8l-5 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg><span data-t="n_ask">Помощник</span></button>
+  </nav>
+
+  <nav class="nav resnav hidden" id="rescuerNav">
+    <div class="glide" id="rglide"></div>
+    <button class="on" data-s="rsos"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v6m0 3v.01"/></svg><span data-t="n_rsos">СОС вызовы</span></button>
+    <button data-s="rdrone"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke-width="2"><path d="M12 12m-3 0a3 3 0 1 0 6 0a3 3 0 1 0 -6 0"/><path d="M3 6l4 4m14-4l-4 4M3 18l4-4m14 4l-4-4"/><circle cx="3" cy="6" r="2"/><circle cx="21" cy="6" r="2"/><circle cx="3" cy="18" r="2"/><circle cx="21" cy="18" r="2"/></svg><span data-t="n_rdrone">Поиск дронами</span></button>
+  </nav>
+
+  <!-- DUAL LOGIN OVERLAY -->
+  <div class="authgate on" id="authGate">
+    <div class="authhero" style="padding:16px 18px">
+      <span class="tag" style="background:rgba(255,255,255,.18)" data-t="login_badge">Доступ к системе · 112 / Турист</span>
+      <h2 data-t="login_title" style="font-size:20px">Выберите вход в SafeTrip</h2>
+      <p data-t="login_sub">Туристы проверяют маршрут и отправляют SOS с геолокацией. Спасатели сразу видят все СОС предупреждения и запускают поиск людей с дрона по описанию.</p>
+    </div>
+
+    <div class="authcard res">
+      <span class="tag" style="background:var(--navy-2)">112 · ДЧС</span>
+      <div style="font-size:17px;font-weight:800;color:var(--navy);margin-top:6px" data-t="res_card_title">Вход для спасателя</div>
+      <p style="font-size:12px;color:var(--muted);font-weight:600;margin-top:2px" data-t="res_card_sub">Все СОС предупреждения + поиск людей по дронам (ИИ)</p>
+      <div class="g2">
+        <div><span class="label" style="margin-top:10px" data-t="login_rname">Позывной</span><input class="field" id="authRescuerName" value="ДЧС-Актау #112" /></div>
+        <div><span class="label" style="margin-top:10px" data-t="login_rcode">Код смены (1120)</span><input class="field" type="text" id="authRescuerCode" value="1120" /></div>
+      </div>
+      <div class="warn hidden" id="authErr"></div>
+      <button class="cta" id="btnLoginRescuer" style="margin-top:12px" data-t="enter_rescuer">🚁 Войти как спасатель 112 →</button>
+    </div>
+
+    <div class="authcard">
+      <div style="font-size:17px;font-weight:800;color:var(--navy)" data-t="tour_card_title">🧭 Вход для туриста</div>
+      <p style="font-size:12px;color:var(--muted);font-weight:600;margin-top:2px" data-t="tour_card_sub">Проверка рисков маршрута, карта дорог, ИИ-гид и отправка SOS</p>
+      <div class="g2">
+        <div><span class="label" style="margin-top:10px" data-t="login_tname">Ваше имя</span><input class="field" id="authTouristName" value="Алихан" /></div>
+        <div><span class="label" style="margin-top:10px" data-t="login_tphone">Телефон / Авто</span><input class="field" id="authTouristMeta" value="+7 701 555 01 01" /></div>
+      </div>
+      <button class="cta" id="btnLoginTourist" style="margin-top:12px;background:#0F172A" data-t="enter_tourist">🧭 Войти как турист →</button>
+    </div>
+  </div>
+  </div>
+
+  <div class="veil" id="veil"></div>
+  <div class="sheet" id="sheet"><div class="grab" id="grab"></div><div id="sheetbody"></div></div>
+</div>
+
+<script>
+const L10N = {
+  ru: { sat:"Спутник · дороги", depart:"Выезд (UTC+5)", drive:"Привод", cond:"Условия поездки", people:"Людей", cars:"Машин", days:"Дней", water:"Вода, л",
+    fuel:"Топливо, %", range:"Бак, км", temp:"Темп., °C", wind:"Ветер, м/с", rain:"Дождь 72 ч, мм", cliff:"Стоянка: расстояние до обрыва, м (необязательно)",
+    check:"Проверить поездку", n_trip:"Маршрут", n_places:"Места", n_ask:"Помощник", lat:"Широта", lon:"Долгота", gps:"📍 Моя геолокация", fromroute:"🏁 Конец маршрута",
+    car:"Машина", ret:"Контрольное время возвращения", inc:"Что случилось", mksos:"📍 Отправить геолокацию и SOS", ctx:"Где вы сейчас", here:"Я здесь", goal:"Цель", now:"Сейчас",
+    sosinfo:"Отправьте точную геолокацию (нажмите на карту или «Моя геолокация») через SMS 112, Telegram или WhatsApp.",
+    search:"Поиск места", ask:"Вопрос", red:"Опасно", yellow:"Внимание", green:"Безопасно", dist:"Дистанция", time:"В пути", arr:"Прибытие",
+    legs:"Участки", factors:"Факторы риска", measures:"Что сделать", nofac:"Факторов риска не выявлено.", insuff:"Недостаточно данных",
+    missing:"Не хватает", all:"Все", sacred:"Святыни", landmark:"Природа", town:"Города", fuel_t:"АЗС", water_t:"Вода", med_t:"112 / Мед", medical:"Медицина", rescue:"112 / Визит-центр", rules:"Правила посещения", route:"Маршрут", src:"Источник",
+    addvia:"+ Промежуточная точка", remvia:"× Убрать точку", altroute:"Безопасная альтернатива", applyalt:"Выбрать объезд", hours:"Часы работы", phone:"Телефон", placescnt:"объектов",
+    translated:"перевод, требует проверки", unverified:"не проверено человеком", close:"Закрыть", kmh:"км", hm:(h,m)=>h?`${h} ч ${m} мин`:`${m} мин`,
+    prepared:"Подготовлено к отправке", senttitle:"Геолокация отправлена", sharegeo:"📲 Поделиться геолокацией", openmap:"🗺 Открыть на карте", copy:"📋 Копировать", sms:"💬 SMS 112", copied:"Скопировано!", needcoords:"Укажите координаты (широта и долгота) или тапните по карте.",
+    saved:"Контрольное время сохранено", relay:"Для передачи в 112: маршрут и контрольное время", noroute:"Маршрут ещё не проверялся.",
+    checkin:"Вернуться до", thinking:"Думаю…", refused:"Нет данных в базе", calc:"Расчёт", field:"Поле", openroute:"Построить маршрут", day:"день",
+    q1:"Успею ли до заката?", q2:"Где ближайшая заправка?", q3:"Какие правила посещения Бекет-Ата?", q4:"Какие часы работы у Бозжыры?",
+    q5:"Что делать если застряли в солончаке?", slm_on:"ИИ: ВКЛ", slm_off:"ИИ: ВЫКЛ",
+    slm_sub:"Офлайн на устройстве · ONNX Q4 · телефон/CPU",
+    hello:"Спросите про закат, заправку или правила посещения. Каждый ответ со ссылкой на запись базы или расчёт.",
+    data:"данные от", off:"офлайн", stale:"Фактическая обстановка на маршруте может отличаться от данных пакета.",
+    login_badge:"Доступ к системе · 112 / Турист", login_title:"Выберите вход в SafeTrip",
+    login_sub:"Туристы проверяют маршрут и отправляют SOS с геолокацией. Спасатели сразу видят все СОС предупреждения и запускают поиск людей с дрона по описанию.",
+    login_role:"Роль входа", role_tourist:"🧭 Турист", role_rescuer:"🚁 Спасатель 112",
+    login_tname:"Ваше имя", login_tphone:"Телефон / Авто", login_rname:"Позывной / Экипаж", login_rcode:"Код смены ДЧС",
+    login_rhint:"Код смены для демонстрации: 1120. После входа откроются все активные СОС и пульт БПЛА.",
+    login_enter:"Войти в приложение →", bad_code:"Неверный код смены ДЧС (используйте 1120).",
+    n_rsos:"СОС вызовы", n_rdrone:"Поиск дронами", sosmaptag:"СОС предупреждения · 112",
+    kpi_new:"Активных SOS", kpi_search:"Ищет дрон", kpi_found:"Найдено ИИ", soslist_h:"Сигналы бедствия туристов",
+    dronemaptag:"Сектор поиска БПЛА + YOLO + ИИ", link_sos:"Привязка к SOS предупреждению",
+    person_desc:"Кого ищем (описание для ИИ дрона)", desc_ph:"Например: человек в черной футболке",
+    dispatch_drone:"🚁 Отправить запрос на дрон — начать поиск", drone_matches_h:"Обнаруженные дроном совпадения",
+    take_drone:"🚁 Взять в поиск (дрон)", quick_send:"На дрон →", resolved_btn:"✅ Спасён",
+    st_new:"🔴 НОВЫЙ СОС", st_searching:"🚁 ИЩЕТ ДРОН", st_resolved:"✅ СПАСЁН",
+    no_sos:"Активных SOS предупреждений нет.", no_matches:"Совпадений с камеры дрона пока не зафиксировано.",
+    stop_drone:"⏹ Остановить поиск", drone_sent_ok:"Запрос доставлен на дрон", drone_need_desc:"Введите описание человека (например: человек в черной футболке).",
+    logout:"Выйти", enter_rescuer:"🚁 Войти как спасатель 112 →", enter_tourist:"🧭 Войти как турист →",
+    sw_to_rescuer:"🚁 Режим спасателя", sw_to_tourist:"🧭 Режим туриста",
+    res_card_title:"Вход для спасателя", res_card_sub:"Все СОС предупреждения + поиск людей по дронам (ИИ)",
+    tour_card_title:"🧭 Вход для туриста", tour_card_sub:"Проверка рисков маршрута, карта дорог, ИИ-гид и отправка SOS" },
+  kk: { sat:"Спутник · жолдар", depart:"Шығу уақыты (UTC+5)", drive:"Жетек", cond:"Сапар шарттары", people:"Адам", cars:"Көлік", days:"Күн", water:"Су, л",
+    fuel:"Жанармай, %", range:"Бак, км", temp:"Темп., °C", wind:"Жел, м/с", rain:"Жаңбыр 72 сағ, мм", cliff:"Аялдама: жарқабаққа дейін, м (міндетті емес)",
+    check:"Сапарды тексеру", n_trip:"Бағыт", n_places:"Орындар", n_ask:"Көмекші", lat:"Ендік", lon:"Бойлық", gps:"📍 Менің координатам", fromroute:"🏁 Бағыт соңы",
+    car:"Көлік", ret:"Оралудың бақылау уақыты", inc:"Не болды", mksos:"📍 Геолокация мен SOS жіберу", ctx:"Қазір қайдасыз", here:"Мен мұндамын", goal:"Мақсат", now:"Қазір",
+    sosinfo:"Нақты геолокацияны (картаны түртіңіз немесе «Менің координатам») 112 SMS, Telegram немесе WhatsApp арқылы жіберіңіз.",
+    search:"Орын іздеу", ask:"Сұрақ", red:"Қауіпті", yellow:"Назар аударыңыз", green:"Қауіпсіз", dist:"Қашықтық", time:"Жолда", arr:"Жету",
+    legs:"Учаскелер", factors:"Тәуекел факторлары", measures:"Не істеу керек", nofac:"Тәуекел факторлары анықталмады.", insuff:"Деректер жеткіліксіз",
+    missing:"Жетіспейді", all:"Барлығы", sacred:"Киелі орындар", landmark:"Табиғат", town:"Қалалар", fuel_t:"ЖҚС", water_t:"Су", med_t:"112 / Мед", medical:"Медицина", rescue:"112 / Визит-орталық", rules:"Бару ережелері", route:"Бағыт", src:"Дереккөз",
+    addvia:"+ Аралық нүкте", remvia:"× Нүктені алу", altroute:"Қауіпсіз айналма жол", applyalt:"Айналма жолды таңдау", hours:"Жұмыс уақыты", phone:"Телефон", placescnt:"нысан",
+    translated:"аударма, тексеруді қажет етеді", unverified:"адам тексермеген", close:"Жабу", kmh:"км", hm:(h,m)=>h?`${h} сағ ${m} мин`:`${m} мин`,
+    prepared:"Жіберуге дайын", senttitle:"Геолокация жіберілді", sharegeo:"📲 Геолокациямен бөлісу", openmap:"🗺 Картадан ашу", copy:"📋 Көшіру", sms:"💬 SMS 112", copied:"Көшірілді!", needcoords:"Координаттарды енгізіңіз немесе картаны түртіңіз.",
+    saved:"Бақылау уақыты сақталды", relay:"112-ге жіберу үшін: бағыт және бақылау уақыты", noroute:"Бағыт әлі тексерілген жоқ.",
+    checkin:"Дейін оралу", thinking:"Ойланудамын…", refused:"Базада дерек жоқ", calc:"Есеп", field:"Өріс", openroute:"Бағыт салу", day:"күн",
+    q1:"Күн батқанға дейін үлгеремін бе?", q2:"Ең жақын жанармай құю бекеті қайда?", q3:"Бекет-Ата баруда қандай ережелер бар?", q4:"Бозжыра жұмыс уақыты қандай?",
+    q5:"Сорда батып қалса не істеу керек?", slm_on:"ИИ: ҚОСУЛЫ", slm_off:"ИИ: ӨШІРУЛІ",
+    slm_sub:"Құрылғыда офлайн · ONNX Q4 · телефон/CPU",
+    hello:"Күн батуы, жанармай немесе бару ережелері туралы сұраңыз. Әр жауап база жазбасына немесе есепке сілтеме береді.",
+    data:"деректер", off:"офлайн", stale:"Бағыттағы нақты жағдай пакет деректерінен өзгеше болуы мүмкін.",
+    login_badge:"Жүйеге кіру · 112 / Турист", login_title:"SafeTrip рөлін таңдаңыз",
+    login_sub:"Туристер бағытты тексеріп SOS жібереді. Құтқарушылар барлық SOS ескертулерін көріп, дронмен іздеуді іске қосады.",
+    login_role:"Кіру рөлі", role_tourist:"🧭 Турист", role_rescuer:"🚁 Құтқарушы 112",
+    login_tname:"Аты-жөніңіз", login_tphone:"Телефон / Көлік", login_rname:"Экипаж атауы", login_rcode:"ТЖД ауысым коды",
+    login_rhint:"Демо ауысым коды: 1120. Кірген соң барлық SOS сигналдары мен БПЛА пульті ашылады.",
+    login_enter:"Қолданбаға кіру →", bad_code:"ТЖД коды қате (1120 енгізіңіз).",
+    n_rsos:"SOS дабылдар", n_rdrone:"Дронмен іздеу", sosmaptag:"SOS ескертулері · 112",
+    kpi_new:"Белсенді SOS", kpi_search:"Дрон іздеуде", kpi_found:"ИИ тапқаны", soslist_h:"Туристердің SOS дабылдары",
+    dronemaptag:"БПЛА іздеу аймағы + YOLO + AI", link_sos:"SOS дабылына байлау",
+    person_desc:"Кімді іздейміз (дрон ИИ сипаттамасы)", desc_ph:"Мысалы: қара футболка киген адам",
+    dispatch_drone:"🚁 Дронға сұрау жіберу — іздеуді бастау", drone_matches_h:"Дрон тапқан сәйкестіктер",
+    take_drone:"🚁 Іздеуге алу (дрон)", quick_send:"Дронға →", resolved_btn:"✅ Құтқарылды",
+    st_new:"🔴 ЖАҢА SOS", st_searching:"🚁 ДРОН ІЗДЕУДЕ", st_resolved:"✅ ҚҰТҚАРЫЛДЫ",
+    no_sos:"Белсенді SOS дабылдары жоқ.", no_matches:"Дрон камерасынан сәйкестіктер әлі жоқ.",
+    stop_drone:"⏹ Іздеуді тоқтату", drone_sent_ok:"Сұрау дронға жеткізілді", drone_need_desc:"Адам сипаттамасын енгізіңіз (мысалы: қара футболкадағы адам).",
+    logout:"Шығу", enter_rescuer:"🚁 Құтқарушы ретінде кіру →", enter_tourist:"🧭 Турист ретінде кіру →",
+    sw_to_rescuer:"🚁 Құтқарушы режимі", sw_to_tourist:"🧭 Турист режимі",
+    res_card_title:"Құтқарушы кіруі", res_card_sub:"Барлық SOS ескертулері + дронмен іздеу (ИИ)",
+    tour_card_title:"🧭 Турист кіруі", tour_card_sub:"Бағыт тәуекелін тексеру, жол картасы және SOS жіберу" },
+  en: { sat:"Satellite · roads", depart:"Departure (UTC+5)", drive:"Drivetrain", cond:"Trip conditions", people:"People", cars:"Cars", days:"Days", water:"Water, L",
+    fuel:"Fuel, %", range:"Tank, km", temp:"Temp., °C", wind:"Wind, m/s", rain:"Rain 72 h, mm", cliff:"Camp: distance to cliff, m (optional)",
+    check:"Check the trip", n_trip:"Route", n_places:"Places", n_ask:"Assistant", lat:"Latitude", lon:"Longitude", gps:"📍 My location", fromroute:"🏁 Route end",
+    car:"Vehicle", ret:"Return check-in time", inc:"What happened", mksos:"📍 Send location & SOS", ctx:"Where you are now", here:"I am at", goal:"Target", now:"Now",
+    sosinfo:"Send your exact location (tap map or «My location») via SMS 112, Telegram, WhatsApp, or local alert log.",
+    search:"Search places", ask:"Question", red:"Dangerous", yellow:"Caution", green:"Safe", dist:"Distance", time:"Driving", arr:"Arrival",
+    legs:"Legs", factors:"Risk factors", measures:"What to do", nofac:"No risk factors found.", insuff:"Insufficient data",
+    missing:"Missing", all:"All", sacred:"Sacred", landmark:"Nature", town:"Towns", fuel_t:"Fuel", water_t:"Water", med_t:"112 / Med", medical:"Medical", rescue:"112 / Center", rules:"Visiting rules", route:"Route", src:"Source",
+    addvia:"+ Add stop", remvia:"× Remove stop", altroute:"Safer alternative route", applyalt:"Use detour", hours:"Hours", phone:"Phone", placescnt:"places",
+    translated:"translated, needs review", unverified:"not human-verified", close:"Close", kmh:"km", hm:(h,m)=>h?`${h} h ${m} min`:`${m} min`,
+    prepared:"Prepared for sending", senttitle:"Location dispatched", sharegeo:"📲 Share location", openmap:"🗺 Open in Maps", copy:"📋 Copy", sms:"💬 SMS 112", copied:"Copied!", needcoords:"Enter coordinates or tap the map to set your location.",
+    saved:"Check-in time saved", relay:"For manual relay to 112: route and check-in time", noroute:"No route has been checked yet.",
+    checkin:"Return by", thinking:"Thinking…", refused:"Not in the database", calc:"Calculation", field:"Field", openroute:"Plan route", day:"day",
+    q1:"Will I make it before sunset?", q2:"Where is the nearest gas station?", q3:"What are the visiting rules for Beket-Ata?", q4:"What are the opening hours of Bozzhyra?",
+    q5:"What if stuck in a salt flat?", slm_on:"AI: ON", slm_off:"AI: OFF",
+    slm_sub:"On-device offline · ONNX Q4 · phone/CPU",
+    hello:"Ask about sunset, fuel or visiting rules. Every answer cites a database record or a calculation.",
+    data:"data from", off:"offline", stale:"Real conditions on the route may differ from the data in this package.",
+    login_badge:"Role Access · 112 / Tourist", login_title:"Sign in to SafeTrip",
+    login_sub:"Tourists assess routes and dispatch GPS SOS. Rescuers immediately see active SOS alerts and dispatch AI drone searches.",
+    login_role:"Sign-in role", role_tourist:"🧭 Tourist", role_rescuer:"🚁 Rescuer 112",
+    login_tname:"Your name", login_tphone:"Phone / Vehicle", login_rname:"Callsign / Crew", login_rcode:"112 Shift PIN",
+    login_rhint:"Demo shift PIN: 1120. Opens live SOS dashboard and drone AI dispatch immediately.",
+    login_enter:"Sign in →", bad_code:"Invalid shift PIN (use 1120).",
+    n_rsos:"SOS Alerts", n_rdrone:"Drone Search", sosmaptag:"SOS Warnings · 112",
+    kpi_new:"Active SOS", kpi_search:"Drone Active", kpi_found:"AI Matches", soslist_h:"Tourist Distress Alerts",
+    dronemaptag:"Drone Sector + YOLO + Vision AI", link_sos:"Link to SOS alert",
+    person_desc:"Person description for drone AI", desc_ph:"Example: person in a black t-shirt",
+    dispatch_drone:"🚁 Send task to drone — start search", drone_matches_h:"People spotted by drone",
+    take_drone:"🚁 Search by drone", quick_send:"Send drone →", resolved_btn:"✅ Rescued",
+    st_new:"🔴 NEW SOS", st_searching:"🚁 DRONE SEARCH", st_resolved:"✅ RESCUED",
+    no_sos:"No active SOS alerts.", no_matches:"No drone camera matches recorded yet.",
+    stop_drone:"⏹ Stop search", drone_sent_ok:"Task sent to drone", drone_need_desc:"Enter a person description first.",
+    logout:"Sign out", enter_rescuer:"🚁 Sign in as Rescuer 112 →", enter_tourist:"🧭 Sign in as Tourist →",
+    sw_to_rescuer:"🚁 Rescuer mode", sw_to_tourist:"🧭 Tourist mode",
+    res_card_title:"Rescuer Login", res_card_sub:"Live SOS alerts + AI person search via drone",
+    tour_card_title:"🧭 Tourist Login", tour_card_sub:"Route risk check, road map, AI guide and GPS SOS" }
+};
+const FACTOR_TITLE = {
+  fuel_gap:{ru:"Не хватит топлива",kk:"Жанармай жетпейді",en:"Not enough fuel"}, no_coverage_long:{ru:"Долго без связи",kk:"Ұзақ байланыссыз",en:"Long stretch without coverage"},
+  sor_wet:{ru:"Мокрый солончак",kk:"Ылғалды сор",en:"Wet salt flat"}, after_sunset:{ru:"Прибытие после заката",kk:"Күн батқаннан кейін жету",en:"Arrival after sunset"},
+  heat_water:{ru:"Жара и мало воды",kk:"Ыстық және су аз",en:"Heat and low water"}, single_vehicle_offroad:{ru:"Одна машина на бездорожье",kk:"Жолсызда жалғыз көлік",en:"Single vehicle off-road"},
+  vehicle_mismatch:{ru:"Нужен полный привод",kk:"Толық жетек қажет",en:"4WD required"}, long_drive:{ru:"Слишком долго за рулём",kk:"Рөлде тым ұзақ",en:"Too long at the wheel"},
+  wind_dust:{ru:"Сильный ветер",kk:"Қатты жел",en:"Strong wind"}, cliff_camp:{ru:"Стоянка у обрыва",kk:"Жарқабақ жанындағы аялдама",en:"Camp near a cliff"},
+  permit_required:{ru:"Нужен пропуск",kk:"Рұқсатнама қажет",en:"Permit required"}, sacred_site_rules:{ru:"Сакральный объект",kk:"Киелі орын",en:"Sacred site"}
+};
+
+let lang = "ru", META = null, DRIVE = "4WD", LAST = null, MAP, SOS_MAP, SOS_PIN = null, LAYERS = {}, SHOW_VIA = false;
+let CAR_RAF = null, CAR_MARKERS = [];
+let SESSION = null, USE_SLM = true, RES_SOS_MAP = null, RES_SOS_LAYER = null, DRONE_MAP = null, DRONE_LAYER = null, DRONE_AIR_LAYER = null;
+let DRONE_RAF = null, RESCUE_TIMER = null, RES_ALERTS = [], DRONE_STATE = null;
+const $ = (id) => document.getElementById(id);
+const T = (k) => (L10N[lang][k] ?? L10N.ru[k] ?? k);
+const place = (id) => META.places.find(p => p.id === id);
+const pname = (id) => (place(id) ? place(id).names[lang] : id);
+const esc = (s) => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const nowLocal = () => { const d = new Date(); d.setMinutes(d.getMinutes() - d.getTimezoneOffset()); return d.toISOString().slice(0, 16); };
+
+/* ---------------- navigation ---------------- */
+const SCREENS = ["trip", "places", "sos", "ask"];
+const RESCUER_SCREENS = ["rsos", "rdrone"];
+const ALL_SCREENS = ["trip", "places", "sos", "ask", "rsos", "rdrone"];
+function go(name) {
+  ALL_SCREENS.forEach(s => $("s-" + s).classList.toggle("on", s === name));
+  document.querySelectorAll("#nav button").forEach(b => b.classList.toggle("on", b.dataset.s === name));
+  $("nglide").style.transform = `translateX(${Math.max(0, SCREENS.indexOf(name)) * 100}%)`;
+  if (name === "trip" && MAP) setTimeout(() => MAP.invalidateSize(), 80);
+  if (name === "sos") { renderRelay(); setTimeout(() => { if (SOS_MAP) SOS_MAP.invalidateSize(); }, 90); }
+}
+function goRescuer(name) {
+  ALL_SCREENS.forEach(s => $("s-" + s).classList.toggle("on", s === name));
+  document.querySelectorAll("#rescuerNav button").forEach(b => b.classList.toggle("on", b.dataset.s === name));
+  $("rglide").style.transform = `translateX(${Math.max(0, RESCUER_SCREENS.indexOf(name)) * 100}%)`;
+  if (name === "rsos") {
+    loadRescueSos();
+    setTimeout(() => { if (RES_SOS_MAP) RES_SOS_MAP.invalidateSize(); }, 90);
+  }
+  if (name === "rdrone") {
+    loadDroneState();
+    setTimeout(() => { if (DRONE_MAP) DRONE_MAP.invalidateSize(); }, 90);
+  }
+}
+document.querySelectorAll("#nav button").forEach(b => b.onclick = () => go(b.dataset.s));
+document.querySelectorAll("#rescuerNav button").forEach(b => b.onclick = () => goRescuer(b.dataset.s));
+
+function openSheet(html) { $("sheetbody").innerHTML = html; $("sheet").classList.add("on"); $("veil").classList.add("on"); $("sheet").scrollTop = 0; }
+function closeSheet() { $("sheet").classList.remove("on"); $("veil").classList.remove("on"); }
+$("veil").onclick = closeSheet; $("grab").onclick = closeSheet;
+
+/* ---------------- i18n ---------------- */
+function applyLang() {
+  document.documentElement.lang = lang;
+  document.querySelectorAll("[data-t]").forEach(el => el.textContent = T(el.dataset.t));
+  $("q").placeholder = T("search"); $("qi").placeholder = T("ask");
+  if ($("droneDesc")) $("droneDesc").placeholder = T("desc_ph");
+  document.querySelectorAll("#lang button").forEach(b => b.classList.toggle("on", b.dataset.l === lang));
+  if (META) {
+    if ($("stamp")) $("stamp").textContent = `${T("off")} · ${T("data")} ${META.date} · ${META.places.length} ${T("placescnt")}`;
+    if ($("askDataNote")) $("askDataNote").textContent = `${T("off")} · ${T("data")} ${META.date} · ${T("stale")}`;
+    if ($("slmToggle")) {
+      $("slmToggle").textContent = USE_SLM ? T("slm_on") : T("slm_off");
+      $("slmToggle").classList.toggle("on", USE_SLM);
+    }
+    $("toggleVia").textContent = SHOW_VIA ? T("remvia") : T("addvia");
+    fillSelects(); renderQuick(); renderTypes(); renderPlaces(); renderAsks(); drawMap(); renderRelay();
+    if ($("chat").children.length === 0) botSay(T("hello"));
+    if (SESSION) {
+      $("quickSwitchBtn").textContent = SESSION.role === "rescuer" ? T("sw_to_tourist") : T("sw_to_rescuer");
+      if (SESSION.role === "rescuer") {
+        renderRescueSos();
+        renderDroneState();
+      }
+    }
+  }
+}
+document.querySelectorAll("#lang button").forEach(b => b.onclick = () => { lang = b.dataset.l; applyLang(); if (LAST) renderResult(LAST, false); });
+
+/* ---------------- curved road preview & animated moving cars ---------------- */
+function findPreviewEdges(nodes) {
+  if (!META || !META.edges) return [];
+  const adj = {};
+  META.edges.forEach(e => {
+    (adj[e.from] = adj[e.from] || []).push({ ...e, fwd: e.path });
+    const rev = e.path ? [...e.path].reverse() : [];
+    (adj[e.to] = adj[e.to] || []).push({ ...e, from: e.to, to: e.from, fwd: rev });
+  });
+  const out = [];
+  for (let i = 0; i < nodes.length - 1; i++) {
+    const a = nodes[i], b = nodes[i + 1];
+    if (a === b) continue;
+    const dist = { [a]: 0 }, prev = {}, pq = [[0, a]], seen = new Set();
+    while (pq.length) {
+      pq.sort((x, y) => x[0] - y[0]);
+      const [d, u] = pq.shift();
+      if (u === b) break;
+      if (seen.has(u)) continue;
+      seen.add(u);
+      for (const e of (adj[u] || [])) {
+        const nd = d + e.km;
+        if (dist[e.to] === undefined || nd < dist[e.to]) {
+          dist[e.to] = nd; prev[e.to] = { u, e }; pq.push([nd, e.to]);
+        }
+      }
+    }
+    const leg = [];
+    let cur = b;
+    while (prev[cur]) { leg.push(prev[cur].e); cur = prev[cur].u; }
+    leg.reverse();
+    out.push(...leg);
+  }
+  return out.map(e => ({ from: e.from, to: e.to, km: e.km, surface: e.surface, offroad: e.offroad, path: e.fwd || e.path }));
+}
+
+function makeCarSvg(color) {
+  return `<div class="car-wrap"><svg width="24" height="24" viewBox="0 0 24 24">
+    <path d="M8 2h8l1.5 3.5V19a2 2 0 0 1-2 2h-7a2 2 0 0 1-2-2V5.5L8 2z" fill="${color}" stroke="#FFFFFF" stroke-width="1.8"/>
+    <rect x="8.2" y="6" width="7.6" height="4.2" rx="1" fill="#DBEAFE"/>
+    <rect x="8.5" y="14.5" width="7" height="3" rx="0.8" fill="#93C5FD"/>
+    <circle cx="8.5" cy="3" r="1" fill="#FEF08A"/>
+    <circle cx="15.5" cy="3" r="1" fill="#FEF08A"/>
+  </svg></div>`;
+}
+
+function startCarAnimation(routeEdges) {
+  if (CAR_RAF) { cancelAnimationFrame(CAR_RAF); CAR_RAF = null; }
+  LAYERS.cars.clearLayers();
+  CAR_MARKERS = [];
+  const pts = [];
+  routeEdges.forEach(e => {
+    const seg = (e.path && e.path.length >= 2) ? e.path : (() => {
+      const a = place(e.from), b = place(e.to);
+      return (a && b) ? [[a.lat, a.lon], [b.lat, b.lon]] : [];
+    })();
+    seg.forEach(pt => {
+      if (!pts.length || pts[pts.length - 1][0] !== pt[0] || pts[pts.length - 1][1] !== pt[1]) pts.push(pt);
+    });
+  });
+  if (pts.length < 2) return;
+
+  // Cumulative segment distances for constant-speed driving animation
+  const cum = [0];
+  let total = 0;
+  for (let i = 1; i < pts.length; i++) {
+    total += Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]);
+    cum.push(total);
+  }
+  if (total === 0) return;
+
+  const colors = ["#0F172A", "#1D4ED8"];
+  const offsets = [0.0, 0.5];
+  CAR_MARKERS = colors.map(col => L.marker(pts[0], {
+    icon: L.divIcon({ className: "car-icon", html: makeCarSvg(col), iconSize: [28, 28], iconAnchor: [14, 14] }),
+    zIndexOffset: 900
+  }).addTo(LAYERS.cars));
+
+  const periodMs = 14000;
+  let t0 = null;
+  function tick(ts) {
+    if (!t0) t0 = ts;
+    const baseProgress = ((ts - t0) % periodMs) / periodMs;
+    CAR_MARKERS.forEach((mk, idx) => {
+      const u = (baseProgress + offsets[idx]) % 1.0;
+      const targetD = u * total;
+      let segIdx = 0;
+      while (segIdx < cum.length - 2 && cum[segIdx + 1] < targetD) segIdx++;
+      const segLen = (cum[segIdx + 1] - cum[segIdx]) || 1e-6;
+      const frac = Math.max(0, Math.min(1, (targetD - cum[segIdx]) / segLen));
+      const p1 = pts[segIdx], p2 = pts[segIdx + 1];
+      const lat = p1[0] + (p2[0] - p1[0]) * frac;
+      const lon = p1[1] + (p2[1] - p1[1]) * frac;
+      mk.setLatLng([lat, lon]);
+      const dLat = p2[0] - p1[0], dLon = (p2[1] - p1[1]) * Math.cos(lat * Math.PI / 180);
+      const deg = Math.atan2(dLon, dLat) * 180 / Math.PI;
+      const el = mk.getElement();
+      if (el) {
+        const wrap = el.querySelector(".car-wrap");
+        if (wrap) wrap.style.transform = `rotate(${deg.toFixed(1)}deg)`;
+      }
+    });
+    CAR_RAF = requestAnimationFrame(tick);
+  }
+  CAR_RAF = requestAnimationFrame(tick);
+}
+
+/* ---------------- map ---------------- */
+function initMap() {
+  MAP = L.map("map", { center: [43.85, 52.65], zoom: 7, minZoom: 6, maxZoom: 17, attributionControl: false, zoomControl: false });
+  L.tileLayer("/tiles/{z}/{x}/{y}.jpg?v=2", { minZoom: 6, maxZoom: 17, keepBuffer: 4 }).addTo(MAP);
+  LAYERS.net = L.layerGroup().addTo(MAP);
+  LAYERS.route = L.layerGroup().addTo(MAP);
+  LAYERS.cars = L.layerGroup().addTo(MAP);
+  LAYERS.pins = L.layerGroup().addTo(MAP);
+  MAP.on("zoomend", () => drawPins());
+}
+function drawPins() {
+  if (!META || !LAYERS.pins) return;
+  LAYERS.pins.clearLayers();
+  const z = MAP.getZoom();
+  const activeIds = new Set([$("from").value, $("to").value]);
+  if (SHOW_VIA && $("via").value) activeIds.add($("via").value);
+  (LAST && LAST.edges || []).forEach(e => { activeIds.add(e.from); activeIds.add(e.to); });
+  const CORE = new Set(["aktau", "shetpe", "zhanaozen", "shopan_ata", "beket_ata", "bozzhyra", "tuzbair", "shakpak_ata", "beineu", "fort_shevchenko", "sherkala", "sai_utes"]);
+  META.places.forEach(p => {
+    const sel = activeIds.has(p.id);
+    if (z < 9 && !sel && !CORE.has(p.id)) return;
+    const m = L.circleMarker([p.lat, p.lon], {
+      radius: sel ? 8.5 : (CORE.has(p.id) ? 5.5 : 4.5),
+      fillColor: p.type === "sacred" ? "#1E3A8A" : (p.type === "rescue" || p.type === "medical" ? "#2563EB" : "#0F172A"),
+      color: "#FFFFFF", weight: 2.5, fillOpacity: 1
+    }).addTo(LAYERS.pins);
+    m.bindTooltip(p.names[lang], { direction: "top", offset: [0, -6] });
+    m.on("click", () => { $("to").value = p.id; LAST = null; renderQuick(); drawMap(); });
+  });
+}
+function drawMap(edges) {
+  LAYERS.net.clearLayers(); LAYERS.route.clearLayers();
+  META.edges.forEach(e => {
+    const a = place(e.from), b = place(e.to);
+    if (!a || !b) return;
+    const pts = (e.path && e.path.length >= 2) ? e.path : [[a.lat, a.lon], [b.lat, b.lon]];
+    L.polyline(pts, { color: "#0F172A", weight: 3.2, opacity: .42 }).addTo(LAYERS.net);
+    L.polyline(pts, { color: "#E2E8F0", weight: 1.4, opacity: .85, dashArray: e.offroad ? "4 5" : null }).addTo(LAYERS.net);
+  });
+
+  const activeNodes = SHOW_VIA && $("via").value ? [$("from").value, $("via").value, $("to").value] : [$("from").value, $("to").value];
+  const activeEdges = edges || (LAST && LAST.edges) || findPreviewEdges(activeNodes);
+  const allPts = [];
+  activeEdges.forEach(e => {
+    const a = place(e.from), b = place(e.to);
+    if (!a || !b) return;
+    const segPts = (e.path && e.path.length >= 2) ? e.path : [[a.lat, a.lon], [b.lat, b.lon]];
+    allPts.push(...segPts);
+    // Real highway layered stroke: dark-navy asphalt shoulder -> royal-blue lane -> dashed centerline
+    L.polyline(segPts, { color: "#0F172A", weight: 10, opacity: .95, lineCap: "round" }).addTo(LAYERS.route);
+    const lane = L.polyline(segPts, {
+      color: e.offroad ? "#1E3A8A" : "#2563EB",
+      weight: 6, opacity: 1, lineCap: "round",
+      dashArray: e.offroad ? "10 6" : null,
+    }).addTo(LAYERS.route);
+    L.polyline(segPts, { color: "#DBEAFE", weight: 1.8, opacity: .9, dashArray: "7 9" }).addTo(LAYERS.route);
+    lane.bindTooltip(`${pname(e.from)} → ${pname(e.to)}: ${e.km} ${T("kmh")} (${e.surface})`, { sticky: true });
+  });
+  drawPins();
+  startCarAnimation(activeEdges);
+  if (allPts.length) MAP.flyToBounds(allPts, { padding: [30, 30], maxZoom: 9, duration: .7 });
+}
+
+/* ---------------- planner ---------------- */
+function fillSelects() {
+  const keep = { from: $("from").value || "aktau", via: $("via").value || "shetpe", to: $("to").value || "bozzhyra", cn: $("cnode").value || "aktau", ct: $("ctarget").value || "shetpe" };
+  const opts = META.places.map(p => `<option value="${p.id}">${esc(p.names[lang])}</option>`).join("");
+  [["from", keep.from], ["via", keep.via], ["to", keep.to], ["cnode", keep.cn], ["ctarget", keep.ct]].forEach(([id, v]) => { $(id).innerHTML = opts; $(id).value = v; });
+}
+const QUICK = [["aktau", "bozzhyra"], ["aktau", "beket_ata"], ["aktau", "tuzbair"], ["aktau", "shakpak_ata"], ["aktau", "zhanaozen"]];
+function renderQuick() {
+  $("quick").innerHTML = QUICK.map(([a, b]) => `<button class="chip ${$("from").value === a && $("to").value === b && !SHOW_VIA ? "on" : ""}" data-a="${a}" data-b="${b}">${esc(pname(a))} → ${esc(pname(b))}</button>`).join("");
+  $("quick").querySelectorAll(".chip").forEach(c => c.onclick = () => { SHOW_VIA = false; $("viaRow").style.display = "none"; $("toggleVia").textContent = T("addvia"); $("from").value = c.dataset.a; $("to").value = c.dataset.b; LAST = null; renderQuick(); drawMap(); });
+}
+["from", "via", "to"].forEach(id => $(id).onchange = () => { LAST = null; renderQuick(); drawMap(); });
+$("toggleVia").onclick = () => {
+  SHOW_VIA = !SHOW_VIA;
+  $("viaRow").style.display = SHOW_VIA ? "flex" : "none";
+  $("toggleVia").textContent = SHOW_VIA ? T("remvia") : T("addvia");
+  LAST = null;
+  drawMap();
+};
+$("swap").onclick = () => { const f = $("from").value; $("from").value = $("to").value; $("to").value = f; LAST = null; renderQuick(); drawMap(); };
+function setDrive(v) { DRIVE = v; document.querySelectorAll("#drive button").forEach(b => b.classList.toggle("on", b.dataset.v === v)); $("drive").querySelector(".glide").style.transform = `translateX(${v === "4WD" ? 0 : 100}%)`; }
+document.querySelectorAll("#drive button").forEach(b => b.onclick = () => setDrive(b.dataset.v));
+$("more").onclick = () => { $("more").classList.toggle("on"); $("fold").classList.toggle("on"); };
+$("ctxbtn").onclick = () => { $("ctxbtn").classList.toggle("on"); $("ctxfold").classList.toggle("on"); };
+
+async function check() {
+  const nodes = SHOW_VIA && $("via").value && $("via").value !== $("from").value && $("via").value !== $("to").value
+    ? [$("from").value, $("via").value, $("to").value]
+    : [$("from").value, $("to").value];
+  if (nodes[0] === nodes[nodes.length - 1]) return;
+  $("check").classList.add("busy");
+  const body = {
+    nodes, start_at: $("start").value + ":00+05:00", drive: DRIVE,
+    full_range_km: +$("range").value, fuel_pct: +$("fuel").value, vehicles: +$("cars").value, people: +$("people").value,
+    water_l: +$("water").value, days: +$("days").value, temp_c: +$("temp").value, gust_m_s: +$("wind").value, rain_72h_mm: +$("rain").value,
+    cliff_dist_m: $("cliff").value === "" ? null : +$("cliff").value,
+  };
+  const res = await (await fetch("/api/assess", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) })).json();
+  $("check").classList.remove("busy");
+  LAST = res;
+  if (res.status === "ok") drawMap(res.edges);
+  renderResult(res, true);
+}
+$("check").onclick = check;
+
+function fmtEv(ev) { return Object.entries(ev).map(([k, v]) => `<i>${esc(k)}: ${esc(v)}</i>`).join(""); }
+function renderResult(r, open) {
+  if (r.status !== "ok") {
+    const html = `<div class="verdict"><span class="tag">${T("insuff")}</span><p style="margin-top:10px;font-size:14px">${T("missing")}: ${esc((r.missing || []).join(", "))}</p></div>`;
+    return open ? openSheet(html) : ($("sheet").classList.contains("on") && openSheet(html));
+  }
+  const mins = r.segments.reduce((s, x) => s + x.drive_min, 0), km = r.segments.reduce((s, x) => s + x.distance_km, 0);
+  const arr = r.arrivals.length ? r.arrivals[r.arrivals.length - 1].at.slice(11, 16) : "—";
+  const legs = r.segments.map(s => { const [a, b] = s.id.split("-"); return `<div class="leg"><span>${esc(pname(a))} → ${esc(pname(b))}</span><span>${s.distance_km} ${T("kmh")} · ${T("hm")(Math.floor(s.drive_min / 60), s.drive_min % 60)}</span></div>`; }).join("");
+  const facs = r.factors.length ? r.factors.map((f, i) => `
+      <div class="fac ${["fuel_gap", "sor_wet", "vehicle_mismatch"].includes(f.code) ? "red" : ""}" style="animation-delay:${i * .06}s">
+        <div class="t">${esc(FACTOR_TITLE[f.code][lang])}</div><p>${esc(f.text[lang])}</p>
+        <div class="ev"><i>${esc(f.segment)}</i><i>${T("day")} ${f.day}</i>${fmtEv(f.evidence)}</div></div>`).join("") : `<p style="font-size:14px">${T("nofac")}</p>`;
+  const mits = r.mitigations.map((m, i) => `<div class="mit" style="animation-delay:${i * .05}s">${esc(m.text[lang])}</div>`).join("");
+  const alt = r.safe_alternative;
+  const altHtml = alt ? `<h3>${T("altroute")}</h3>
+    <div class="fac" style="border-color:var(--navy-2);background:var(--tint)">
+      <div class="prow"><span class="t">${alt.nodes.map(pname).map(esc).join(" → ")}</span><span class="tag">${T(alt.risk)}</span></div>
+      <p>${alt.distance_km} ${T("kmh")} · ${T("hm")(Math.floor(alt.drive_min / 60), alt.drive_min % 60)}</p>
+      <div style="margin-top:10px"><button class="ghost solid" id="useAlt">${T("applyalt")}</button></div>
+    </div>` : "";
+  const html = `
+    <div class="verdict ${r.risk}"><span class="tag">${T(r.risk)}</span>
+      <div class="stats"><div class="stat"><small>${T("dist")}</small><span>${km.toFixed(1)} ${T("kmh")}</span></div>
+      <div class="stat"><small>${T("time")}</small><span>${T("hm")(Math.floor(mins / 60), mins % 60)}</span></div>
+      <div class="stat"><small>${T("arr")}</small><span>${arr}</span></div></div></div>
+    ${altHtml}
+    <h3>${T("legs")}</h3>${legs}
+    <h3>${T("factors")}</h3>${facs}
+    ${mits ? `<h3>${T("measures")}</h3>${mits}` : ""}
+    <p class="note">${esc(r.disclaimer[lang])}<br>${T("data")} ${META.date}</p>`;
+  if (open || $("sheet").classList.contains("on")) {
+    openSheet(html);
+    if (alt && $("useAlt")) {
+      $("useAlt").onclick = () => {
+        closeSheet();
+        drawMap(alt.edges);
+        const viaNode = alt.nodes.find(n => n === "senek" || n === "sai_utes");
+        if (viaNode) {
+          SHOW_VIA = true; $("viaRow").style.display = "flex"; $("toggleVia").textContent = T("remvia"); $("via").value = viaNode;
+        }
+      };
+    }
+  }
+}
+
+/* ---------------- places ---------------- */
+let PTYPE = "all";
+const FILTER_CHIPS = [["all", "all"], ["sacred", "sacred"], ["landmark", "landmark"], ["town", "town"], ["fuel", "fuel_t"], ["water", "water_t"], ["med", "med_t"]];
+function renderTypes() {
+  $("ptypes").innerHTML = FILTER_CHIPS.map(([t, lk]) => `<button class="chip ${PTYPE === t ? "on" : ""}" data-t="${t}">${T(lk)}</button>`).join("");
+  $("ptypes").querySelectorAll(".chip").forEach(c => c.onclick = () => { PTYPE = c.dataset.t; renderTypes(); renderPlaces(); });
+}
+function renderPlaces() {
+  const q = $("q").value.trim().toLowerCase();
+  const list = META.places.filter(p => {
+    const svc = p.services || {};
+    const typeOk = PTYPE === "all" || p.type === PTYPE || (PTYPE === "fuel" && svc.fuel) || (PTYPE === "water" && svc.water) || (PTYPE === "med" && (p.type === "medical" || p.type === "rescue" || svc.medical || svc.rescue));
+    return typeOk && (!q || (p.names[lang] + " " + p.fields.description[lang]).toLowerCase().includes(q));
+  });
+  $("plist").innerHTML = list.map((p, i) => `
+    <div class="pcard" style="animation-delay:${Math.min(i, 10) * .04}s" data-id="${p.id}">
+      <div class="prow"><span class="pname">${esc(p.names[lang])}</span><span class="badge">${T(p.type)}</span></div>
+      <p class="pdesc">${esc(p.fields.description[lang])}</p>
+      ${p.fields.rules ? `<div class="rules">${esc(p.fields.rules[lang])}</div>` : ""}
+      ${p.fields.hours ? `<div class="pdesc" style="font-size:12px"><b>${T("hours")}:</b> ${esc(p.fields.hours[lang])}</div>` : ""}
+      ${p.fields.phone ? `<div class="pdesc" style="font-size:12px"><b>${T("phone")}:</b> ${esc(p.fields.phone[lang])}</div>` : ""}
+      <div class="prow" style="margin-top:12px"><span style="font-size:11px;color:var(--muted)">${p.lat.toFixed(3)}, ${p.lon.toFixed(3)}</span><button class="ghost" data-go="${p.id}">${T("openroute")} →</button></div>
+    </div>`).join("");
+  $("plist").querySelectorAll("[data-go]").forEach(b => b.onclick = () => { SHOW_VIA = false; $("viaRow").style.display = "none"; $("toggleVia").textContent = T("addvia"); $("from").value = "aktau"; $("to").value = b.dataset.go; LAST = null; renderQuick(); drawMap(); go("trip"); });
+}
+$("q").oninput = renderPlaces;
+
+/* ---------------- SOS + GEOLOCATION MAP & SENDER ---------------- */
+function initSosMap() {
+  SOS_MAP = L.map("sosMap", { center: [43.6532, 51.1975], zoom: 8, minZoom: 6, maxZoom: 17, attributionControl: false, zoomControl: false });
+  L.tileLayer("/tiles/{z}/{x}/{y}.jpg?v=2", { minZoom: 6, maxZoom: 17, keepBuffer: 4 }).addTo(SOS_MAP);
+  SOS_MAP.on("click", (ev) => setSosCoords(ev.latlng.lat, ev.latlng.lng));
+}
+function setSosCoords(lat, lon) {
+  $("lat").value = Number(lat).toFixed(5);
+  $("lon").value = Number(lon).toFixed(5);
+  if (SOS_MAP) {
+    if (SOS_PIN) SOS_PIN.setLatLng([lat, lon]);
+    else SOS_PIN = L.marker([lat, lon], { icon: L.divIcon({ className: "car-icon", html: `<div class="sos-pin-pulse"></div>`, iconSize: [18, 18], iconAnchor: [9, 9] }) }).addTo(SOS_MAP);
+    SOS_MAP.flyTo([lat, lon], Math.max(SOS_MAP.getZoom(), 9), { duration: .5 });
+  }
+}
+function renderRelay() {
+  if (!LAST || LAST.status !== "ok") { $("relay").textContent = T("noroute"); return; }
+  const t = LAST.trip, ret = $("ret").value;
+  $("relay").innerHTML = `${T("relay")}:<br>${t.nodes.map(pname).map(esc).join(" → ")} · ${t.start_at.slice(0, 16).replace("T", " ")}${ret ? `<br>${T("checkin")}: ${ret.replace("T", " ")}` : ""}`;
+}
+$("ret").onchange = renderRelay;
+$("lat").onchange = () => { if ($("lat").value && $("lon").value) setSosCoords(+$("lat").value, +$("lon").value); };
+$("lon").onchange = () => { if ($("lat").value && $("lon").value) setSosCoords(+$("lat").value, +$("lon").value); };
+$("gps").onclick = async () => {
+  const fallback = async () => {
+    const r = await (await fetch("/api/locate")).json();
+    setSosCoords(r.lat, r.lon);
+  };
+  if (navigator.geolocation) {
+    navigator.geolocation.getCurrentPosition(
+      p => setSosCoords(p.coords.latitude, p.coords.longitude),
+      () => fallback(),
+      { enableHighAccuracy: true, timeout: 3500 }
+    );
+  } else {
+    await fallback();
+  }
+};
+$("fromroute").onclick = () => {
+  const p = place(LAST && LAST.status === "ok" ? LAST.trip.nodes.slice(-1)[0] : $("to").value);
+  if (p) setSosCoords(p.lat, p.lon);
+};
+$("mk").onclick = async () => {
+  const lat = $("lat").value === "" ? null : +$("lat").value, lon = $("lon").value === "" ? null : +$("lon").value;
+  const body = { lat, lon, people: +$("sp").value, vehicle: $("sv").value, water_l: +$("sw").value, incident: $("inc").value, return_deadline: $("ret").value ? $("ret").value + ":00" : null };
+  const r = await (await fetch("/api/sos/send", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) })).json();
+  if (!r.ready) { $("sosout").innerHTML = `<div class="warn">${T("needcoords")}</div>`; return; }
+  if (body.return_deadline) localStorage.setItem("checkin", body.return_deadline);
+  const shareText = `${r.text}\n${r.maps_url}`;
+  const tgUrl = `https://t.me/share/url?url=${encodeURIComponent(r.maps_url)}&text=${encodeURIComponent(r.text)}`;
+  const waUrl = `https://wa.me/?text=${encodeURIComponent(shareText)}`;
+  $("sosout").innerHTML = `
+    <div class="sent-card">
+      <div class="sent-head">
+        <span>✓ ${T("senttitle")} (#${r.dispatch_id})</span>
+        <span>${r.neon_saved ? "DB ✓" : "Local ✓"}</span>
+      </div>
+      <div style="font-size:13px;font-weight:700"><a href="${esc(r.maps_url)}" target="_blank" style="color:var(--navy-2)">${lat.toFixed(5)}, ${lon.toFixed(5)} · ${T("openmap")}</a></div>
+      <div class="sms">
+        <div style="font-family:inherit;font-size:12px;color:#BFDBFE">${T("prepared")} · ${r.length}/160</div>
+        <div class="bar"><i style="width:${r.length / 160 * 100}%"></i></div>
+        <div id="smstext">${esc(r.text)}</div>
+      </div>
+      ${body.return_deadline ? `<p style="font-size:12px;margin-top:8px;font-weight:700">${T("saved")}: ${esc($("ret").value.replace("T", " "))}</p>` : ""}
+      <button class="cta" id="shareGeo" style="margin-top:10px;padding:11px;font-size:14px">${T("sharegeo")}</button>
+      <div class="g2" style="margin-top:8px">
+        <a class="ghost solid" href="sms:112?body=${encodeURIComponent(shareText)}">${T("sms")}</a>
+        <button class="ghost" id="cp">${T("copy")}</button>
+      </div>
+      <div class="g2" style="margin-top:8px">
+        <a class="ghost" target="_blank" href="${tgUrl}">✈️ Telegram</a>
+        <a class="ghost" target="_blank" href="${waUrl}">🟢 WhatsApp</a>
+      </div>
+    </div>`;
+  $("cp").onclick = () => { navigator.clipboard.writeText(shareText); $("cp").textContent = T("copied"); };
+  $("shareGeo").onclick = async () => {
+    if (navigator.share) {
+      try { await navigator.share({ title: "SafeTrip SOS", text: r.text, url: r.maps_url }); return; } catch {}
+    }
+    navigator.clipboard.writeText(shareText);
+    $("shareGeo").textContent = T("copied");
+  };
+  renderRelay();
+};
+
+/* ---------------- assistant ---------------- */
+function renderAsks() {
+  $("asks").innerHTML = ["q1", "q2", "q3", "q4", "q5"].map(k => `<button class="chip" data-q="${k}">${T(k)}</button>`).join("");
+  $("asks").querySelectorAll(".chip").forEach(c => c.onclick = () => { $("qi").value = T(c.dataset.q); sendAsk(); });
+}
+$("slmToggle").onclick = () => {
+  USE_SLM = !USE_SLM;
+  $("slmToggle").textContent = USE_SLM ? T("slm_on") : T("slm_off");
+  $("slmToggle").classList.toggle("on", USE_SLM);
+};
+async function updateSlmStatus() {
+  try {
+    const s = await (await fetch("/api/slm/status")).json();
+    if ($("slmTitle") && s.name) $("slmTitle").textContent = `🧠 ${s.name}`;
+    if ($("slmSub")) {
+      const stateTxt = s.loaded ? "в памяти" : (s.available ? "готов офлайн" : "нет весов");
+      $("slmSub").textContent = `${T("slm_sub")} · ${s.size_mb || 328} МБ · ${stateTxt}`;
+    }
+  } catch {}
+}
+function botSay(text, cites, abstained, slm) {
+  const d = document.createElement("div"); d.className = "msg bot";
+  const slmHtml = slm && slm.used && slm.tip
+    ? `<div class="slmtip"><b>🧠 ${esc(slm.model || "Gemma-3-270M")} · ${slm.latency_ms} мс · офлайн</b><div>${esc(slm.tip)}</div></div>`
+    : "";
+  d.innerHTML = `${esc(text)}${slmHtml}${abstained ? `<div class="cites"><span class="badge">${T("refused")}</span></div>` : ""}${cites && cites.length ? `<div class="cites">${cites.map(c => `<button class="cite" data-ref="${esc(c)}">${esc(c)}</button>`).join("")}</div>` : ""}`;
+  $("chat").appendChild(d); d.querySelectorAll(".cite").forEach(b => b.onclick = () => openSource(b.dataset.ref));
+  $("s-ask").scrollTo({ top: $("s-ask").scrollHeight, behavior: "smooth" });
+}
+async function sendAsk() {
+  const q = $("qi").value.trim(); if (!q) return; $("qi").value = "";
+  const me = document.createElement("div"); me.className = "msg me"; me.textContent = q; $("chat").appendChild(me);
+  const ty = document.createElement("div"); ty.className = "msg bot"; ty.innerHTML = `<div class="typing"><i></i><i></i><i></i></div>`; $("chat").appendChild(ty);
+  $("s-ask").scrollTo({ top: $("s-ask").scrollHeight, behavior: "smooth" });
+  const body = { lang, question: q, node: $("cnode").value, target: $("ctarget").value, now: ($("cnow").value || nowLocal()) + ":00", use_slm: USE_SLM };
+  const r = await (await fetch("/api/ask", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) })).json();
+  ty.remove(); botSay(r.answer, r.citations, r.abstained, r.slm);
+}
+$("send").onclick = sendAsk;
+$("qi").addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); sendAsk(); } });
+
+async function openSource(ref) {
+  const res = await fetch(`/api/source?ref=${encodeURIComponent(ref)}&lang=${lang}`);
+  if (!res.ok) return;
+  const s = await res.json();
+  if (s.kind === "kb") {
+    openSheet(`<h3 style="margin-top:0">${T("src")}</h3><div class="pcard" style="margin:0"><div class="prow"><span class="pname">${esc(s.title)}</span><span class="badge">${T("field")}: ${esc(s.field)}</span></div>
+      <div class="rules" style="margin-top:12px">${esc(s.text)}</div>
+      <p class="note" style="margin-top:12px">${esc(s.source || "")} · ${esc(s.source_date || "")}<br>${s.translated ? T("translated") + " · " : ""}${s.verified ? "" : T("unverified")}</p></div>
+      <p class="note" style="border:0;padding:0"><code>${esc(s.ref)}</code></p>`);
+  } else {
+    const rows = Object.entries(s.data).map(([k, v]) => `<tr><td>${esc(k)}</td><td>${esc(Array.isArray(v) ? v.map(x => typeof x === "object" ? JSON.stringify(x) : x).join(", ") : v)}</td></tr>`).join("");
+    openSheet(`<h3 style="margin-top:0">${T("calc")}</h3><table class="kv">${rows}</table><p class="note" style="border:0;padding:0"><code>${esc(s.ref)}</code></p>`);
+  }
+}
+
+/* ---------------- dual login, rescuer SOS feed & drone AI dispatch ---------------- */
+const DRONE_PRESETS = [
+  "человек в черной футболке",
+  "человек в красной куртке",
+  "человек в синей куртке",
+  "человек в белой кофте",
+  "турист с рюкзаком"
+];
+
+function showAuthGate() {
+  SESSION = null;
+  sessionStorage.removeItem("st_session");
+  if (RESCUE_TIMER) { clearInterval(RESCUE_TIMER); RESCUE_TIMER = null; }
+  stopDroneAnimation();
+  $("roleBar").classList.add("hidden");
+  $("authGate").classList.add("on");
+  $("authErr").classList.add("hidden");
+}
+$("logoutBtn").onclick = showAuthGate;
+
+function applySession(sess) {
+  SESSION = sess;
+  sessionStorage.setItem("st_session", JSON.stringify(sess));
+  $("authGate").classList.remove("on");
+  $("roleBar").classList.remove("hidden");
+
+  const isRescuer = sess.role === "rescuer";
+  $("roleWho").textContent = (isRescuer ? "🚁 " : "🧭 ") + sess.name;
+  $("quickSwitchBtn").textContent = isRescuer ? T("sw_to_tourist") : T("sw_to_rescuer");
+  $("nav").classList.toggle("hidden", isRescuer);
+  $("rescuerNav").classList.toggle("hidden", !isRescuer);
+  if (RESCUE_TIMER) { clearInterval(RESCUE_TIMER); RESCUE_TIMER = null; }
+
+  if (isRescuer) {
+    goRescuer("rsos");
+    loadDroneState();
+    RESCUE_TIMER = setInterval(() => {
+      if (SESSION && SESSION.role === "rescuer") {
+        loadRescueSos();
+        loadDroneState();
+      }
+    }, 4000);
+  } else {
+    stopDroneAnimation();
+    go("trip");
+  }
+}
+
+async function loginAs(role) {
+  $("authErr").classList.add("hidden");
+  const payload = role === "rescuer"
+    ? { role: "rescuer", name: $("authRescuerName").value.trim(), code: $("authRescuerCode").value.trim() }
+    : { role: "tourist", name: $("authTouristName").value.trim(), code: "" };
+  const r = await (await fetch("/api/auth/login", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(payload)
+  })).json();
+  if (!r.ok) {
+    $("authErr").textContent = T("bad_code");
+    $("authErr").classList.remove("hidden");
+    return;
+  }
+  applySession({ role: r.role, name: r.name });
+}
+$("btnLoginRescuer").onclick = () => loginAs("rescuer");
+$("btnLoginTourist").onclick = () => loginAs("tourist");
+$("quickSwitchBtn").onclick = () => loginAs(SESSION && SESSION.role === "rescuer" ? "tourist" : "rescuer");
+
+function initResSosMap() {
+  RES_SOS_MAP = L.map("resSosMap", { center: [43.80, 52.85], zoom: 7, minZoom: 6, maxZoom: 17, attributionControl: false, zoomControl: false });
+  L.tileLayer("/tiles/{z}/{x}/{y}.jpg?v=2", { minZoom: 6, maxZoom: 17, keepBuffer: 4 }).addTo(RES_SOS_MAP);
+  RES_SOS_LAYER = L.layerGroup().addTo(RES_SOS_MAP);
+}
+
+function initDroneMap() {
+  DRONE_MAP = L.map("droneMap", { center: [43.4150, 54.0700], zoom: 11, minZoom: 6, maxZoom: 17, attributionControl: false, zoomControl: false });
+  L.tileLayer("/tiles/{z}/{x}/{y}.jpg?v=2", { minZoom: 6, maxZoom: 17, keepBuffer: 4 }).addTo(DRONE_MAP);
+  DRONE_LAYER = L.layerGroup().addTo(DRONE_MAP);
+  DRONE_AIR_LAYER = L.layerGroup().addTo(DRONE_MAP);
+  DRONE_MAP.on("click", (ev) => {
+    $("droneLat").value = Number(ev.latlng.lat).toFixed(5);
+    $("droneLon").value = Number(ev.latlng.lng).toFixed(5);
+    renderDroneMapOnly();
+  });
+}
+
+function extractClothingHint(text) {
+  const m = String(text || "").match(/в\s+[а-яёa-z]+\s+(футбол[а-яё]+|курт[а-яё]+|кофт[а-яё]+|одежд[а-яё]+|шапк[а-яё]+)/i);
+  return m ? `человек ${m[0].toLowerCase()}` : "";
+}
+
+function renderRescueSos() {
+  const alerts = RES_ALERTS || [];
+  const activeNew = alerts.filter(a => a.status === "new").length;
+  const activeSearch = alerts.filter(a => a.status === "searching").length;
+  $("kpiNew").textContent = activeNew;
+  $("kpiSearch").textContent = activeSearch;
+
+  if (RES_SOS_LAYER && RES_SOS_MAP) {
+    RES_SOS_LAYER.clearLayers();
+    const pts = [];
+    alerts.filter(a => a.status !== "resolved").forEach(a => {
+      pts.push([a.lat, a.lon]);
+      const cls = a.status === "searching" ? "sos-pin-blue" : "sos-pin-pulse";
+      const m = L.marker([a.lat, a.lon], {
+        icon: L.divIcon({ className: "car-icon", html: `<div class="${cls}"></div>`, iconSize: [18, 18], iconAnchor: [9, 9] })
+      }).addTo(RES_SOS_LAYER);
+      m.bindTooltip(`#${a.id}: ${a.incident.slice(0, 48)}`, { direction: "top", offset: [0, -8] });
+      m.on("click", () => takeSosToDrone(a.id));
+    });
+    if (pts.length) RES_SOS_MAP.fitBounds(pts, { padding: [30, 30], maxZoom: 10 });
+  }
+
+  const prevSel = $("droneSosSelect").value;
+  $("droneSosSelect").innerHTML = `<option value="">— Без привязки (ручные координаты) —</option>` +
+    alerts.filter(a => a.status !== "resolved").map(a => `<option value="${a.id}">#${a.id} · ${esc(a.incident.slice(0, 52))}</option>`).join("");
+  if (prevSel && [...$("droneSosSelect").options].some(o => o.value === prevSel)) $("droneSosSelect").value = prevSel;
+
+  if (!alerts.length) {
+    $("resSosList").innerHTML = `<div class="pcard" style="margin:0"><p class="pdesc">${T("no_sos")}</p></div>`;
+    return;
+  }
+
+  $("resSosList").innerHTML = alerts.map(a => {
+    const st = a.status === "resolved" ? "resolved" : (a.status === "searching" ? "searching" : "new");
+    const stLbl = st === "resolved" ? T("st_resolved") : (st === "searching" ? T("st_searching") : T("st_new"));
+    const hint = esc(a.search_query || extractClothingHint(a.incident) || "человек в черной футболке");
+    return `
+      <div class="soscard ${st}">
+        <div class="sostop">
+          <span class="sosbadge ${st}">#${a.id} · ${stLbl}</span>
+          <span style="font-size:11px;font-weight:700;color:var(--muted)">${esc(String(a.created_at || "").slice(0, 16).replace("T", " "))}</span>
+        </div>
+        <div class="sosinc">${esc(a.incident)}</div>
+        <div class="ev">
+          <i>👥 ${a.people}</i>
+          <i>🚙 ${esc(a.vehicle)}</i>
+          <i>💧 ${a.water_l} л</i>
+          ${a.return_deadline ? `<i>⏰ ${esc(String(a.return_deadline).slice(0, 16).replace("T", " "))}</i>` : ""}
+          ${a.search_query ? `<i style="background:#DBEAFE;border-color:#2563EB">🚁 «${esc(a.search_query)}»</i>` : ""}
+        </div>
+        <div style="margin-top:8px;font-size:12px;font-weight:700">
+          <a href="${esc(a.maps_url)}" target="_blank" style="color:var(--navy-2)">📍 ${Number(a.lat).toFixed(5)}, ${Number(a.lon).toFixed(5)} · ${T("openmap")}</a>
+        </div>
+        ${st !== "resolved" ? `
+          <div class="sosquick">
+            <input class="field" data-qinput="${a.id}" value="${hint}" placeholder="${esc(T("desc_ph"))}" />
+            <button data-qsend="${a.id}">${T("quick_send")}</button>
+          </div>
+          <div class="g2" style="margin-top:8px">
+            <button class="ghost solid" data-take="${a.id}">${T("take_drone")}</button>
+            <button class="ghost" data-resolve="${a.id}">${T("resolved_btn")}</button>
+          </div>
+        ` : ""}
+      </div>`;
+  }).join("");
+
+  $("resSosList").querySelectorAll("[data-take]").forEach(b => b.onclick = () => takeSosToDrone(+b.dataset.take));
+  $("resSosList").querySelectorAll("[data-resolve]").forEach(b => b.onclick = () => markSosResolved(+b.dataset.resolve));
+  $("resSosList").querySelectorAll("[data-qsend]").forEach(b => b.onclick = async () => {
+    const id = +b.dataset.qsend;
+    const inp = $("resSosList").querySelector(`[data-qinput="${id}"]`);
+    const desc = inp ? inp.value.trim() : "";
+    if (!desc) return;
+    const al = RES_ALERTS.find(x => x.id === id);
+    await dispatchMissionPayload({
+      description: desc,
+      sos_id: id,
+      target_lat: al ? al.lat : 43.4150,
+      target_lon: al ? al.lon : 54.0700,
+      rescuer: SESSION ? SESSION.name : "ДЧС-112"
+    });
+    goRescuer("rdrone");
+  });
+}
+
+async function loadRescueSos() {
+  try {
+    const r = await (await fetch("/api/rescue/sos")).json();
+    if (r.ok) { RES_ALERTS = r.alerts || []; renderRescueSos(); }
+  } catch {}
+}
+$("refreshSosBtn").onclick = loadRescueSos;
+
+function takeSosToDrone(sosId) {
+  const a = RES_ALERTS.find(x => x.id === sosId);
+  goRescuer("rdrone");
+  if (!a) return;
+  $("droneSosSelect").value = String(a.id);
+  $("droneLat").value = Number(a.lat).toFixed(5);
+  $("droneLon").value = Number(a.lon).toFixed(5);
+  const hint = a.search_query || extractClothingHint(a.incident);
+  if (hint) $("droneDesc").value = hint;
+  renderDroneMapOnly();
+  $("droneDesc").focus();
+}
+
+async function markSosResolved(sosId) {
+  await fetch(`/api/rescue/sos/${sosId}`, {
+    method: "PATCH",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ status: "resolved", assigned_rescuer: SESSION ? SESSION.name : "ДЧС-112" })
+  });
+  await loadRescueSos();
+}
+
+function makeDroneSvg() {
+  return `<div class="drone-wrap"><svg width="32" height="32" viewBox="0 0 32 32">
+    <line x1="6" y1="6" x2="26" y2="26" stroke="#0F172A" stroke-width="3.2" stroke-linecap="round"/>
+    <line x1="26" y1="6" x2="6" y2="26" stroke="#0F172A" stroke-width="3.2" stroke-linecap="round"/>
+    <circle cx="6" cy="6" r="5" fill="#2563EB" fill-opacity=".35" stroke="#FFFFFF" stroke-width="1.8"/>
+    <circle cx="26" cy="6" r="5" fill="#2563EB" fill-opacity=".35" stroke="#FFFFFF" stroke-width="1.8"/>
+    <circle cx="6" cy="26" r="5" fill="#2563EB" fill-opacity=".35" stroke="#FFFFFF" stroke-width="1.8"/>
+    <circle cx="26" cy="26" r="5" fill="#2563EB" fill-opacity=".35" stroke="#FFFFFF" stroke-width="1.8"/>
+    <rect x="12" y="11" width="8" height="10" rx="3" fill="#0F172A" stroke="#FFFFFF" stroke-width="1.8"/>
+    <circle cx="16" cy="14" r="2" fill="#38BDF8"/>
+  </svg></div>`;
+}
+
+function stopDroneAnimation() {
+  if (DRONE_RAF) { cancelAnimationFrame(DRONE_RAF); DRONE_RAF = null; }
+  if (DRONE_AIR_LAYER) DRONE_AIR_LAYER.clearLayers();
+}
+
+function startDroneAnimation(centerLat, centerLon) {
+  stopDroneAnimation();
+  if (!DRONE_AIR_LAYER || !DRONE_MAP) return;
+  const rLat = 0.0055, rLon = 0.0085;
+  const mk = L.marker([centerLat, centerLon], {
+    icon: L.divIcon({ className: "car-icon", html: makeDroneSvg(), iconSize: [34, 34], iconAnchor: [17, 17] }),
+    zIndexOffset: 950
+  }).addTo(DRONE_AIR_LAYER);
+  let t0 = null;
+  function tick(ts) {
+    if (!t0) t0 = ts;
+    const ang = ((ts - t0) / 1000) * 1.15;
+    const lat = centerLat + Math.sin(ang) * rLat * 0.72;
+    const lon = centerLon + Math.cos(ang * 0.8) * rLon * 0.85;
+    mk.setLatLng([lat, lon]);
+    DRONE_RAF = requestAnimationFrame(tick);
+  }
+  DRONE_RAF = requestAnimationFrame(tick);
+}
+
+function renderDroneMapOnly() {
+  if (!DRONE_MAP || !DRONE_LAYER) return;
+  DRONE_LAYER.clearLayers();
+  const active = DRONE_STATE && DRONE_STATE.active_mission;
+  const isSearching = active && active.status === "searching";
+  const lat = parseFloat($("droneLat").value) || (active && active.target_lat) || 43.4150;
+  const lon = parseFloat($("droneLon").value) || (active && active.target_lon) || 54.0700;
+
+  L.circle([lat, lon], {
+    radius: 750, color: isSearching ? "#2563EB" : "#0F172A", weight: 2.5,
+    fillColor: "#2563EB", fillOpacity: isSearching ? 0.16 : 0.08, dashArray: "6 5"
+  }).addTo(DRONE_LAYER);
+  L.circleMarker([lat, lon], { radius: 6, color: "#FFFFFF", weight: 2, fillColor: "#0F172A", fillOpacity: 1 }).addTo(DRONE_LAYER);
+
+  const matches = (DRONE_STATE && DRONE_STATE.matches) || [];
+  matches.forEach(m => {
+    if (m.lat && m.lon) {
+      L.circleMarker([m.lat, m.lon], {
+        radius: 6.5, color: "#FFFFFF", weight: 2, fillColor: "#DC2626", fillOpacity: 1
+      }).addTo(DRONE_LAYER).bindTooltip(`#${m.id}: ${m.description} (${m.confidence}%)`, { direction: "top" });
+    }
+  });
+
+  if (isSearching) startDroneAnimation(lat, lon);
+  else stopDroneAnimation();
+  DRONE_MAP.setView([lat, lon], Math.max(DRONE_MAP.getZoom(), 11));
+}
+
+function renderDronePresets() {
+  const cur = ($("droneDesc").value || "").trim().toLowerCase();
+  $("dronePresets").innerHTML = DRONE_PRESETS.map(p => `<button class="chip ${cur === p ? "on" : ""}" data-p="${esc(p)}">${esc(p)}</button>`).join("");
+  $("dronePresets").querySelectorAll(".chip").forEach(c => c.onclick = () => { $("droneDesc").value = c.dataset.p; renderDronePresets(); });
+}
+
+function renderDroneState() {
+  if (!DRONE_STATE) return;
+  const active = DRONE_STATE.active_mission;
+  const telem = DRONE_STATE.telemetry || {};
+  const matches = DRONE_STATE.matches || [];
+  $("kpiFound").textContent = matches.length;
+
+  if (active && (active.status === "searching" || active.status === "matched")) {
+    const isMatched = active.status === "matched" || active.match_found;
+    const camStatus = telem.online
+      ? `📹 Камера БПЛА онлайн · ${telem.fps || 0} FPS · Людей в кадре: ${telem.people_count || 0}`
+      : `🚁 Задание доставлено в модуль дрона (${active.status === "matched" ? "найдено совпадение" : "активно · ожидание потока ESP32-CAM"})`;
+    $("droneActiveCard").innerHTML = `
+      <div class="drone-live ${isMatched ? "matched" : ""}">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
+          <span class="tag" style="background:rgba(255,255,255,.22)">#${active.id} · ${isMatched ? "🚨 НАЙДЕН!" : "ИДЁТ ПОИСК ИИ"}</span>
+          <button class="rolebtn" id="stopDroneBtn">${T("stop_drone")}</button>
+        </div>
+        <div style="font-size:17px;font-weight:800;margin-top:8px">Запрос на дроне: «${esc(active.description)}»</div>
+        <div style="font-size:12px;color:#DBEAFE;margin-top:4px;font-weight:600">${camStatus}</div>
+        <div style="font-size:11px;color:#BFDBFE;margin-top:3px">📍 Сектор: ${Number(active.target_lat).toFixed(5)}, ${Number(active.target_lon).toFixed(5)}${active.sos_id ? ` · SOS #${active.sos_id}` : ""}</div>
+        ${telem.preview_b64 ? `<img class="drone-preview" src="data:image/jpeg;base64,${telem.preview_b64}" alt="Live drone view" />` : ""}
+      </div>`;
+    $("stopDroneBtn").onclick = () => stopDroneMission(active.id);
+  } else {
+    $("droneActiveCard").innerHTML = "";
+  }
+
+  const activeQuery = active ? String(active.description || "").toLowerCase() : "";
+  if (!matches.length) {
+    $("droneMatchesList").innerHTML = `<div class="pcard" style="margin:0"><p class="pdesc">${T("no_matches")}</p></div>`;
+  } else {
+    $("droneMatchesList").innerHTML = matches.map((m, idx) => {
+      const hi = activeQuery && String(m.description || "").toLowerCase().includes(activeQuery.split(" ")[0]);
+      const imgSrc = m.photo_base64 ? `data:${m.photo_mime || "image/jpeg"};base64,${m.photo_base64}` : "";
+      return `
+        <div class="mcard ${hi ? "hi" : ""}">
+          ${imgSrc ? `<div class="mphoto" data-mzoom="${idx}"><img src="${imgSrc}" alt="#${m.id}" /><span class="mconf">#${m.id} · ${m.confidence}%</span><span class="mprov">${esc(m.provider || "AI")}</span></div>` : ""}
+          <div class="mbody">
+            <div style="font-size:15px;font-weight:800;color:var(--navy)">«${esc(m.description)}»</div>
+            <p class="pdesc" style="font-size:13px;margin-top:4px">${esc(m.reason || "")}</p>
+            <div style="font-size:12px;color:var(--muted);font-weight:700;margin-top:8px">🕒 ${esc(String(m.detected_at || "").slice(0, 19).replace("T", " "))}</div>
+            <div style="font-size:12px;font-weight:700;margin-top:4px"><a href="${esc(m.maps_url)}" target="_blank" style="color:var(--navy-2)">📍 ${Number(m.lat).toFixed(5)}, ${Number(m.lon).toFixed(5)} · ${T("openmap")}</a></div>
+          </div>
+        </div>`;
+    }).join("");
+    $("droneMatchesList").querySelectorAll("[data-mzoom]").forEach(el => el.onclick = () => {
+      const m = matches[+el.dataset.mzoom];
+      if (!m || !m.photo_base64) return;
+      openSheet(`<h3 style="margin-top:0">#${m.id} · ${m.confidence}% · ${esc(m.provider || "AI")}</h3>
+        <img src="data:${m.photo_mime || "image/jpeg"};base64,${m.photo_base64}" style="width:100%;border-radius:14px;border:2px solid var(--navy-2)" />
+        <p class="pdesc" style="margin-top:10px"><b>${esc(m.description)}</b><br>${esc(m.reason || "")}</p>
+        <div style="margin-top:10px"><a class="ghost solid" href="${esc(m.maps_url)}" target="_blank">${T("openmap")}</a></div>`);
+    });
+  }
+  renderDroneMapOnly();
+}
+
+async function loadDroneState() {
+  try {
+    const r = await (await fetch("/api/drone/state")).json();
+    if (r.ok) { DRONE_STATE = r; renderDroneState(); }
+  } catch {}
+}
+$("refreshDroneBtn").onclick = loadDroneState;
+
+$("droneSosSelect").onchange = () => {
+  const id = +$("droneSosSelect").value;
+  const a = RES_ALERTS.find(x => x.id === id);
+  if (a) {
+    $("droneLat").value = Number(a.lat).toFixed(5);
+    $("droneLon").value = Number(a.lon).toFixed(5);
+    const hint = a.search_query || extractClothingHint(a.incident);
+    if (hint && !$("droneDesc").value.trim()) $("droneDesc").value = hint;
+    renderDroneMapOnly();
+  }
+};
+
+async function dispatchMissionPayload(payload) {
+  $("sendDroneBtn").classList.add("busy");
+  const r = await (await fetch("/api/drone/missions", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(payload)
+  })).json();
+  $("sendDroneBtn").classList.remove("busy");
+  if (r.ok) {
+    await Promise.all([loadDroneState(), loadRescueSos()]);
+  }
+  return r;
+}
+
+$("sendDroneBtn").onclick = async () => {
+  const desc = $("droneDesc").value.trim();
+  if (!desc) { alert(T("drone_need_desc")); $("droneDesc").focus(); return; }
+  const sosVal = $("droneSosSelect").value;
+  await dispatchMissionPayload({
+    description: desc,
+    sos_id: sosVal ? +sosVal : null,
+    target_lat: parseFloat($("droneLat").value) || 43.4150,
+    target_lon: parseFloat($("droneLon").value) || 54.0700,
+    rescuer: SESSION ? SESSION.name : "ДЧС-112"
+  });
+};
+
+async function stopDroneMission(missionId) {
+  await fetch(`/api/drone/missions/${missionId}/stop`, { method: "POST" });
+  await Promise.all([loadDroneState(), loadRescueSos()]);
+}
+
+/* ---------------- boot ---------------- */
+(async function () {
+  META = await (await fetch("/api/meta")).json();
+  initMap();
+  initSosMap();
+  initResSosMap();
+  initDroneMap();
+  renderDronePresets();
+  $("droneLat").value = "43.41500";
+  $("droneLon").value = "54.07000";
+  $("start").value = nowLocal(); $("cnow").value = nowLocal();
+  const saved = localStorage.getItem("checkin"); if (saved) $("ret").value = saved.slice(0, 16);
+  setDrive("4WD"); fillSelects(); $("to").value = "bozzhyra";
+  applyLang(); go("trip");
+  updateSlmStatus();
+  setSosCoords(43.6532, 51.1975);
+  try {
+    const qp = new URLSearchParams(location.search);
+    if (qp.get("role") === "rescuer" || location.hash === "#rescuer") {
+      await loginAs("rescuer");
+      return;
+    }
+    const rawSess = sessionStorage.getItem("st_session");
+    if (rawSess) {
+      const s = JSON.parse(rawSess);
+      if (s && (s.role === "tourist" || s.role === "rescuer")) applySession(s);
+    }
+  } catch {}
+})();
+</script>
+</body>
+</html>

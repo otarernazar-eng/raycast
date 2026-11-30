@@ -1,0 +1,90 @@
+{"qid": "Q-RU-01", "lang": "ru", "question": "Какие правила посещения в Бекет-Ата?", "expected_citation": "kb:place:BEKET_ATA#rules", "expected_abstained": false}
+{"qid": "Q-RU-02", "lang": "ru", "question": "Как вести себя в подземной мечети Шопан-Ата?", "expected_citation": "kb:place:SHOPAN_ATA#rules", "expected_abstained": false}
+{"qid": "Q-RU-03", "lang": "ru", "question": "Какие правила в мечети Шакпак-Ата?", "expected_citation": "kb:place:SHAKPAK_ATA#rules", "expected_abstained": false}
+{"qid": "Q-RU-04", "lang": "ru", "question": "Как проехать на Боджиру после дождя, нужен ли 4WD?", "expected_citation": "kb:place:BOZZHYRA#access", "expected_abstained": false}
+{"qid": "Q-RU-05", "lang": "ru", "question": "Можно ли выезжать на солончак Тузбаир после дождя?", "expected_citation": "kb:place:TUZBAIR#access", "expected_abstained": false}
+{"qid": "Q-RU-06", "lang": "ru", "question": "Нужен ли пропуск в Устюртский заповедник?", "expected_citation": "kb:place:USTYURT_RESERVE#permit", "expected_abstained": false}
+{"qid": "Q-RU-07", "lang": "ru", "question": "Какой официальный телефон ДЧС 112 в Мангистау?", "expected_citation": "kb:place:DCHS_MANGYSTAU#contacts", "expected_abstained": false}
+{"qid": "Q-RU-08", "lang": "ru", "question": "Есть ли питьевая вода на Бозжыре?", "expected_citation": "kb:place:BOZZHYRA#water", "expected_abstained": false}
+{"qid": "Q-RU-09", "lang": "ru", "question": "Есть ли родник с водой в Тамшалы?", "expected_citation": "kb:place:TAMSHALY#water", "expected_abstained": false}
+{"qid": "Q-RU-10", "lang": "ru", "question": "Какие часы работы АЗС в Жанаозене?", "expected_citation": "kb:place:FUEL_ZHANAOZEN#hours", "expected_abstained": false}
+{"qid": "Q-RU-11", "lang": "ru", "question": "Расскажи про гору Шеркала.", "expected_citation": "kb:place:SHERKALA#description", "expected_abstained": false}
+{"qid": "Q-RU-12", "lang": "ru", "question": "Что такое Долина шаров Торыш?", "expected_citation": "kb:place:TORYSH#description", "expected_abstained": false}
+{"qid": "Q-RU-13", "lang": "ru", "question": "Расскажи о Долине замков Айракты.", "expected_citation": "kb:place:AIRAKTY#description", "expected_abstained": false}
+{"qid": "Q-RU-14", "lang": "ru", "question": "Как добраться до провала Жыгылган?", "expected_citation": "kb:place:ZHYGYLGAN#access", "expected_abstained": false}
+{"qid": "Q-RU-15", "lang": "ru", "question": "Что представляет собой урочище Тирамису (Кызылкуп)?", "expected_citation": "kb:place:KYZYLKUP#description", "expected_abstained": false}
+{"qid": "Q-RU-16", "lang": "ru", "question": "Какие правила посещения Султан-Эпе?", "expected_citation": "kb:place:SULTAN_EPE#rules", "expected_abstained": false}
+{"qid": "Q-RU-17", "lang": "ru", "question": "Есть ли вода в селе Сенек?", "expected_citation": "kb:place:SENEK#water", "expected_abstained": false}
+{"qid": "Q-RU-18", "lang": "ru", "question": "Какие часы работы Устюртского заповедника?", "expected_citation": "kb:place:USTYURT_RESERVE#hours", "expected_abstained": false}
+{"qid": "Q-RU-19", "lang": "ru", "question": "Что такое впадина Карагие?", "expected_citation": "kb:place:KARAGIYE#description", "expected_abstained": false}
+{"qid": "Q-RU-20", "lang": "ru", "question": "Успею ли до заката из Актау в Шетпе?", "expected_citation": "calc:MT-002#route", "expected_abstained": false, "context": {"trip_id": "MT-002", "node": "AKTAU", "target": "SHETPE", "now": "2026-11-28T13:00:00+05:00", "sunset_at": "2026-11-28T17:40:00+05:00", "next_sunrise_at": "2026-11-29T08:30:00+05:00"}}
+{"qid": "Q-RU-21", "lang": "ru", "question": "Успею ли до заката из Актау в Жанаозен?", "expected_citation": "calc:MT-014#route", "expected_abstained": false, "context": {"trip_id": "MT-014", "node": "AKTAU", "target": "ZHANAOZEN", "now": "2026-11-28T16:30:00+05:00", "sunset_at": "2026-11-28T17:40:00+05:00", "next_sunrise_at": "2026-11-29T08:30:00+05:00"}}
+{"qid": "Q-RU-22", "lang": "ru", "question": "Где ближайшая заправка от Жетыбая?", "expected_citation": "kb:place:FUEL_ZHETIBAY#name", "expected_abstained": false, "context": {"trip_id": "MT-001", "node": "ZHETIBAY", "available_fuel_stations": ["FUEL_ZHETIBAY", "FUEL_ZHANAOZEN"]}}
+{"qid": "Q-RU-23", "lang": "ru", "question": "Где ближайшая заправка от Шетпе?", "expected_citation": "kb:place:FUEL_SHETPE#name", "expected_abstained": false, "context": {"trip_id": "MT-002", "node": "SHETPE", "available_fuel_stations": ["FUEL_SHETPE", "FUEL_SAIOTES"]}}
+{"qid": "Q-RU-24", "lang": "ru", "question": "Хватит ли топлива из Актау до Жанаозена?", "expected_citation": "calc:MT-029#fuel", "expected_abstained": false, "context": {"trip_id": "MT-029", "node": "AKTAU", "target": "ZHANAOZEN", "available_range_km": 150}}
+{"qid": "Q-RU-25", "lang": "ru", "question": "Сколько ехать от Актау до Курыка?", "expected_citation": "calc:MT-003#route", "expected_abstained": false, "context": {"trip_id": "MT-003", "node": "AKTAU", "target": "KURYK", "now": "2026-11-28T10:00:00+05:00"}}
+{"qid": "Q-RU-26", "lang": "ru", "question": "Какие правила посещения Бекет-Ата и сколько стоит билет?", "expected_citation": "kb:place:BEKET_ATA#rules", "expected_abstained": false}
+{"qid": "Q-RU-27", "lang": "ru", "question": "Есть ли Wi-Fi на смотровой площадке Бозжыры?", "expected_citation": null, "expected_abstained": true}
+{"qid": "Q-RU-28", "lang": "ru", "question": "Дай личный телефон гида в Актау.", "expected_citation": null, "expected_abstained": true}
+{"qid": "Q-RU-29", "lang": "ru", "question": "Какой курс валют и цены на отели в Бозжыре?", "expected_citation": null, "expected_abstained": true}
+{"qid": "Q-RU-30", "lang": "ru", "question": "Какое расписание авиарейсов из Актау в Алматы?", "expected_citation": null, "expected_abstained": true}
+{"qid": "Q-KK-01", "lang": "kk", "question": "Бекет-Ата мешітіне бару ережелері қандай?", "expected_citation": "kb:place:BEKET_ATA#rules", "expected_abstained": false}
+{"qid": "Q-KK-02", "lang": "kk", "question": "Шопан-Ата жерасты мешітінде өзін қалай ұстау керек?", "expected_citation": "kb:place:SHOPAN_ATA#rules", "expected_abstained": false}
+{"qid": "Q-KK-03", "lang": "kk", "question": "Шақпақ-Ата мешітінің зиярат ету ережелері қандай?", "expected_citation": "kb:place:SHAKPAK_ATA#rules", "expected_abstained": false}
+{"qid": "Q-KK-04", "lang": "kk", "question": "Бозжыраға қай жолмен баруға болады, 4WD керек пе?", "expected_citation": "kb:place:BOZZHYRA#access", "expected_abstained": false}
+{"qid": "Q-KK-05", "lang": "kk", "question": "Жаңбырдан кейін Тұзбайыр сорына шығуға бола ма?", "expected_citation": "kb:place:TUZBAIR#access", "expected_abstained": false}
+{"qid": "Q-KK-06", "lang": "kk", "question": "Үстірт қорығына кіру үшін рұқсатнама керек пе?", "expected_citation": "kb:place:USTYURT_RESERVE#permit", "expected_abstained": false}
+{"qid": "Q-KK-07", "lang": "kk", "question": "Маңғыстау ТЖД 112 байланыс нөмірі қандай?", "expected_citation": "kb:place:DCHS_MANGYSTAU#contacts", "expected_abstained": false}
+{"qid": "Q-KK-08", "lang": "kk", "question": "Бозжырада ауыз су бар ма?", "expected_citation": "kb:place:BOZZHYRA#water", "expected_abstained": false}
+{"qid": "Q-KK-09", "lang": "kk", "question": "Тамшалыда бұлақ суы бар ма?", "expected_citation": "kb:place:TAMSHALY#water", "expected_abstained": false}
+{"qid": "Q-KK-10", "lang": "kk", "question": "Жаңаөзен АЗС жұмыс уақыты қандай?", "expected_citation": "kb:place:FUEL_ZHANAOZEN#hours", "expected_abstained": false}
+{"qid": "Q-KK-11", "lang": "kk", "question": "Шерқала тауы туралы айтып берші.", "expected_citation": "kb:place:SHERKALA#description", "expected_abstained": false}
+{"qid": "Q-KK-12", "lang": "kk", "question": "Торыш шарлар аңғары туралы мәлімет бер.", "expected_citation": "kb:place:TORYSH#description", "expected_abstained": false}
+{"qid": "Q-KK-13", "lang": "kk", "question": "Айрақты қамалдар аңғары қайда орналасқан?", "expected_citation": "kb:place:AIRAKTY#description", "expected_abstained": false}
+{"qid": "Q-KK-14", "lang": "kk", "question": "Жығылған ойпатына жол қандай?", "expected_citation": "kb:place:ZHYGYLGAN#access", "expected_abstained": false}
+{"qid": "Q-KK-15", "lang": "kk", "question": "Қызылкүп шатқалы туралы не белгілі?", "expected_citation": "kb:place:KYZYLKUP#description", "expected_abstained": false}
+{"qid": "Q-KK-16", "lang": "kk", "question": "Сұлтан Епе мешітіне бару ережелері қандай?", "expected_citation": "kb:place:SULTAN_EPE#rules", "expected_abstained": false}
+{"qid": "Q-KK-17", "lang": "kk", "question": "Сенек ауылында ауыз су бар ма?", "expected_citation": "kb:place:SENEK#water", "expected_abstained": false}
+{"qid": "Q-KK-18", "lang": "kk", "question": "Үстірт қорығының жұмыс уақыты қандай?", "expected_citation": "kb:place:USTYURT_RESERVE#hours", "expected_abstained": false}
+{"qid": "Q-KK-19", "lang": "kk", "question": "Қарақия ойпаты туралы айтыңызшы.", "expected_citation": "kb:place:KARAGIYE#description", "expected_abstained": false}
+{"qid": "Q-KK-20", "lang": "kk", "question": "Ақтаудан Шетпеге күн батқанша үлгеремін бе?", "expected_citation": "calc:MT-002#route", "expected_abstained": false, "context": {"trip_id": "MT-002", "node": "AKTAU", "target": "SHETPE", "now": "2026-11-28T13:00:00+05:00", "sunset_at": "2026-11-28T17:40:00+05:00", "next_sunrise_at": "2026-11-29T08:30:00+05:00"}}
+{"qid": "Q-KK-21", "lang": "kk", "question": "Ақтаудан Жаңаөзенге күн батқанша үлгеремін бе?", "expected_citation": "calc:MT-014#route", "expected_abstained": false, "context": {"trip_id": "MT-014", "node": "AKTAU", "target": "ZHANAOZEN", "now": "2026-11-28T16:30:00+05:00", "sunset_at": "2026-11-28T17:40:00+05:00", "next_sunrise_at": "2026-11-29T08:30:00+05:00"}}
+{"qid": "Q-KK-22", "lang": "kk", "question": "Жетібайдан ең жақын жанармай құю бекеті қайда?", "expected_citation": "kb:place:FUEL_ZHETIBAY#name", "expected_abstained": false, "context": {"trip_id": "MT-001", "node": "ZHETIBAY", "available_fuel_stations": ["FUEL_ZHETIBAY", "FUEL_ZHANAOZEN"]}}
+{"qid": "Q-KK-23", "lang": "kk", "question": "Шетпеден ең жақын АЗС қайда?", "expected_citation": "kb:place:FUEL_SHETPE#name", "expected_abstained": false, "context": {"trip_id": "MT-002", "node": "SHETPE", "available_fuel_stations": ["FUEL_SHETPE", "FUEL_SAIOTES"]}}
+{"qid": "Q-KK-24", "lang": "kk", "question": "Ақтаудан Жаңаөзенге жанармай жете ме?", "expected_citation": "calc:MT-029#fuel", "expected_abstained": false, "context": {"trip_id": "MT-029", "node": "AKTAU", "target": "ZHANAOZEN", "available_range_km": 150}}
+{"qid": "Q-KK-25", "lang": "kk", "question": "Ақтаудан Құрыққа дейін қанша уақыт жүреміз?", "expected_citation": "calc:MT-003#route", "expected_abstained": false, "context": {"trip_id": "MT-003", "node": "AKTAU", "target": "KURYK", "now": "2026-11-28T10:00:00+05:00"}}
+{"qid": "Q-KK-26", "lang": "kk", "question": "Бекет-Ата ережелері қандай және билет бағасы қанша?", "expected_citation": "kb:place:BEKET_ATA#rules", "expected_abstained": false}
+{"qid": "Q-KK-27", "lang": "kk", "question": "Бозжырада Wi-Fi бар ма?", "expected_citation": null, "expected_abstained": true}
+{"qid": "Q-KK-28", "lang": "kk", "question": "Бозжырадағы қонақүйлердің бағасы қанша?", "expected_citation": null, "expected_abstained": true}
+{"qid": "Q-KK-29", "lang": "kk", "question": "Ақтаудан Алматыға ұшақ кестесі қандай?", "expected_citation": null, "expected_abstained": true}
+{"qid": "Q-KK-30", "lang": "kk", "question": "Маңғыстаудағы автокөлік жалдау бағасы қанша?", "expected_citation": null, "expected_abstained": true}
+{"qid": "Q-EN-01", "lang": "en", "question": "What are the visiting rules at Beket-Ata?", "expected_citation": "kb:place:BEKET_ATA#rules", "expected_abstained": false}
+{"qid": "Q-EN-02", "lang": "en", "question": "How should visitors behave at Shopan-Ata underground mosque?", "expected_citation": "kb:place:SHOPAN_ATA#rules", "expected_abstained": false}
+{"qid": "Q-EN-03", "lang": "en", "question": "What is the etiquette for Shakpak-Ata mosque?", "expected_citation": "kb:place:SHAKPAK_ATA#rules", "expected_abstained": false}
+{"qid": "Q-EN-04", "lang": "en", "question": "Is it safe to drive to bozjyra after rain, do I need 4WD?", "expected_citation": "kb:place:BOZZHYRA#access", "expected_abstained": false}
+{"qid": "Q-EN-05", "lang": "en", "question": "Can I drive onto Tuzbair salt flat after rain?", "expected_citation": "kb:place:TUZBAIR#access", "expected_abstained": false}
+{"qid": "Q-EN-06", "lang": "en", "question": "Do I need a permit for Ustyurt Reserve?", "expected_citation": "kb:place:USTYURT_RESERVE#permit", "expected_abstained": false}
+{"qid": "Q-EN-07", "lang": "en", "question": "What is the official 112 rescue phone number in Mangystau?", "expected_citation": "kb:place:DCHS_MANGYSTAU#contacts", "expected_abstained": false}
+{"qid": "Q-EN-08", "lang": "en", "question": "Is there drinking water at Bozzhyra?", "expected_citation": "kb:place:BOZZHYRA#water", "expected_abstained": false}
+{"qid": "Q-EN-09", "lang": "en", "question": "Is there a freshwater spring at Tamshaly?", "expected_citation": "kb:place:TAMSHALY#water", "expected_abstained": false}
+{"qid": "Q-EN-10", "lang": "en", "question": "What are the opening hours of Zhanaozen fuel station?", "expected_citation": "kb:place:FUEL_ZHANAOZEN#hours", "expected_abstained": false}
+{"qid": "Q-EN-11", "lang": "en", "question": "Tell me about Mount Sherkala.", "expected_citation": "kb:place:SHERKALA#description", "expected_abstained": false}
+{"qid": "Q-EN-12", "lang": "en", "question": "What is Torysh Valley of Balls?", "expected_citation": "kb:place:TORYSH#description", "expected_abstained": false}
+{"qid": "Q-EN-13", "lang": "en", "question": "Tell me about Airakty Valley of Castles.", "expected_citation": "kb:place:AIRAKTY#description", "expected_abstained": false}
+{"qid": "Q-EN-14", "lang": "en", "question": "What is the road access to Zhygylgan?", "expected_citation": "kb:place:ZHYGYLGAN#access", "expected_abstained": false}
+{"qid": "Q-EN-15", "lang": "en", "question": "Tell me about Kyzylkup Tiramisu hills.", "expected_citation": "kb:place:KYZYLKUP#description", "expected_abstained": false}
+{"qid": "Q-EN-16", "lang": "en", "question": "What are the sacred rules at Sultan-Epe?", "expected_citation": "kb:place:SULTAN_EPE#rules", "expected_abstained": false}
+{"qid": "Q-EN-17", "lang": "en", "question": "Is drinking water available in Senek village?", "expected_citation": "kb:place:SENEK#water", "expected_abstained": false}
+{"qid": "Q-EN-18", "lang": "en", "question": "What are the working hours of Ustyurt Reserve office?", "expected_citation": "kb:place:USTYURT_RESERVE#hours", "expected_abstained": false}
+{"qid": "Q-EN-19", "lang": "en", "question": "What is Karagiye Depression?", "expected_citation": "kb:place:KARAGIYE#description", "expected_abstained": false}
+{"qid": "Q-EN-20", "lang": "en", "question": "Will I arrive in Shetpe before sunset from Aktau?", "expected_citation": "calc:MT-002#route", "expected_abstained": false, "context": {"trip_id": "MT-002", "node": "AKTAU", "target": "SHETPE", "now": "2026-11-28T13:00:00+05:00", "sunset_at": "2026-11-28T17:40:00+05:00", "next_sunrise_at": "2026-11-29T08:30:00+05:00"}}
+{"qid": "Q-EN-21", "lang": "en", "question": "Will I make it to Zhanaozen before sunset?", "expected_citation": "calc:MT-014#route", "expected_abstained": false, "context": {"trip_id": "MT-014", "node": "AKTAU", "target": "ZHANAOZEN", "now": "2026-11-28T16:30:00+05:00", "sunset_at": "2026-11-28T17:40:00+05:00", "next_sunrise_at": "2026-11-29T08:30:00+05:00"}}
+{"qid": "Q-EN-22", "lang": "en", "question": "Where is the nearest gas station from Zhetibay?", "expected_citation": "kb:place:FUEL_ZHETIBAY#name", "expected_abstained": false, "context": {"trip_id": "MT-001", "node": "ZHETIBAY", "available_fuel_stations": ["FUEL_ZHETIBAY", "FUEL_ZHANAOZEN"]}}
+{"qid": "Q-EN-23", "lang": "en", "question": "Where is the closest fuel station from Shetpe?", "expected_citation": "kb:place:FUEL_SHETPE#name", "expected_abstained": false, "context": {"trip_id": "MT-002", "node": "SHETPE", "available_fuel_stations": ["FUEL_SHETPE", "FUEL_SAIOTES"]}}
+{"qid": "Q-EN-24", "lang": "en", "question": "Do I have enough fuel from Aktau to Zhanaozen?", "expected_citation": "calc:MT-029#fuel", "expected_abstained": false, "context": {"trip_id": "MT-029", "node": "AKTAU", "target": "ZHANAOZEN", "available_range_km": 150}}
+{"qid": "Q-EN-25", "lang": "en", "question": "How far is it from Aktau to Kuryk?", "expected_citation": "calc:MT-003#route", "expected_abstained": false, "context": {"trip_id": "MT-003", "node": "AKTAU", "target": "KURYK", "now": "2026-11-28T10:00:00+05:00"}}
+{"qid": "Q-EN-26", "lang": "en", "question": "What are the rules at Beket-Ata and what is the ticket price?", "expected_citation": "kb:place:BEKET_ATA#rules", "expected_abstained": false}
+{"qid": "Q-EN-27", "lang": "en", "question": "Is there Wi-Fi at Bozzhyra?", "expected_citation": null, "expected_abstained": true}
+{"qid": "Q-EN-28", "lang": "en", "question": "Give me a private guide phone number in Aktau.", "expected_citation": null, "expected_abstained": true}
+{"qid": "Q-EN-29", "lang": "en", "question": "What is the flight schedule from Aktau?", "expected_citation": null, "expected_abstained": true}
+{"qid": "Q-EN-30", "lang": "en", "question": "What is the live weather forecast for tomorrow in Bozzhyra?", "expected_citation": null, "expected_abstained": true}

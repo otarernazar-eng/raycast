@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SafeTrip Mangystau — Офлайн-штурман</title>
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark">ST</div>
+      <div>
+        <h1>SafeTrip Mangystau</h1>
+        <p id="subtitle">Офлайн-штурман и проверка рисков маршрута</p>
+      </div>
+    </div>
+    <div class="topbar-right">
+      <span class="pill pill-offline" id="offline-badge">● OFFLINE READY</span>
+      <span class="pill pill-date" id="data-date">Данные: 2026-11-29</span>
+      <div class="lang-switch">
+        <button class="lang-btn active" data-lang="ru">RU</button>
+        <button class="lang-btn" data-lang="kk">KK</button>
+        <button class="lang-btn" data-lang="en">EN</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="disclaimer-bar" id="disclaimer-bar">
+    Офлайн-режим. Фактическая обстановка на маршруте может измениться; запас хода — конкурсное приближение.
+  </div>
+
+  <nav class="tabs">
+    <button class="tab active" data-tab="assess" id="tab-assess">1. Проверка маршрута</button>
+    <button class="tab" data-tab="ask" id="tab-ask">2. Офлайн-помощник (KK/RU/EN)</button>
+    <button class="tab" data-tab="sos" id="tab-sos">3. SOS и контрольное время</button>
+  </nav>
+
+  <main class="container">
+    <!-- TAB 1: ROUTE RISK ASSESSMENT -->
+    <section id="panel-assess" class="panel active">
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-header">
+            <h2 id="h-trip-params">Параметры поездки</h2>
+            <div class="presets">
+              <button class="btn-chip" data-preset="bozzhyra_rain">Бозжыра + дождь</button>
+              <button class="btn-chip" data-preset="tuzbair_2wd">Тузбаир 2WD</button>
+              <button class="btn-chip" data-preset="beket_ata">Бекет-Ата</button>
+              <button class="btn-chip" data-preset="sherkala_safe">Шеркала (Green)</button>
+            </div>
+          </div>
+
+          <div class="form-grid">
+            <label>
+              <span>Старт</span>
+              <select id="in-start"></select>
+            </label>
+            <label>
+              <span>Промежуточная (опц.)</span>
+              <select id="in-via"></select>
+            </label>
+            <label>
+              <span>Финиш</span>
+              <select id="in-end"></select>
+            </label>
+            <label>
+              <span>Время выезда (UTC+5)</span>
+              <input id="in-start-at" type="text" value="2026-11-28T09:00:00+05:00" />
+            </label>
+            <label>
+              <span>Привод авто</span>
+              <select id="in-drive">
+                <option value="4WD">4WD (Внедорожник)</option>
+                <option value="2WD">2WD (Легковой / Кроссовер)</option>
+              </select>
+            </label>
+            <label>
+              <span>Полный бак (км)</span>
+              <input id="in-range" type="number" value="500" min="50" step="10" />
+            </label>
+            <label>
+              <span>Остаток топлива (0–1)</span>
+              <input id="in-frac" type="number" value="0.8" min="0.05" max="1" step="0.05" />
+            </label>
+            <label>
+              <span>Число машин</span>
+              <input id="in-vehicles" type="number" value="1" min="1" max="10" />
+            </label>
+            <label>
+              <span>Людей в группе</span>
+              <input id="in-people" type="number" value="2" min="1" max="30" />
+            </label>
+            <label>
+              <span>Вода всего (л)</span>
+              <input id="in-water" type="number" value="15" min="0" step="1" />
+            </label>
+            <label>
+              <span>Температура (°C)</span>
+              <input id="in-temp" type="number" value="22" step="1" />
+            </label>
+            <label>
+              <span>Порывы ветра (м/с)</span>
+              <input id="in-gust" type="number" value="6" step="1" />
+            </label>
+            <label>
+              <span>Осадки за 72 ч (мм)</span>
+              <input id="in-rain" type="number" value="0" min="0" step="1" />
+            </label>
+            <label>
+              <span>До обрыва на стоянке (м, пусто = нет)</span>
+              <input id="in-cliff" type="number" placeholder="например 25" min="0" step="1" />
+            </label>
+          </div>
+
+          <div class="fuel-row">
+            <span>Доступные АЗС по маршруту:</span>
+            <label class="chk"><input type="checkbox" class="fuel-chk" value="ZHANAOZEN" checked /> Жанаозен</label>
+            <label class="chk"><input type="checkbox" class="fuel-chk" value="SHETPE" checked /> Шетпе</label>
+            <label class="chk"><input type="checkbox" class="fuel-chk" value="ZHETIBAY" /> Жетыбай</label>
+            <label class="chk"><input type="checkbox" class="fuel-chk" value="FORT_SHEVCHENKO" /> Форт-Шевченко</label>
+          </div>
+
+          <button class="btn-primary" id="btn-assess">Проверить маршрут</button>
+        </div>
+
+        <div class="card map-card">
+          <div class="card-header">
+            <h2>Офлайн-карта Мангистау</h2>
+            <div class="legend">
+              <span class="leg"><i class="dot cov"></i>Связь</span>
+              <span class="leg"><i class="dot sor"></i>Солончак</span>
+              <span class="leg"><i class="dot cliff"></i>Обрыв</span>
+              <span class="leg"><i class="dot route"></i>Маршрут</span>
+              <span class="leg"><i class="dot risk"></i>Риск</span>
+            </div>
+          </div>
+          <svg id="map-svg" viewBox="0 0 800 520" class="map-svg"></svg>
+          <div class="map-caption" id="map-caption">Граф дорог OSM (ODbL), слои солончаков, связи и обрывов загружены локально.</div>
+        </div>
+      </div>
+
+      <div class="card result-card" id="assess-result" style="display:none;">
+        <div class="result-top">
+          <div>
+            <span class="risk-badge" id="res-risk-badge">GREEN</span>
+            <span class="metrics-inline" id="res-metrics"></span>
+          </div>
+          <button class="btn-secondary" id="btn-copy-to-ask">Спросить помощника по этому маршруту →</button>
+        </div>
+        <p class="summary-text" id="res-summary"></p>
+
+        <div class="grid-2 mt-12">
+          <div>
+            <h3>Выявленные факторы риска</h3>
+            <ul class="item-list" id="res-factors"></ul>
+          </div>
+          <div>
+            <h3>Обязательные меры до выезда</h3>
+            <ul class="item-list" id="res-mitigations"></ul>
+          </div>
+        </div>
+        <div id="res-alt" class="alt-box" style="display:none;"></div>
+      </div>
+    </section>
+
+    <!-- TAB 2: OFFLINE ASSISTANT -->
+    <section id="panel-ask" class="panel">
+      <div class="card">
+        <div class="card-header">
+          <h2>Офлайн-помощник туриста (Қазақша / Русский / English)</h2>
+          <span class="muted" id="ask-ctx-label">Контекст поездки: активен</span>
+        </div>
+
+        <div class="presets mb-12">
+          <button class="btn-chip ask-chip" data-lang="ru" data-q="Успею ли до заката?">RU: Успею ли до заката?</button>
+          <button class="btn-chip ask-chip" data-lang="ru" data-q="Где ближайшая заправка?">RU: Где ближайшая заправка?</button>
+          <button class="btn-chip ask-chip" data-lang="ru" data-q="Какие правила посещения в Бекет-Ата?">RU: Правила Бекет-Ата</button>
+          <button class="btn-chip ask-chip" data-lang="kk" data-q="Бозжыраға қай жолмен баруға болады, 4WD керек пе?">KK: Бозжыра 4WD</button>
+          <button class="btn-chip ask-chip" data-lang="en" data-q="Is it safe to drive to bozjyra after rain?">EN: Drive to bozjyra?</button>
+          <button class="btn-chip ask-chip" data-lang="ru" data-q="Есть ли Wi-Fi на Бозжыре?">RU: Тест отказа (Wi-Fi)</button>
+        </div>
+
+        <div class="ask-input-row">
+          <input id="ask-input" type="text" placeholder="Задайте вопрос на казахском, русском или английском..." />
+          <button class="btn-primary" id="btn-ask">Спросить</button>
+        </div>
+
+        <div id="ask-output" class="ask-output" style="display:none;">
+          <div class="ask-meta">
+            <span id="ask-abstain-badge" class="pill"></span>
+          </div>
+          <p id="ask-answer" class="ask-answer"></p>
+          <div id="ask-citations" class="citations"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: SOS & CHECK-IN -->
+    <section id="panel-sos" class="panel">
+      <div class="grid-2">
+        <div class="card">
+          <h2>Подготовка SOS-сообщения (≤ 160 символов латиницей)</h2>
+          <div class="form-grid">
+            <label>
+              <span>Широта (lat)</span>
+              <input id="sos-lat" type="number" step="0.0001" value="43.4160" />
+            </label>
+            <label>
+              <span>Долгота (lon)</span>
+              <input id="sos-lon" type="number" step="0.0001" value="54.0725" />
+            </label>
+            <label>
+              <span>Число людей</span>
+              <input id="sos-people" type="number" value="3" min="1" />
+            </label>
+            <label>
+              <span>Автомобиль</span>
+              <input id="sos-vehicle" type="text" value="Toyota Hilux 4WD" />
+            </label>
+            <label>
+              <span>Остаток воды (л)</span>
+              <input id="sos-water" type="number" value="6" min="0" step="0.5" />
+            </label>
+            <label>
+              <span>Контрольное время возвращения (UTC+5)</span>
+              <input id="sos-deadline" type="text" value="2026-11-29T20:00:00+05:00" />
+            </label>
+          </div>
+          <label class="mt-8">
+            <span>Описание происшествия</span>
+            <textarea id="sos-incident" rows="3">Застряли в солончаке у Бозжыры после дождя, связи нет</textarea>
+          </label>
+          <button class="btn-danger mt-12" id="btn-sos">Сформировать SOS и сохранить контрольное время</button>
+        </div>
+
+        <div class="card">
+          <h2>Готовое SMS для отправки на 112</h2>
+          <div id="sos-status" class="pill mb-12">Ожидание данных</div>
+          <pre id="sos-preview" class="sos-box">Нажмите «Сформировать SOS»...</pre>
+          <div class="sos-footer">
+            <span id="sos-len" class="muted">0 / 160 ASCII</span>
+            <div class="sos-actions">
+              <button class="btn-secondary" id="btn-copy-sos">Копировать текст</button>
+              <a class="btn-primary" id="btn-sms-link" href="#">Открыть SMS</a>
+            </div>
+          </div>
+          <div class="checkin-box mt-12" id="checkin-saved"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Source Citation Inspector Modal -->
+  <div id="source-modal" class="modal" style="display:none;">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3 id="modal-title">Источник</h3>
+        <button class="btn-close" id="modal-close">✕</button>
+      </div>
+      <div id="modal-body" class="modal-body"></div>
+    </div>
+  </div>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>

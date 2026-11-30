@@ -1,0 +1,14 @@
+code,factor,condition,text_ru,text_kk,text_en
+fuel_at_start,fuel_gap,first_interval,Пополните запас топлива до выезда: заправьте полный бак.,Жолға шығар алдында жанармай қорын толықтырыңыз: бакты толтырыңыз.,Refuel before departure: fill the tank.
+carry_reserve_fuel,fuel_gap,later_interval,Возьмите канистру с топливом или заправьтесь на промежуточной точке.,Жанармай канистрін алыңыз немесе аралық нүктеде құйыңыз.,Carry a fuel can or refuel at an intermediate stop.
+share_checkin,no_coverage_long,,Скачайте офлайн-карту и сообщите близким контрольное время возвращения.,"Офлайн картаны жүктеп, жақындарыңызға оралу уақытын хабарлаңыз.",Download offline maps and tell your contacts your return check-in time.
+avoid_sor_after_rain,sor_wet,,Не заезжайте на сор после дождя: выберите объезд или перенесите поездку.,Жаңбырдан кейін сорға шықпаңыз: айналма жол таңдаңыз немесе сапарды кейінге қалдырыңыз.,Do not enter the salt flat after rain: take a detour or postpone.
+depart_earlier,after_sunset,,"Выезжайте раньше, чтобы прибыть до заката.",Күн батқанға дейін жету үшін ертерек шығыңыз.,Leave earlier to arrive before sunset.
+add_water,heat_water,,Возьмите больше воды: не меньше 5 л на человека в сутки.,Көбірек су алыңыз: адамға тәулігіне кемінде 5 л.,Carry more water: at least 5 L per person per day.
+second_vehicle,single_vehicle_offroad,,Поезжайте минимум на двух машинах.,Кемінде екі көлікпен жүріңіз.,Travel with at least two vehicles.
+use_4wd_vehicle,vehicle_mismatch,,Используйте автомобиль с полным приводом или смените маршрут.,Толық жетекті көлікті пайдаланыңыз немесе бағытты өзгертіңіз.,Use a 4WD vehicle or change the route.
+split_driving_day,long_drive,,Разделите день: добавьте ночёвку или второго водителя.,Күнді бөліңіз: түнеуді немесе екінші жүргізушіні қосыңыз.,Split the day: add an overnight stop or a second driver.
+slow_down_wind,wind_dust,,Снизьте скорость и держитесь подальше от края обрывов.,"Жылдамдықты азайтып, жарқабақ шетінен аулақ болыңыз.",Reduce speed and stay away from cliff edges.
+move_camp_from_cliff,cliff_camp,,Перенесите стоянку минимум на 30 м от обрыва.,Аялдаманы жарқабақтан кемінде 30 м қашық орналастырыңыз.,Move the camp at least 30 m away from the cliff.
+check_permit,permit_required,,Проверьте требования к пропуску до выезда.,Жолға шығар алдында рұқсатнама талаптарын тексеріңіз.,Check the permit requirements before departure.
+follow_site_rules,sacred_site_rules,,Ознакомьтесь с правилами посещения святыни (вкладка «Места»).,Киелі орынға бару ережелерімен танысыңыз («Орындар» бөлімі).,Read the sacred site visiting rules (Places tab).

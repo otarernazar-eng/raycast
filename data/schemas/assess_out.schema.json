@@ -1,0 +1,25 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "SafeTrip Assess Output",
+  "type": "object",
+  "required": [
+    "trip_id",
+    "risk",
+    "segments",
+    "factors",
+    "mitigations",
+    "summary_ru",
+    "summary_kk",
+    "summary_en"
+  ],
+  "properties": {
+    "risk": {
+      "enum": [
+        "red",
+        "yellow",
+        "green",
+        "insufficient_data"
+      ]
+    }
+  }
+}

@@ -1,0 +1,38 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "properties": {
+        "name": "Ustyurt State Nature Reserve (permit required)"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              54.1,
+              42.55
+            ],
+            [
+              54.75,
+              42.55
+            ],
+            [
+              54.75,
+              43.05
+            ],
+            [
+              54.1,
+              43.05
+            ],
+            [
+              54.1,
+              42.55
+            ]
+          ]
+        ]
+      }
+    }
+  ]
+}

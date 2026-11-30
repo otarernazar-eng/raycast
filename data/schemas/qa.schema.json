@@ -1,0 +1,19 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "SafeTrip QA Input",
+  "type": "object",
+  "required": [
+    "qid",
+    "lang",
+    "question"
+  ],
+  "properties": {
+    "lang": {
+      "enum": [
+        "kk",
+        "ru",
+        "en"
+      ]
+    }
+  }
+}

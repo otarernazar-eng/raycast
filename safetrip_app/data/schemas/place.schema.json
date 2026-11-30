@@ -1,0 +1,38 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "kb place (JSONL record)",
+  "type": "object",
+  "required": [
+    "id",
+    "type",
+    "names",
+    "coordinates",
+    "fields",
+    "source",
+    "source_date"
+  ],
+  "properties": {
+    "id": {
+      "type": "string"
+    },
+    "coordinates": {
+      "type": "array",
+      "items": {
+        "type": "number"
+      },
+      "minItems": 2,
+      "maxItems": 2,
+      "description": "GeoJSON order: [lon, lat]"
+    },
+    "fields": {
+      "type": "object",
+      "description": "field -> lang -> {text, translated}"
+    },
+    "source": {
+      "type": "string"
+    },
+    "source_date": {
+      "type": "string"
+    }
+  }
+}

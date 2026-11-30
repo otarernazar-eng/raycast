@@ -1,0 +1,15 @@
+{"qid": "QT-01", "lang": "ru", "question": "Какие правила посещения Караман-Ата?", "expected_citation": "kb:place:KARAMAN_ATA#rules", "expected_abstained": false}
+{"qid": "QT-02", "lang": "ru", "question": "Какие правила в мечети Масат-Ата?", "expected_citation": "kb:place:MASAT_ATA#rules", "expected_abstained": false}
+{"qid": "QT-03", "lang": "ru", "question": "Расскажи про каньон Капамсай.", "expected_citation": "kb:place:KAPAMSAY#description", "expected_abstained": false}
+{"qid": "QT-04", "lang": "ru", "question": "Есть ли вода в Сауре?", "expected_citation": "kb:place:SAURA#water", "expected_abstained": false}
+{"qid": "QT-05", "lang": "ru", "question": "Расскажи о Голубой бухте.", "expected_citation": "kb:place:BLUE_BAY#description", "expected_abstained": false}
+{"qid": "QT-06", "lang": "ru", "question": "Где ближайшая заправка от Актау?", "expected_citation": "kb:place:FUEL_AKTAU#name", "expected_abstained": false, "context": {"trip_id": "MT-001", "node": "AKTAU", "available_fuel_stations": ["FUEL_AKTAU"]}}
+{"qid": "QT-07", "lang": "ru", "question": "Сколько стоит отель в Тузбаире?", "expected_citation": null, "expected_abstained": true}
+{"qid": "QT-08", "lang": "kk", "question": "Қараман-Ата ережелері қандай?", "expected_citation": "kb:place:KARAMAN_ATA#rules", "expected_abstained": false}
+{"qid": "QT-09", "lang": "kk", "question": "Қапамсай шатқалы туралы айт.", "expected_citation": "kb:place:KAPAMSAY#description", "expected_abstained": false}
+{"qid": "QT-10", "lang": "kk", "question": "Саурада су бар ма?", "expected_citation": "kb:place:SAURA#water", "expected_abstained": false}
+{"qid": "QT-11", "lang": "kk", "question": "Тұзбайырда қонақүй бар ма?", "expected_citation": null, "expected_abstained": true}
+{"qid": "QT-12", "lang": "en", "question": "What are the rules at Karaman-Ata?", "expected_citation": "kb:place:KARAMAN_ATA#rules", "expected_abstained": false}
+{"qid": "QT-13", "lang": "en", "question": "Tell me about Kapamsay Canyon.", "expected_citation": "kb:place:KAPAMSAY#description", "expected_abstained": false}
+{"qid": "QT-14", "lang": "en", "question": "Is there water at Saura?", "expected_citation": "kb:place:SAURA#water", "expected_abstained": false}
+{"qid": "QT-15", "lang": "en", "question": "How much is a hotel at Tuzbair?", "expected_citation": null, "expected_abstained": true}

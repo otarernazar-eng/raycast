@@ -1,0 +1,156 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "trip (JSONL record)",
+  "type": "object",
+  "required": [
+    "trip_id",
+    "days",
+    "vehicle",
+    "vehicles",
+    "people",
+    "water_l"
+  ],
+  "properties": {
+    "trip_id": {
+      "type": "string"
+    },
+    "days": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "day",
+          "nodes",
+          "start_at"
+        ],
+        "properties": {
+          "day": {
+            "type": "integer"
+          },
+          "nodes": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "start_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "stops": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "node": {
+                  "type": "string"
+                },
+                "minutes": {
+                  "type": "number"
+                }
+              }
+            }
+          },
+          "night_windows": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "node": {
+                  "type": "string"
+                },
+                "sunset_at": {
+                  "type": "string"
+                },
+                "next_sunrise_at": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "camps": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "node": {
+                  "type": "string"
+                },
+                "lat": {
+                  "type": "number"
+                },
+                "lon": {
+                  "type": "number"
+                },
+                "cliff_dist_m": {
+                  "type": "number"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "vehicle": {
+      "type": "object",
+      "required": [
+        "drive",
+        "full_range_km",
+        "fuel_fraction"
+      ]
+    },
+    "vehicles": {
+      "type": "integer"
+    },
+    "people": {
+      "type": "integer"
+    },
+    "water_l": {
+      "type": "number"
+    },
+    "weather": {
+      "type": "object",
+      "properties": {
+        "temp_c": {
+          "type": "number"
+        },
+        "gust_m_s": {
+          "type": "number"
+        },
+        "rain_72h_mm": {
+          "type": "number"
+        },
+        "by_day": {
+          "type": "object"
+        },
+        "by_edge": {
+          "type": "object"
+        }
+      }
+    },
+    "fuel_available": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "permit_zones": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "sacred_points": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "node_types": {
+      "type": "object"
+    }
+  }
+}

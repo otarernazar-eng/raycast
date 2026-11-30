@@ -1,0 +1,53 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "question (JSONL record)",
+  "type": "object",
+  "required": [
+    "qid",
+    "question"
+  ],
+  "properties": {
+    "qid": {
+      "type": "string"
+    },
+    "lang": {
+      "enum": [
+        "kk",
+        "ru",
+        "en"
+      ]
+    },
+    "question": {
+      "type": "string"
+    },
+    "context": {
+      "type": "object",
+      "properties": {
+        "trip_id": {
+          "type": "string"
+        },
+        "node": {
+          "type": "string"
+        },
+        "target": {
+          "type": "string"
+        },
+        "now": {
+          "type": "string"
+        },
+        "fuel_left_km": {
+          "type": "number"
+        },
+        "sunset_at": {
+          "type": "string"
+        },
+        "fuel_available": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    }
+  }
+}

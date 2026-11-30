@@ -1,0 +1,2734 @@
+{
+  "type": "FeatureCollection",
+  "name": "mangystau_roads",
+  "features": [
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            51.1682,
+            43.6511
+          ],
+          [
+            52.0867,
+            43.5936
+          ]
+        ]
+      },
+      "properties": {
+        "id": "R_AKT_ZHT",
+        "from": "AKTAU",
+        "to": "ZHETIBAY",
+        "length_km": 75.0,
+        "surface": "асфальт",
+        "offroad": false,
+        "requires_4wd": false,
+        "no_coverage": false,
+        "sor": false,
+        "open_terrain": true,
+        "restricted": false,
+        "source": "OpenStreetMap (ODbL, https://www.openstreetmap.org/copyright)",
+        "as_of": "2026-11-29"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            52.0867,
+            43.5936
+          ],
+          [
+            51.1682,
+            43.6511
+          ]
+        ]
+      },
+      "properties": {
+        "id": "R_AKT_ZHT_REV",
+        "from": "ZHETIBAY",
+        "to": "AKTAU",
+        "length_km": 75.0,
+        "surface": "асфальт",
+        "offroad": false,
+        "requires_4wd": false,
+        "no_coverage": false,
+        "sor": false,
+        "open_terrain": true,
+        "restricted": false,
+        "source": "OpenStreetMap (ODbL, https://www.openstreetmap.org/copyright)",
+        "as_of": "2026-11-29"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            52.0867,
+            43.5936
+          ],
+          [
+            52.8619,
+            43.3412
+          ]
+        ]
+      },
+      "properties": {
+        "id": "R_ZHT_ZHN",
+        "from": "ZHETIBAY",
+        "to": "ZHANAOZEN",
+        "length_km": 75.0,
+        "surface": "асфальт",
+        "offroad": false,
+        "requires_4wd": false,
+        "no_coverage": false,
+        "sor": false,
+        "open_terrain": true,
+        "restricted": false,
+        "source": "OpenStreetMap (ODbL, https://www.openstreetmap.org/copyright)",
+        "as_of": "2026-11-29"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            52.8619,
+            43.3412
+          ],
+          [
+            52.0867,
+            43.5936
+          ]
+        ]
+      },
+      "properties": {
+        "id": "R_ZHT_ZHN_REV",
+        "from": "ZHANAOZEN",
+        "to": "ZHETIBAY",
+        "length_km": 75.0,
+        "surface": "асфальт",
+        "offroad": false,
+        "requires_4wd": false,
+        "no_coverage": false,
+        "sor": false,
+        "open_terrain": true,
+        "restricted": false,
+        "source": "OpenStreetMap (ODbL, https://www.openstreetmap.org/copyright)",
+        "as_of": "2026-11-29"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            52.8619,
+            43.3412
+          ],
+          [
+            53.151,
+            43.305
+          ]
+        ]
+      },
+      "properties": {
+        "id": "R_ZHN_KZS",
+        "from": "ZHANAOZEN",
+        "to": "KYZYLSAI",
+        "length_km": 28.0,
+        "surface": "асфальт",
+        "offroad": false,
+        "requires_4wd": false,
+        "no_coverage": false,
+        "sor": false,
+        "open_terrain": true,
+        "restricted": false,
+        "source": "OpenStreetMap (ODbL, https://www.openstreetmap.org/copyright)",
+        "as_of": "2026-11-29"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            53.151,
+            43.305
+          ],
+          [
+            52.8619,
+            43.3412
+          ]
+        ]
+      },
+      "properties": {
+        "id": "R_ZHN_KZS_REV",
+        "from": "KYZYLSAI",
+        "to": "ZHANAOZEN",
+        "length_km": 28.0,
+        "surface": "асфальт",
+        "offroad": false,
+        "requires_4wd": false,
+        "no_coverage": false,
+        "sor": false,
+        "open_terrain": true,
+        "restricted": false,
+        "source": "OpenStreetMap (ODbL, https://www.openstreetmap.org/copyright)",
+        "as_of": "2026-11-29"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            53.151,
+            43.305
+          ],
+          [
+            53.4045,
+            43.368
+          ]
+        ]
+      },
+      "properties": {
+        "id": "R_KZS_SNK",
+        "from": "KYZYLSAI",
+        "to": "SENEK",
+        "length_km": 32.0,
+        "surface": "асфальт",
+        "offroad": false,
+        "requires_4wd": false,
+        "no_coverage": false,
+        "sor": false,
+        "open_terrain": true,
+        "restricted": false,
+        "source": "OpenStreetMap (ODbL, https://www.openstreetmap.org/copyright)",
+        "as_of": "2026-11-29"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            53.4045,
+            43.368
+          ],
+          [
+            53.151,
+            43.305
+          ]
+        ]
+      },
+      "properties": {
+        "id": "R_KZS_SNK_REV",
+        "from": "SENEK",
+        "to": "KYZYLSAI",
+        "length_km": 32.0,
+        "surface": "асфальт",
+        "offroad": false,
+        "requires_4wd": false,
+        "no_coverage": false,
+        "sor": false,
+        "open_terrain": true,
+        "restricted": false,
+        "source": "OpenStreetMap (ODbL, https://www.openstreetmap.org/copyright)",
+        "as_of": "2026-11-29"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            53.4045,
+            43.368
+          ],
+          [
+            53.785,
+            43.392
+          ]
+        ]
+      },
+      "properties": {
+        "id": "R_SNK_KZK",
+        "from": "SENEK",
+        "to": "KYZYLKUP",
+        "length_km": 48.0,
+        "surface": "грунт",
+        "offroad": false,
+        "requires_4wd": false,
+        "no_coverage": true,
+        "sor": false,
+        "open_terrain": true,
+        "restricted": false,
+        "source": "OpenStreetMap (ODbL, https://www.openstreetmap.org/copyright)",
+        "as_of": "2026-11-29"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            53.785,
+            43.392
+          ],
+          [
+            53.4045,
+            43.368
+          ]
+        ]
+      },
+      "properties": {
+        "id": "R_SNK_KZK_REV",
+        "from": "KYZYLKUP",
+        "to": "SENEK",
+        "length_km": 48.0,
+        "surface": "грунт",
+        "offroad": false,
+        "requires_4wd": false,
+        "no_coverage": true,
+        "sor": false,
+        "open_terrain": true,
+        "restricted": false,
+        "source": "OpenStreetMap (ODbL, https://www.openstreetmap.org/copyright)",
+        "as_of": "2026-11-29"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            53.785,
+            43.392
+          ],
+          [
+            54.0725,
+            43.416
+          ]
+        ]
+      },
+      "properties": {
+        "id": "R_KZK_BOZ",
+        "from": "KYZYLKUP",
+        "to": "BOZZHYRA",
+        "length_km": 36.0,
+        "surface": "бездорожье",
+        "offroad": true,
+        "requires_4wd": true,
+        "no_coverage": true,
+        "sor": true,
+        "open_terrain": true,
+        "restricted": false,
+        "source": "OpenStreetMap (ODbL, https://www.openstreetmap.org/copyright)",
+        "as_of": "2026-11-29"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            54.0725,
+            43.416
+          ],
+          [
+            53.785,
+            43.392
+          ]
+        ]
+      },
+      "properties": {
+        "id": "R_KZK_BOZ_REV",
+        "from": "BOZZHYRA",
+        "to": "KYZYLKUP",
+        "length_km": 36.0,
+        "surface": "бездорожье",
+        "offroad": true,
+        "requires_4wd": true,
+        "no_coverage": true,
+        "sor": true,
+        "open_terrain": true,
+        "restricted": false,
+        "source": "OpenStreetMap (ODbL, https://www.openstreetmap.org/copyright)",
+        "as_of": "2026-11-29"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            53.4045,
+            43.368
+          ],
+          [
+            53.442,
+            43.541
+          ]
+        ]
+      },
+      "properties": {
+        "id": "R_SNK_SHP",
+        "from": "SENEK",
+        "to": "SHOPAN_ATA",
+        "length_km": 26.0,
+        "surface": "грейдер",
+        "offroad": false,
+        "requires_4wd": false,
+        "no_coverage": true,
+        "sor": false,
+        "open_terrain": true,
+        "restricted": false,
+        "source": "OpenStreetMap (ODbL, https://www.openstreetmap.org/copyright)",
+        "as_of": "2026-11-29"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            53.442,
+            43.541
+          ],
+          [
+            53.4045,
+            43.368
+          ]
+        ]
+      },
+      "properties": {
+        "id": "R_SNK_SHP_REV",
+        "from": "SHOPAN_ATA",
+        "to": "SENEK",
+        "length_km": 26.0,
+        "surface": "грейдер",
+        "offroad": false,
+        "requires_4wd": false,
+        "no_coverage": true,
+        "sor": false,
+        "open_terrain": true,
+        "restricted": false,
+        "source": "OpenStreetMap (ODbL, https://www.openstreetmap.org/copyright)",
+        "as_of": "2026-11-29"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            53.442,
+            43.541
+          ],
+          [
+            54.076,
+            43.597
+          ]
+        ]
+      },
+      "properties": {
+        "id": "R_SHP_BKT",
+        "from": "SHOPAN_ATA",
+        "to": "BEKET_ATA",
+        "length_km": 88.0,
+        "surface": "грейдер",
+        "offroad": false,
+        "requires_4wd": false,
+        "no_coverage": true,
+        "sor": false,
+        "open_terrain": true,
+        "restricted": false,
+        "source": "OpenStreetMap (ODbL, https://www.openstreetmap.org/copyright)",
+        "as_of": "2026-11-29"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            54.076,
+            43.597
+          ],
+          [
+            53.442,
+            43.541
+          ]
+        ]
+      },
+      "properties": {
+        "id": "R_SHP_BKT_REV",
+        "from": "BEKET_ATA",
+        "to": "SHOPAN_ATA",
+        "length_km": 88.0,
+        "surface": "грейдер",
+        "offroad": false,
+        "requires_4wd": false,
+        "no_coverage": true,
+        "sor": false,
+        "open_terrain": true,
+        "restricted": false,
+        "source": "OpenStreetMap (ODbL, https://www.openstreetmap.org/copyright)",
+        "as_of": "2026-11-29"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            53.442,
+            43.541
+          ],
+          [
+            54.0725,
+            43.416
+          ]
+        ]
+      },
+      "properties": {
+        "id": "R_SHP_BOZ_ALT",
+        "from": "SHOPAN_ATA",
+        "to": "BOZZHYRA",
+        "length_km": 92.0,
+        "surface": "грейдер",
+        "offroad": false,
+        "requires_4wd": false,
+        "no_coverage": true,
+        "sor": false,
+        "open_terrain": true,
+        "restricted": false,
+        "source": "OpenStreetMap (ODbL, https://www.openstreetmap.org/copyright)",
+        "as_of": "2026-11-29"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            54.0725,
+            43.416
+          ],
+          [
+            53.442,
+            43.541
+          ]
+        ]
+      },
+      "properties": {
+        "id": "R_SHP_BOZ_ALT_REV",
+        "from": "BOZZHYRA",
+        "to": "SHOPAN_ATA",
+        "length_km": 92.0,
+        "surface": "грейдер",
+        "offroad": false,
+        "requires_4wd": false,
+        "no_coverage": true,
+        "sor": false,
+        "open_terrain": true,
+        "restricted": false,
+        "source": "OpenStreetMap (ODbL, https://www.openstreetmap.org/copyright)",
+        "as_of": "2026-11-29"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            54.0725,
+            43.416
+          ],
+          [
+            54.076,
+            43.597
+          ]
+        ]
+      },
+      "properties": {
+        "id": "R_BOZ_BKT",
+        "from": "BOZZHYRA",
+        "to": "BEKET_ATA",
+        "length_km": 38.0,
+        "surface": "грунт",
+        "offroad": false,
+        "requires_4wd": true,
+        "no_coverage": true,
+        "sor": false,
+        "open_terrain": true,
+        "restricted": false,
+        "source": "OpenStreetMap (ODbL, https://www.openstreetmap.org/copyright)",
+        "as_of": "2026-11-29"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            54.076,
+            43.597
+          ],
+          [
+            54.0725,
+            43.416
+          ]
+        ]
+      },
+      "properties": {
+        "id": "R_BOZ_BKT_REV",
+        "from": "BEKET_ATA",
+        "to": "BOZZHYRA",
+        "length_km": 38.0,
+        "surface": "грунт",
+        "offroad": false,
+        "requires_4wd": true,
+        "no_coverage": true,
+        "sor": false,
+        "open_terrain": true,
+        "restricted": false,
+        "source": "OpenStreetMap (ODbL, https://www.openstreetmap.org/copyright)",
+        "as_of": "2026-11-29"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            54.0725,
+            43.416
+          ],
+          [
+            54.15,
+            43.18
+          ]
+        ]
+      },
+      "properties": {
+        "id": "R_BOZ_UST",
+        "from": "BOZZHYRA",
+        "to": "USTYURT_RESERVE",
+        "length_km": 34.0,
+        "surface": "бездорожье",
+        "offroad": true,
+        "requires_4wd": true,
+        "no_coverage": true,
+        "sor": false,
+        "open_terrain": true,
+        "restricted": true,
+        "source": "OpenStreetMap (ODbL, https://www.openstreetmap.org/copyright)",
+        "as_of": "2026-11-29"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            54.15,
+            43.18
+          ],
+          [
+            54.0725,
+            43.416
+          ]
+        ]
+      },
+      "properties": {
+        "id": "R_BOZ_UST_REV",
+        "from": "USTYURT_RESERVE",
+        "to": "BOZZHYRA",
+        "length_km": 34.0,
+        "surface": "бездорожье",
+        "offroad": true,
+        "requires_4wd": true,
+        "no_coverage": true,
+        "sor": false,
+        "open_terrain": true,
+        "restricted": true,
+        "source": "OpenStreetMap (ODbL, https://www.openstreetmap.org/copyright)",
+        "as_of": "2026-11-29"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            51.1682,
+            43.6511
+          ],
+          [
+            52.1422,
+            44.1669
+          ]
+        ]
+      },
+      "properties": {
+        "id": "R_AKT_SHT",
+        "from": "AKTAU",
+        "to": "SHETPE",
+        "length_km": 108.0,
+        "surface": "асфальт",
+        "offroad": false,
+        "requires_4wd": false,
+        "no_coverage": false,
+        "sor": false,
+        "open_terrain": true,
+        "restricted": false,
+        "source": "OpenStreetMap (ODbL, https://www.openstreetmap.org/copyright)",
+        "as_of": "2026-11-29"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            52.1422,
+            44.1669
+          ],
+          [
+            51.1682,
+            43.6511
+          ]
+        ]
+      },
+      "properties": {
+        "id": "R_AKT_SHT_REV",
+        "from": "SHETPE",
+        "to": "AKTAU",
+        "length_km": 108.0,
+        "surface": "асфальт",
+        "offroad": false,
+        "requires_4wd": false,
+        "no_coverage": false,
+        "sor": false,
+        "open_terrain": true,
+        "restricted": false,
+        "source": "OpenStreetMap (ODbL, https://www.openstreetmap.org/copyright)",
+        "as_of": "2026-11-29"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            52.1422,
+            44.1669
+          ],
+          [
+            52.002,
+            44.256
+          ]
+        ]
+      },
+      "properties": {
+        "id": "R_SHT_SHR",
+        "from": "SHETPE",
+        "to": "SHERKALA",
+        "length_km": 18.0,
+        "surface": "грейдер",
+        "offroad": false,
+        "requires_4wd": false,
+        "no_coverage": false,
+        "sor": false,
+        "open_terrain": true,
+        "restricted": false,
+        "source": "OpenStreetMap (ODbL, https://www.openstreetmap.org/copyright)",
+        "as_of": "2026-11-29"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            52.002,
+            44.256
+          ],
+          [
+            52.1422,
+            44.1669
+          ]
+        ]
+      },
+      "properties": {
+        "id": "R_SHT_SHR_REV",
+        "from": "SHERKALA",
+        "to": "SHETPE",
+        "length_km": 18.0,
+        "surface": "грейдер",
+        "offroad": false,
+        "requires_4wd": false,
+        "no_coverage": false,
+        "sor": false,
+        "open_terrain": true,
+        "restricted": false,
+        "source": "OpenStreetMap (ODbL, https://www.openstreetmap.org/copyright)",
+        "as_of": "2026-11-29"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            52.002,
+            44.256
+          ],
+          [
+            51.961,
+            44.331
+          ]
+        ]
+      },
+      "properties": {
+        "id": "R_SHR_AIR",
+        "from": "SHERKALA",
+        "to": "AIRAKTY",
+        "length_km": 12.0,
+        "surface": "грунт",
+        "offroad": false,
+        "requires_4wd": false,
+        "no_coverage": true,
+        "sor": false,
+        "open_terrain": true,
+        "restricted": false,
+        "source": "OpenStreetMap (ODbL, https://www.openstreetmap.org/copyright)",
+        "as_of": "2026-11-29"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            51.961,
+            44.331
+          ],
+          [
+            52.002,
+            44.256
+          ]
+        ]
+      },
+      "properties": {
+        "id": "R_SHR_AIR_REV",
+        "from": "AIRAKTY",
+        "to": "SHERKALA",
+        "length_km": 12.0,
+        "surface": "грунт",
+        "offroad": false,
+        "requires_4wd": false,
+        "no_coverage": true,
+        "sor": false,
+        "open_terrain": true,
+        "restricted": false,
+        "source": "OpenStreetMap (ODbL, https://www.openstreetmap.org/copyright)",
+        "as_of": "2026-11-29"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            52.1422,
+            44.1669
+          ],
+          [
+            51.594,
+            44.324
+          ]
+        ]
+      },
+      "properties": {
+        "id": "R_SHT_TOR",
+        "from": "SHETPE",
+        "to": "TORYSH",
+        "length_km": 48.0,
+        "surface": "грунт",
+        "offroad": false,
+        "requires_4wd": false,
+        "no_coverage": true,
+        "sor": false,
+        "open_terrain": true,
+        "restricted": false,
+        "source": "OpenStreetMap (ODbL, https://www.openstreetmap.org/copyright)",
+        "as_of": "2026-11-29"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            51.594,
+            44.324
+          ],
+          [
+            52.1422,
+            44.1669
+          ]
+        ]
+      },
+      "properties": {
+        "id": "R_SHT_TOR_REV",
+        "from": "TORYSH",
+        "to": "SHETPE",
+        "length_km": 48.0,
+        "surface": "грунт",
+        "offroad": false,
+        "requires_4wd": false,
+        "no_coverage": true,
+        "sor": false,
+        "open_terrain": true,
+        "restricted": false,
+        "source": "OpenStreetMap (ODbL, https://www.openstreetmap.org/copyright)",
+        "as_of": "2026-11-29"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            52.1422,
+            44.1669
+          ],
+          [
+            53.532,
+            44.326
+          ]
+        ]
+      },
+      "properties": {
+        "id": "R_SHT_SAI",
+        "from": "SHETPE",
+        "to": "SAIOTES",
+        "length_km": 132.0,
+        "surface": "асфальт",
+        "offroad": false,
+        "requires_4wd": false,
+        "no_coverage": false,
+        "sor": false,
+        "open_terrain": true,
+        "restricted": false,
+        "source": "OpenStreetMap (ODbL, https://www.openstreetmap.org/copyright)",
+        "as_of": "2026-11-29"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            53.532,
+            44.326
+          ],
+          [
+            52.1422,
+            44.1669
+          ]
+        ]
+      },
+      "properties": {
+        "id": "R_SHT_SAI_REV",
+        "from": "SAIOTES",
+        "to": "SHETPE",
+        "length_km": 132.0,
+        "surface": "асфальт",
+        "offroad": false,
+        "requires_4wd": false,
+        "no_coverage": false,
+        "sor": false,
+        "open_terrain": true,
+        "restricted": false,
+        "source": "OpenStreetMap (ODbL, https://www.openstreetmap.org/copyright)",
+        "as_of": "2026-11-29"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            52.1422,
+            44.1669
+          ],
+          [
+            53.133,
+            44.018
+          ]
+        ]
+      },
+      "properties": {
+        "id": "R_SHT_TUZ",
+        "from": "SHETPE",
+        "to": "TUZBAIR",
+        "length_km": 112.0,
+        "surface": "бездорожье",
+        "offroad": true,
+        "requires_4wd": true,
+        "no_coverage": true,
+        "sor": true,
+        "open_terrain": true,
+        "restricted": false,
+        "source": "OpenStreetMap (ODbL, https://www.openstreetmap.org/copyright)",
+        "as_of": "2026-11-29"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            53.133,
+            44.018
+          ],
+          [
+            52.1422,
+            44.1669
+          ]
+        ]
+      },
+      "properties": {
+        "id": "R_SHT_TUZ_REV",
+        "from": "TUZBAIR",
+        "to": "SHETPE",
+        "length_km": 112.0,
+        "surface": "бездорожье",
+        "offroad": true,
+        "requires_4wd": true,
+        "no_coverage": true,
+        "sor": true,
+        "open_terrain": true,
+        "restricted": false,
+        "source": "OpenStreetMap (ODbL, https://www.openstreetmap.org/copyright)",
+        "as_of": "2026-11-29"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            53.532,
+            44.326
+          ],
+          [
+            53.133,
+            44.018
+          ]
+        ]
+      },
+      "properties": {
+        "id": "R_SAI_TUZ",
+        "from": "SAIOTES",
+        "to": "TUZBAIR",
+        "length_km": 58.0,
+        "surface": "грунт",
+        "offroad": false,
+        "requires_4wd": true,
+        "no_coverage": true,
+        "sor": true,
+        "open_terrain": true,
+        "restricted": false,
+        "source": "OpenStreetMap (ODbL, https://www.openstreetmap.org/copyright)",
+        "as_of": "2026-11-29"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            53.133,
+            44.018
+          ],
+          [
+            53.532,
+            44.326
+          ]
+        ]
+      },
+      "properties": {
+        "id": "R_SAI_TUZ_REV",
+        "from": "TUZBAIR",
+        "to": "SAIOTES",
+        "length_km": 58.0,
+        "surface": "грунт",
+        "offroad": false,
+        "requires_4wd": true,
+        "no_coverage": true,
+        "sor": true,
+        "open_terrain": true,
+        "restricted": false,
+        "source": "OpenStreetMap (ODbL, https://www.openstreetmap.org/copyright)",
+        "as_of": "2026-11-29"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            53.532,
+            44.326
+          ],
+          [
+            55.1972,
+            45.324
+          ]
+        ]
+      },
+      "properties": {
+        "id": "R_SAI_BNU",
+        "from": "SAIOTES",
+        "to": "BEINEU",
+        "length_km": 168.0,
+        "surface": "асфальт",
+        "offroad": false,
+        "requires_4wd": false,
+        "no_coverage": false,
+        "sor": false,
+        "open_terrain": true,
+        "restricted": false,
+        "source": "OpenStreetMap (ODbL, https://www.openstreetmap.org/copyright)",
+        "as_of": "2026-11-29"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            55.1972,
+            45.324
+          ],
+          [
+            53.532,
+            44.326
+          ]
+        ]
+      },
+      "properties": {
+        "id": "R_SAI_BNU_REV",
+        "from": "BEINEU",
+        "to": "SAIOTES",
+        "length_km": 168.0,
+        "surface": "асфальт",
+        "offroad": false,
+        "requires_4wd": false,
+        "no_coverage": false,
+        "sor": false,
+        "open_terrain": true,
+        "restricted": false,
+        "source": "OpenStreetMap (ODbL, https://www.openstreetmap.org/copyright)",
+        "as_of": "2026-11-29"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            51.1682,
+            43.6511
+          ],
+          [
+            50.946,
+            44.142
+          ]
+        ]
+      },
+      "properties": {
+        "id": "R_AKT_BLU",
+        "from": "AKTAU",
+        "to": "BLUE_BAY",
+        "length_km": 65.0,
+        "surface": "асфальт",
+        "offroad": false,
+        "requires_4wd": false,
+        "no_coverage": false,
+        "sor": false,
+        "open_terrain": true,
+        "restricted": false,
+        "source": "OpenStreetMap (ODbL, https://www.openstreetmap.org/copyright)",
+        "as_of": "2026-11-29"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            50.946,
+            44.142
+          ],
+          [
+            51.1682,
+            43.6511
+          ]
+        ]
+      },
+      "properties": {
+        "id": "R_AKT_BLU_REV",
+        "from": "BLUE_BAY",
+        "to": "AKTAU",
+        "length_km": 65.0,
+        "surface": "асфальт",
+        "offroad": false,
+        "requires_4wd": false,
+        "no_coverage": false,
+        "sor": false,
+        "open_terrain": true,
+        "restricted": false,
+        "source": "OpenStreetMap (ODbL, https://www.openstreetmap.org/copyright)",
+        "as_of": "2026-11-29"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            50.946,
+            44.142
+          ],
+          [
+            50.79,
+            44.234
+          ]
+        ]
+      },
+      "properties": {
+        "id": "R_BLU_SAU",
+        "from": "BLUE_BAY",
+        "to": "SAURA",
+        "length_km": 22.0,
+        "surface": "грейдер",
+        "offroad": false,
+        "requires_4wd": false,
+        "no_coverage": true,
+        "sor": false,
+        "open_terrain": true,
+        "restricted": false,
+        "source": "OpenStreetMap (ODbL, https://www.openstreetmap.org/copyright)",
+        "as_of": "2026-11-29"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            50.79,
+            44.234
+          ],
+          [
+            50.946,
+            44.142
+          ]
+        ]
+      },
+      "properties": {
+        "id": "R_BLU_SAU_REV",
+        "from": "SAURA",
+        "to": "BLUE_BAY",
+        "length_km": 22.0,
+        "surface": "грейдер",
+        "offroad": false,
+        "requires_4wd": false,
+        "no_coverage": true,
+        "sor": false,
+        "open_terrain": true,
+        "restricted": false,
+        "source": "OpenStreetMap (ODbL, https://www.openstreetmap.org/copyright)",
+        "as_of": "2026-11-29"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            50.79,
+            44.234
+          ],
+          [
+            50.2639,
+            44.5065
+          ]
+        ]
+      },
+      "properties": {
+        "id": "R_SAU_FRT",
+        "from": "SAURA",
+        "to": "FORT_SHEVCHENKO",
+        "length_km": 54.0,
+        "surface": "асфальт",
+        "offroad": false,
+        "requires_4wd": false,
+        "no_coverage": false,
+        "sor": false,
+        "open_terrain": true,
+        "restricted": false,
+        "source": "OpenStreetMap (ODbL, https://www.openstreetmap.org/copyright)",
+        "as_of": "2026-11-29"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            50.2639,
+            44.5065
+          ],
+          [
+            50.79,
+            44.234
+          ]
+        ]
+      },
+      "properties": {
+        "id": "R_SAU_FRT_REV",
+        "from": "FORT_SHEVCHENKO",
+        "to": "SAURA",
+        "length_km": 54.0,
+        "surface": "асфальт",
+        "offroad": false,
+        "requires_4wd": false,
+        "no_coverage": false,
+        "sor": false,
+        "open_terrain": true,
+        "restricted": false,
+        "source": "OpenStreetMap (ODbL, https://www.openstreetmap.org/copyright)",
+        "as_of": "2026-11-29"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            50.2639,
+            44.5065
+          ],
+          [
+            50.618,
+            44.576
+          ]
+        ]
+      },
+      "properties": {
+        "id": "R_FRT_TAM",
+        "from": "FORT_SHEVCHENKO",
+        "to": "TAMSHALY",
+        "length_km": 32.0,
+        "surface": "грунт",
+        "offroad": false,
+        "requires_4wd": false,
+        "no_coverage": true,
+        "sor": false,
+        "open_terrain": true,
+        "restricted": false,
+        "source": "OpenStreetMap (ODbL, https://www.openstreetmap.org/copyright)",
+        "as_of": "2026-11-29"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            50.618,
+            44.576
+          ],
+          [
+            50.2639,
+            44.5065
+          ]
+        ]
+      },
+      "properties": {
+        "id": "R_FRT_TAM_REV",
+        "from": "TAMSHALY",
+        "to": "FORT_SHEVCHENKO",
+        "length_km": 32.0,
+        "surface": "грунт",
+        "offroad": false,
+        "requires_4wd": false,
+        "no_coverage": true,
+        "sor": false,
+        "open_terrain": true,
+        "restricted": false,
+        "source": "OpenStreetMap (ODbL, https://www.openstreetmap.org/copyright)",
+        "as_of": "2026-11-29"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            50.618,
+            44.576
+          ],
+          [
+            50.818,
+            44.614
+          ]
+        ]
+      },
+      "properties": {
+        "id": "R_TAM_ZHY",
+        "from": "TAMSHALY",
+        "to": "ZHYGYLGAN",
+        "length_km": 24.0,
+        "surface": "бездорожье",
+        "offroad": true,
+        "requires_4wd": true,
+        "no_coverage": true,
+        "sor": false,
+        "open_terrain": true,
+        "restricted": false,
+        "source": "OpenStreetMap (ODbL, https://www.openstreetmap.org/copyright)",
+        "as_of": "2026-11-29"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            50.818,
+            44.614
+          ],
+          [
+            50.618,
+            44.576
+          ]
+        ]
+      },
+      "properties": {
+        "id": "R_TAM_ZHY_REV",
+        "from": "ZHYGYLGAN",
+        "to": "TAMSHALY",
+        "length_km": 24.0,
+        "surface": "бездорожье",
+        "offroad": true,
+        "requires_4wd": true,
+        "no_coverage": true,
+        "sor": false,
+        "open_terrain": true,
+        "restricted": false,
+        "source": "OpenStreetMap (ODbL, https://www.openstreetmap.org/copyright)",
+        "as_of": "2026-11-29"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            50.818,
+            44.614
+          ],
+          [
+            50.968,
+            44.576
+          ]
+        ]
+      },
+      "properties": {
+        "id": "R_ZHY_SUL",
+        "from": "ZHYGYLGAN",
+        "to": "SULTAN_EPE",
+        "length_km": 22.0,
+        "surface": "грунт",
+        "offroad": false,
+        "requires_4wd": true,
+        "no_coverage": true,
+        "sor": false,
+        "open_terrain": true,
+        "restricted": false,
+        "source": "OpenStreetMap (ODbL, https://www.openstreetmap.org/copyright)",
+        "as_of": "2026-11-29"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            50.968,
+            44.576
+          ],
+          [
+            50.818,
+            44.614
+          ]
+        ]
+      },
+      "properties": {
+        "id": "R_ZHY_SUL_REV",
+        "from": "SULTAN_EPE",
+        "to": "ZHYGYLGAN",
+        "length_km": 22.0,
+        "surface": "грунт",
+        "offroad": false,
+        "requires_4wd": true,
+        "no_coverage": true,
+        "sor": false,
+        "open_terrain": true,
+        "restricted": false,
+        "source": "OpenStreetMap (ODbL, https://www.openstreetmap.org/copyright)",
+        "as_of": "2026-11-29"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            50.968,
+            44.576
+          ],
+          [
+            51.124,
+            44.455
+          ]
+        ]
+      },
+      "properties": {
+        "id": "R_SUL_SHK",
+        "from": "SULTAN_EPE",
+        "to": "SHAKPAK_ATA",
+        "length_km": 25.0,
+        "surface": "грунт",
+        "offroad": false,
+        "requires_4wd": true,
+        "no_coverage": true,
+        "sor": false,
+        "open_terrain": true,
+        "restricted": false,
+        "source": "OpenStreetMap (ODbL, https://www.openstreetmap.org/copyright)",
+        "as_of": "2026-11-29"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            51.124,
+            44.455
+          ],
+          [
+            50.968,
+            44.576
+          ]
+        ]
+      },
+      "properties": {
+        "id": "R_SUL_SHK_REV",
+        "from": "SHAKPAK_ATA",
+        "to": "SULTAN_EPE",
+        "length_km": 25.0,
+        "surface": "грунт",
+        "offroad": false,
+        "requires_4wd": true,
+        "no_coverage": true,
+        "sor": false,
+        "open_terrain": true,
+        "restricted": false,
+        "source": "OpenStreetMap (ODbL, https://www.openstreetmap.org/copyright)",
+        "as_of": "2026-11-29"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            51.124,
+            44.455
+          ],
+          [
+            51.028,
+            44.492
+          ]
+        ]
+      },
+      "properties": {
+        "id": "R_SHK_KAP",
+        "from": "SHAKPAK_ATA",
+        "to": "KAPAMSAY",
+        "length_km": 14.0,
+        "surface": "грунт",
+        "offroad": false,
+        "requires_4wd": true,
+        "no_coverage": true,
+        "sor": false,
+        "open_terrain": true,
+        "restricted": false,
+        "source": "OpenStreetMap (ODbL, https://www.openstreetmap.org/copyright)",
+        "as_of": "2026-11-29"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            51.028,
+            44.492
+          ],
+          [
+            51.124,
+            44.455
+          ]
+        ]
+      },
+      "properties": {
+        "id": "R_SHK_KAP_REV",
+        "from": "KAPAMSAY",
+        "to": "SHAKPAK_ATA",
+        "length_km": 14.0,
+        "surface": "грунт",
+        "offroad": false,
+        "requires_4wd": true,
+        "no_coverage": true,
+        "sor": false,
+        "open_terrain": true,
+        "restricted": false,
+        "source": "OpenStreetMap (ODbL, https://www.openstreetmap.org/copyright)",
+        "as_of": "2026-11-29"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            51.028,
+            44.492
+          ],
+          [
+            51.345,
+            44.342
+          ]
+        ]
+      },
+      "properties": {
+        "id": "R_KAP_TAU",
+        "from": "KAPAMSAY",
+        "to": "TAUCHIK",
+        "length_km": 36.0,
+        "surface": "грейдер",
+        "offroad": false,
+        "requires_4wd": false,
+        "no_coverage": true,
+        "sor": false,
+        "open_terrain": true,
+        "restricted": false,
+        "source": "OpenStreetMap (ODbL, https://www.openstreetmap.org/copyright)",
+        "as_of": "2026-11-29"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            51.345,
+            44.342
+          ],
+          [
+            51.028,
+            44.492
+          ]
+        ]
+      },
+      "properties": {
+        "id": "R_KAP_TAU_REV",
+        "from": "TAUCHIK",
+        "to": "KAPAMSAY",
+        "length_km": 36.0,
+        "surface": "грейдер",
+        "offroad": false,
+        "requires_4wd": false,
+        "no_coverage": true,
+        "sor": false,
+        "open_terrain": true,
+        "restricted": false,
+        "source": "OpenStreetMap (ODbL, https://www.openstreetmap.org/copyright)",
+        "as_of": "2026-11-29"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            51.1682,
+            43.6511
+          ],
+          [
+            51.345,
+            44.342
+          ]
+        ]
+      },
+      "properties": {
+        "id": "R_AKT_TAU",
+        "from": "AKTAU",
+        "to": "TAUCHIK",
+        "length_km": 88.0,
+        "surface": "асфальт",
+        "offroad": false,
+        "requires_4wd": false,
+        "no_coverage": false,
+        "sor": false,
+        "open_terrain": true,
+        "restricted": false,
+        "source": "OpenStreetMap (ODbL, https://www.openstreetmap.org/copyright)",
+        "as_of": "2026-11-29"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            51.345,
+            44.342
+          ],
+          [
+            51.1682,
+            43.6511
+          ]
+        ]
+      },
+      "properties": {
+        "id": "R_AKT_TAU_REV",
+        "from": "TAUCHIK",
+        "to": "AKTAU",
+        "length_km": 88.0,
+        "surface": "асфальт",
+        "offroad": false,
+        "requires_4wd": false,
+        "no_coverage": false,
+        "sor": false,
+        "open_terrain": true,
+        "restricted": false,
+        "source": "OpenStreetMap (ODbL, https://www.openstreetmap.org/copyright)",
+        "as_of": "2026-11-29"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            51.345,
+            44.342
+          ],
+          [
+            51.594,
+            44.324
+          ]
+        ]
+      },
+      "properties": {
+        "id": "R_TAU_TOR",
+        "from": "TAUCHIK",
+        "to": "TORYSH",
+        "length_km": 28.0,
+        "surface": "грунт",
+        "offroad": false,
+        "requires_4wd": false,
+        "no_coverage": true,
+        "sor": false,
+        "open_terrain": true,
+        "restricted": false,
+        "source": "OpenStreetMap (ODbL, https://www.openstreetmap.org/copyright)",
+        "as_of": "2026-11-29"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            51.594,
+            44.324
+          ],
+          [
+            51.345,
+            44.342
+          ]
+        ]
+      },
+      "properties": {
+        "id": "R_TAU_TOR_REV",
+        "from": "TORYSH",
+        "to": "TAUCHIK",
+        "length_km": 28.0,
+        "surface": "грунт",
+        "offroad": false,
+        "requires_4wd": false,
+        "no_coverage": true,
+        "sor": false,
+        "open_terrain": true,
+        "restricted": false,
+        "source": "OpenStreetMap (ODbL, https://www.openstreetmap.org/copyright)",
+        "as_of": "2026-11-29"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            51.1682,
+            43.6511
+          ],
+          [
+            51.651,
+            43.2
+          ]
+        ]
+      },
+      "properties": {
+        "id": "R_AKT_KRY",
+        "from": "AKTAU",
+        "to": "KURYK",
+        "length_km": 70.0,
+        "surface": "асфальт",
+        "offroad": false,
+        "requires_4wd": false,
+        "no_coverage": false,
+        "sor": false,
+        "open_terrain": true,
+        "restricted": false,
+        "source": "OpenStreetMap (ODbL, https://www.openstreetmap.org/copyright)",
+        "as_of": "2026-11-29"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            51.651,
+            43.2
+          ],
+          [
+            51.1682,
+            43.6511
+          ]
+        ]
+      },
+      "properties": {
+        "id": "R_AKT_KRY_REV",
+        "from": "KURYK",
+        "to": "AKTAU",
+        "length_km": 70.0,
+        "surface": "асфальт",
+        "offroad": false,
+        "requires_4wd": false,
+        "no_coverage": false,
+        "sor": false,
+        "open_terrain": true,
+        "restricted": false,
+        "source": "OpenStreetMap (ODbL, https://www.openstreetmap.org/copyright)",
+        "as_of": "2026-11-29"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            51.1682,
+            43.6511
+          ],
+          [
+            51.785,
+            43.425
+          ]
+        ]
+      },
+      "properties": {
+        "id": "R_AKT_KRG",
+        "from": "AKTAU",
+        "to": "KARAGIYE",
+        "length_km": 52.0,
+        "surface": "асфальт",
+        "offroad": false,
+        "requires_4wd": false,
+        "no_coverage": false,
+        "sor": false,
+        "open_terrain": true,
+        "restricted": false,
+        "source": "OpenStreetMap (ODbL, https://www.openstreetmap.org/copyright)",
+        "as_of": "2026-11-29"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            51.785,
+            43.425
+          ],
+          [
+            51.1682,
+            43.6511
+          ]
+        ]
+      },
+      "properties": {
+        "id": "R_AKT_KRG_REV",
+        "from": "KARAGIYE",
+        "to": "AKTAU",
+        "length_km": 52.0,
+        "surface": "асфальт",
+        "offroad": false,
+        "requires_4wd": false,
+        "no_coverage": false,
+        "sor": false,
+        "open_terrain": true,
+        "restricted": false,
+        "source": "OpenStreetMap (ODbL, https://www.openstreetmap.org/copyright)",
+        "as_of": "2026-11-29"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            51.785,
+            43.425
+          ],
+          [
+            52.0867,
+            43.5936
+          ]
+        ]
+      },
+      "properties": {
+        "id": "R_KRG_ZHT",
+        "from": "KARAGIYE",
+        "to": "ZHETIBAY",
+        "length_km": 28.0,
+        "surface": "асфальт",
+        "offroad": false,
+        "requires_4wd": false,
+        "no_coverage": false,
+        "sor": false,
+        "open_terrain": true,
+        "restricted": false,
+        "source": "OpenStreetMap (ODbL, https://www.openstreetmap.org/copyright)",
+        "as_of": "2026-11-29"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            52.0867,
+            43.5936
+          ],
+          [
+            51.785,
+            43.425
+          ]
+        ]
+      },
+      "properties": {
+        "id": "R_KRG_ZHT_REV",
+        "from": "ZHETIBAY",
+        "to": "KARAGIYE",
+        "length_km": 28.0,
+        "surface": "асфальт",
+        "offroad": false,
+        "requires_4wd": false,
+        "no_coverage": false,
+        "sor": false,
+        "open_terrain": true,
+        "restricted": false,
+        "source": "OpenStreetMap (ODbL, https://www.openstreetmap.org/copyright)",
+        "as_of": "2026-11-29"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            52.0867,
+            43.5936
+          ],
+          [
+            51.855,
+            43.922
+          ]
+        ]
+      },
+      "properties": {
+        "id": "R_ZHT_KRM",
+        "from": "ZHETIBAY",
+        "to": "KARAMAN_ATA",
+        "length_km": 46.0,
+        "surface": "грунт",
+        "offroad": false,
+        "requires_4wd": false,
+        "no_coverage": true,
+        "sor": false,
+        "open_terrain": true,
+        "restricted": false,
+        "source": "OpenStreetMap (ODbL, https://www.openstreetmap.org/copyright)",
+        "as_of": "2026-11-29"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            51.855,
+            43.922
+          ],
+          [
+            52.0867,
+            43.5936
+          ]
+        ]
+      },
+      "properties": {
+        "id": "R_ZHT_KRM_REV",
+        "from": "KARAMAN_ATA",
+        "to": "ZHETIBAY",
+        "length_km": 46.0,
+        "surface": "грунт",
+        "offroad": false,
+        "requires_4wd": false,
+        "no_coverage": true,
+        "sor": false,
+        "open_terrain": true,
+        "restricted": false,
+        "source": "OpenStreetMap (ODbL, https://www.openstreetmap.org/copyright)",
+        "as_of": "2026-11-29"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            52.1422,
+            44.1669
+          ],
+          [
+            52.521,
+            43.782
+          ]
+        ]
+      },
+      "properties": {
+        "id": "R_SHT_MST",
+        "from": "SHETPE",
+        "to": "MASAT_ATA",
+        "length_km": 58.0,
+        "surface": "грунт",
+        "offroad": false,
+        "requires_4wd": false,
+        "no_coverage": true,
+        "sor": false,
+        "open_terrain": true,
+        "restricted": false,
+        "source": "OpenStreetMap (ODbL, https://www.openstreetmap.org/copyright)",
+        "as_of": "2026-11-29"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            52.521,
+            43.782
+          ],
+          [
+            52.1422,
+            44.1669
+          ]
+        ]
+      },
+      "properties": {
+        "id": "R_SHT_MST_REV",
+        "from": "MASAT_ATA",
+        "to": "SHETPE",
+        "length_km": 58.0,
+        "surface": "грунт",
+        "offroad": false,
+        "requires_4wd": false,
+        "no_coverage": true,
+        "sor": false,
+        "open_terrain": true,
+        "restricted": false,
+        "source": "OpenStreetMap (ODbL, https://www.openstreetmap.org/copyright)",
+        "as_of": "2026-11-29"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            51.1682,
+            43.6511
+          ],
+          [
+            51.21,
+            43.658
+          ]
+        ]
+      },
+      "properties": {
+        "id": "R_AKT_FAKT",
+        "from": "AKTAU",
+        "to": "FUEL_AKTAU",
+        "length_km": 1.0,
+        "surface": "асфальт",
+        "offroad": false,
+        "requires_4wd": false,
+        "no_coverage": false,
+        "sor": false,
+        "open_terrain": false,
+        "restricted": false,
+        "source": "OpenStreetMap (ODbL, https://www.openstreetmap.org/copyright)",
+        "as_of": "2026-11-29"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            51.21,
+            43.658
+          ],
+          [
+            51.1682,
+            43.6511
+          ]
+        ]
+      },
+      "properties": {
+        "id": "R_AKT_FAKT_REV",
+        "from": "FUEL_AKTAU",
+        "to": "AKTAU",
+        "length_km": 1.0,
+        "surface": "асфальт",
+        "offroad": false,
+        "requires_4wd": false,
+        "no_coverage": false,
+        "sor": false,
+        "open_terrain": false,
+        "restricted": false,
+        "source": "OpenStreetMap (ODbL, https://www.openstreetmap.org/copyright)",
+        "as_of": "2026-11-29"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            52.0867,
+            43.5936
+          ],
+          [
+            52.092,
+            43.591
+          ]
+        ]
+      },
+      "properties": {
+        "id": "R_ZHT_FZHT",
+        "from": "ZHETIBAY",
+        "to": "FUEL_ZHETIBAY",
+        "length_km": 0.5,
+        "surface": "асфальт",
+        "offroad": false,
+        "requires_4wd": false,
+        "no_coverage": false,
+        "sor": false,
+        "open_terrain": false,
+        "restricted": false,
+        "source": "OpenStreetMap (ODbL, https://www.openstreetmap.org/copyright)",
+        "as_of": "2026-11-29"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            52.092,
+            43.591
+          ],
+          [
+            52.0867,
+            43.5936
+          ]
+        ]
+      },
+      "properties": {
+        "id": "R_ZHT_FZHT_REV",
+        "from": "FUEL_ZHETIBAY",
+        "to": "ZHETIBAY",
+        "length_km": 0.5,
+        "surface": "асфальт",
+        "offroad": false,
+        "requires_4wd": false,
+        "no_coverage": false,
+        "sor": false,
+        "open_terrain": false,
+        "restricted": false,
+        "source": "OpenStreetMap (ODbL, https://www.openstreetmap.org/copyright)",
+        "as_of": "2026-11-29"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            52.8619,
+            43.3412
+          ],
+          [
+            52.885,
+            43.338
+          ]
+        ]
+      },
+      "properties": {
+        "id": "R_ZHN_FZHN",
+        "from": "ZHANAOZEN",
+        "to": "FUEL_ZHANAOZEN",
+        "length_km": 1.0,
+        "surface": "асфальт",
+        "offroad": false,
+        "requires_4wd": false,
+        "no_coverage": false,
+        "sor": false,
+        "open_terrain": false,
+        "restricted": false,
+        "source": "OpenStreetMap (ODbL, https://www.openstreetmap.org/copyright)",
+        "as_of": "2026-11-29"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            52.885,
+            43.338
+          ],
+          [
+            52.8619,
+            43.3412
+          ]
+        ]
+      },
+      "properties": {
+        "id": "R_ZHN_FZHN_REV",
+        "from": "FUEL_ZHANAOZEN",
+        "to": "ZHANAOZEN",
+        "length_km": 1.0,
+        "surface": "асфальт",
+        "offroad": false,
+        "requires_4wd": false,
+        "no_coverage": false,
+        "sor": false,
+        "open_terrain": false,
+        "restricted": false,
+        "source": "OpenStreetMap (ODbL, https://www.openstreetmap.org/copyright)",
+        "as_of": "2026-11-29"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            52.1422,
+            44.1669
+          ],
+          [
+            52.148,
+            44.17
+          ]
+        ]
+      },
+      "properties": {
+        "id": "R_SHT_FSHT",
+        "from": "SHETPE",
+        "to": "FUEL_SHETPE",
+        "length_km": 0.5,
+        "surface": "асфальт",
+        "offroad": false,
+        "requires_4wd": false,
+        "no_coverage": false,
+        "sor": false,
+        "open_terrain": false,
+        "restricted": false,
+        "source": "OpenStreetMap (ODbL, https://www.openstreetmap.org/copyright)",
+        "as_of": "2026-11-29"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            52.148,
+            44.17
+          ],
+          [
+            52.1422,
+            44.1669
+          ]
+        ]
+      },
+      "properties": {
+        "id": "R_SHT_FSHT_REV",
+        "from": "FUEL_SHETPE",
+        "to": "SHETPE",
+        "length_km": 0.5,
+        "surface": "асфальт",
+        "offroad": false,
+        "requires_4wd": false,
+        "no_coverage": false,
+        "sor": false,
+        "open_terrain": false,
+        "restricted": false,
+        "source": "OpenStreetMap (ODbL, https://www.openstreetmap.org/copyright)",
+        "as_of": "2026-11-29"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            53.532,
+            44.326
+          ],
+          [
+            53.535,
+            44.324
+          ]
+        ]
+      },
+      "properties": {
+        "id": "R_SAI_FSAI",
+        "from": "SAIOTES",
+        "to": "FUEL_SAIOTES",
+        "length_km": 0.5,
+        "surface": "асфальт",
+        "offroad": false,
+        "requires_4wd": false,
+        "no_coverage": false,
+        "sor": false,
+        "open_terrain": false,
+        "restricted": false,
+        "source": "OpenStreetMap (ODbL, https://www.openstreetmap.org/copyright)",
+        "as_of": "2026-11-29"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            53.535,
+            44.324
+          ],
+          [
+            53.532,
+            44.326
+          ]
+        ]
+      },
+      "properties": {
+        "id": "R_SAI_FSAI_REV",
+        "from": "FUEL_SAIOTES",
+        "to": "SAIOTES",
+        "length_km": 0.5,
+        "surface": "асфальт",
+        "offroad": false,
+        "requires_4wd": false,
+        "no_coverage": false,
+        "sor": false,
+        "open_terrain": false,
+        "restricted": false,
+        "source": "OpenStreetMap (ODbL, https://www.openstreetmap.org/copyright)",
+        "as_of": "2026-11-29"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            50.2639,
+            44.5065
+          ],
+          [
+            50.275,
+            44.504
+          ]
+        ]
+      },
+      "properties": {
+        "id": "R_FRT_FFRT",
+        "from": "FORT_SHEVCHENKO",
+        "to": "FUEL_FORT",
+        "length_km": 1.0,
+        "surface": "асфальт",
+        "offroad": false,
+        "requires_4wd": false,
+        "no_coverage": false,
+        "sor": false,
+        "open_terrain": false,
+        "restricted": false,
+        "source": "OpenStreetMap (ODbL, https://www.openstreetmap.org/copyright)",
+        "as_of": "2026-11-29"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            50.275,
+            44.504
+          ],
+          [
+            50.2639,
+            44.5065
+          ]
+        ]
+      },
+      "properties": {
+        "id": "R_FRT_FFRT_REV",
+        "from": "FUEL_FORT",
+        "to": "FORT_SHEVCHENKO",
+        "length_km": 1.0,
+        "surface": "асфальт",
+        "offroad": false,
+        "requires_4wd": false,
+        "no_coverage": false,
+        "sor": false,
+        "open_terrain": false,
+        "restricted": false,
+        "source": "OpenStreetMap (ODbL, https://www.openstreetmap.org/copyright)",
+        "as_of": "2026-11-29"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            55.1972,
+            45.324
+          ],
+          [
+            55.19,
+            45.32
+          ]
+        ]
+      },
+      "properties": {
+        "id": "R_BNU_FBNU",
+        "from": "BEINEU",
+        "to": "FUEL_BEINEU",
+        "length_km": 1.0,
+        "surface": "асфальт",
+        "offroad": false,
+        "requires_4wd": false,
+        "no_coverage": false,
+        "sor": false,
+        "open_terrain": false,
+        "restricted": false,
+        "source": "OpenStreetMap (ODbL, https://www.openstreetmap.org/copyright)",
+        "as_of": "2026-11-29"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            55.19,
+            45.32
+          ],
+          [
+            55.1972,
+            45.324
+          ]
+        ]
+      },
+      "properties": {
+        "id": "R_BNU_FBNU_REV",
+        "from": "FUEL_BEINEU",
+        "to": "BEINEU",
+        "length_km": 1.0,
+        "surface": "асфальт",
+        "offroad": false,
+        "requires_4wd": false,
+        "no_coverage": false,
+        "sor": false,
+        "open_terrain": false,
+        "restricted": false,
+        "source": "OpenStreetMap (ODbL, https://www.openstreetmap.org/copyright)",
+        "as_of": "2026-11-29"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            51.651,
+            43.2
+          ],
+          [
+            51.655,
+            43.205
+          ]
+        ]
+      },
+      "properties": {
+        "id": "R_KRY_FKRY",
+        "from": "KURYK",
+        "to": "FUEL_KURYK",
+        "length_km": 0.5,
+        "surface": "асфальт",
+        "offroad": false,
+        "requires_4wd": false,
+        "no_coverage": false,
+        "sor": false,
+        "open_terrain": false,
+        "restricted": false,
+        "source": "OpenStreetMap (ODbL, https://www.openstreetmap.org/copyright)",
+        "as_of": "2026-11-29"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            51.655,
+            43.205
+          ],
+          [
+            51.651,
+            43.2
+          ]
+        ]
+      },
+      "properties": {
+        "id": "R_KRY_FKRY_REV",
+        "from": "FUEL_KURYK",
+        "to": "KURYK",
+        "length_km": 0.5,
+        "surface": "асфальт",
+        "offroad": false,
+        "requires_4wd": false,
+        "no_coverage": false,
+        "sor": false,
+        "open_terrain": false,
+        "restricted": false,
+        "source": "OpenStreetMap (ODbL, https://www.openstreetmap.org/copyright)",
+        "as_of": "2026-11-29"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            51.345,
+            44.342
+          ],
+          [
+            51.35,
+            44.34
+          ]
+        ]
+      },
+      "properties": {
+        "id": "R_TAU_FTAU",
+        "from": "TAUCHIK",
+        "to": "FUEL_TAUCHIK",
+        "length_km": 0.5,
+        "surface": "асфальт",
+        "offroad": false,
+        "requires_4wd": false,
+        "no_coverage": false,
+        "sor": false,
+        "open_terrain": false,
+        "restricted": false,
+        "source": "OpenStreetMap (ODbL, https://www.openstreetmap.org/copyright)",
+        "as_of": "2026-11-29"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            51.35,
+            44.34
+          ],
+          [
+            51.345,
+            44.342
+          ]
+        ]
+      },
+      "properties": {
+        "id": "R_TAU_FTAU_REV",
+        "from": "FUEL_TAUCHIK",
+        "to": "TAUCHIK",
+        "length_km": 0.5,
+        "surface": "асфальт",
+        "offroad": false,
+        "requires_4wd": false,
+        "no_coverage": false,
+        "sor": false,
+        "open_terrain": false,
+        "restricted": false,
+        "source": "OpenStreetMap (ODbL, https://www.openstreetmap.org/copyright)",
+        "as_of": "2026-11-29"
+      }
+    }
+  ]
+}

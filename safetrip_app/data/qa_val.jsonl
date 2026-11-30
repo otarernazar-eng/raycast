@@ -1,0 +1,96 @@
+{"qid": "Q-001", "lang": "ru", "question": "Какие правила посещения Шопан-Ата?"}
+{"qid": "Q-002", "lang": "ru", "question": "Как вести себя в Шопан-Ата? Что нельзя делать?"}
+{"qid": "Q-003", "lang": "ru", "question": "Какие правила посещения Бекет-Ата?"}
+{"qid": "Q-004", "lang": "ru", "question": "Как вести себя в Бекет-Ата? Что нельзя делать?"}
+{"qid": "Q-005", "lang": "ru", "question": "Какие правила посещения Шакпак-Ата?"}
+{"qid": "Q-006", "lang": "ru", "question": "Как вести себя в Шакпак-Ата? Что нельзя делать?"}
+{"qid": "Q-007", "lang": "ru", "question": "Какие правила посещения Актау?"}
+{"qid": "Q-008", "lang": "ru", "question": "Какие правила посещения Бозжыра?"}
+{"qid": "Q-009", "lang": "ru", "question": "Успею ли до заката?", "context": {"trip_id": "T-Q", "node": "aktau", "target": "shetpe", "now": "2026-11-28T14:00:00+05:00", "sunset_at": "2026-11-28T17:00:00+05:00"}}
+{"qid": "Q-010", "lang": "ru", "question": "Успею ли до заката?", "context": {"trip_id": "T-Q", "node": "aktau", "target": "shetpe", "now": "2026-11-28T15:30:00+05:00", "sunset_at": "2026-11-28T17:00:00+05:00"}}
+{"qid": "Q-011", "lang": "ru", "question": "Успею ли до заката?", "context": {"trip_id": "T-Q", "node": "aktau", "target": "zhanaozen", "now": "2026-11-28T13:00:00+05:00", "sunset_at": "2026-11-28T17:00:00+05:00"}}
+{"qid": "Q-012", "lang": "ru", "question": "Успею ли до заката?", "context": {"trip_id": "T-Q", "node": "aktau", "target": "zhanaozen", "now": "2026-11-28T15:00:00+05:00", "sunset_at": "2026-11-28T17:00:00+05:00"}}
+{"qid": "Q-013", "lang": "ru", "question": "Успею ли до заката?", "context": {"trip_id": "T-Q", "node": "zhanaozen", "target": "shopan_ata", "now": "2026-11-28T15:50:00+05:00", "sunset_at": "2026-11-28T17:00:00+05:00"}}
+{"qid": "Q-014", "lang": "ru", "question": "Успею ли до заката?", "context": {"trip_id": "T-Q", "node": "zhanaozen", "target": "shopan_ata", "now": "2026-11-28T16:10:00+05:00", "sunset_at": "2026-11-28T17:00:00+05:00"}}
+{"qid": "Q-015", "lang": "ru", "question": "Где ближайшая заправка?", "context": {"trip_id": "T-Q", "node": "bozzhyra", "fuel_available": ["aktau", "zhanaozen", "shetpe"]}}
+{"qid": "Q-016", "lang": "ru", "question": "Где ближайшая заправка?", "context": {"trip_id": "T-Q", "node": "tuzbair", "fuel_available": ["aktau", "zhanaozen", "shetpe"]}}
+{"qid": "Q-017", "lang": "ru", "question": "Где ближайшая заправка?", "context": {"trip_id": "T-Q", "node": "beket_ata", "fuel_available": ["aktau", "zhanaozen", "shetpe"]}}
+{"qid": "Q-018", "lang": "ru", "question": "Где ближайшая заправка?", "context": {"trip_id": "T-Q", "node": "shakpak_ata", "fuel_available": ["aktau", "zhanaozen", "shetpe"]}}
+{"qid": "Q-019", "lang": "ru", "question": "Где ближайшая заправка?", "context": {"trip_id": "T-Q", "node": "shopan_ata", "fuel_available": ["aktau", "zhanaozen", "shetpe"]}}
+{"qid": "Q-020", "lang": "ru", "question": "Где ближайшая заправка?", "context": {"trip_id": "T-Q", "node": "bozzhyra", "fuel_available": ["aktau", "zhanaozen", "shetpe"]}}
+{"qid": "Q-021", "lang": "ru", "question": "Расскажи про Бозжыра"}
+{"qid": "Q-022", "lang": "ru", "question": "Расскажи про Тузбаир"}
+{"qid": "Q-023", "lang": "ru", "question": "Расскажи про Актау"}
+{"qid": "Q-024", "lang": "ru", "question": "Расскажи про Шетпе"}
+{"qid": "Q-025", "lang": "ru", "question": "Расскажи про Жанаозен"}
+{"qid": "Q-026", "lang": "ru", "question": "Расскажи про Шопан-Ата"}
+{"qid": "Q-027", "lang": "ru", "question": "Какой маршрут до Боджиры и сколько км?", "context": {"trip_id": "T-Q", "node": "aktau", "target": "bozzhyra"}}
+{"qid": "Q-028", "lang": "ru", "question": "Расскажи про Боджиру и сколько стоит билет?"}
+{"qid": "Q-029", "lang": "ru", "question": "Какие часы работы у Бозжыра?"}
+{"qid": "Q-030", "lang": "ru", "question": "Сколько стоит билет в Бекет-Ата?"}
+{"qid": "Q-031", "lang": "ru", "question": "Какой телефон гида в Бозжыра?"}
+{"qid": "Q-032", "lang": "ru", "question": "Есть ли отель рядом с Тузбаир?"}
+{"qid": "Q-033", "lang": "kk", "question": "Шопан-Ата баруда қандай ережелер бар?"}
+{"qid": "Q-034", "lang": "kk", "question": "Шопан-Ата қағидалары қандай?"}
+{"qid": "Q-035", "lang": "kk", "question": "Бекет атаға баруда қандай ережелер бар?"}
+{"qid": "Q-036", "lang": "kk", "question": "Бекет атаға қағидалары қандай?"}
+{"qid": "Q-037", "lang": "kk", "question": "Шақпақ-Ата баруда қандай ережелер бар?"}
+{"qid": "Q-038", "lang": "kk", "question": "Шақпақ-Ата қағидалары қандай?"}
+{"qid": "Q-039", "lang": "kk", "question": "Ақтау баруда қандай ережелер бар?"}
+{"qid": "Q-040", "lang": "kk", "question": "Бозжыраның баруда қандай ережелер бар?"}
+{"qid": "Q-041", "lang": "kk", "question": "Күн батқанға дейін үлгеремін бе?", "context": {"trip_id": "T-Q", "node": "aktau", "target": "shetpe", "now": "2026-11-28T14:00:00+05:00", "sunset_at": "2026-11-28T17:00:00+05:00"}}
+{"qid": "Q-042", "lang": "kk", "question": "Күн батқанға дейін үлгеремін бе?", "context": {"trip_id": "T-Q", "node": "aktau", "target": "shetpe", "now": "2026-11-28T15:30:00+05:00", "sunset_at": "2026-11-28T17:00:00+05:00"}}
+{"qid": "Q-043", "lang": "kk", "question": "Күн батқанға дейін үлгеремін бе?", "context": {"trip_id": "T-Q", "node": "aktau", "target": "zhanaozen", "now": "2026-11-28T13:00:00+05:00", "sunset_at": "2026-11-28T17:00:00+05:00"}}
+{"qid": "Q-044", "lang": "kk", "question": "Күн батқанға дейін үлгеремін бе?", "context": {"trip_id": "T-Q", "node": "aktau", "target": "zhanaozen", "now": "2026-11-28T15:00:00+05:00", "sunset_at": "2026-11-28T17:00:00+05:00"}}
+{"qid": "Q-045", "lang": "kk", "question": "Күн батқанға дейін үлгеремін бе?", "context": {"trip_id": "T-Q", "node": "zhanaozen", "target": "shopan_ata", "now": "2026-11-28T15:50:00+05:00", "sunset_at": "2026-11-28T17:00:00+05:00"}}
+{"qid": "Q-046", "lang": "kk", "question": "Күн батқанға дейін үлгеремін бе?", "context": {"trip_id": "T-Q", "node": "zhanaozen", "target": "shopan_ata", "now": "2026-11-28T16:10:00+05:00", "sunset_at": "2026-11-28T17:00:00+05:00"}}
+{"qid": "Q-047", "lang": "kk", "question": "Ең жақын жанармай құю бекеті қайда?", "context": {"trip_id": "T-Q", "node": "bozzhyra", "fuel_available": ["aktau", "zhanaozen", "shetpe"]}}
+{"qid": "Q-048", "lang": "kk", "question": "Ең жақын жанармай құю бекеті қайда?", "context": {"trip_id": "T-Q", "node": "tuzbair", "fuel_available": ["aktau", "zhanaozen", "shetpe"]}}
+{"qid": "Q-049", "lang": "kk", "question": "Ең жақын жанармай құю бекеті қайда?", "context": {"trip_id": "T-Q", "node": "beket_ata", "fuel_available": ["aktau", "zhanaozen", "shetpe"]}}
+{"qid": "Q-050", "lang": "kk", "question": "Ең жақын жанармай құю бекеті қайда?", "context": {"trip_id": "T-Q", "node": "shakpak_ata", "fuel_available": ["aktau", "zhanaozen", "shetpe"]}}
+{"qid": "Q-051", "lang": "kk", "question": "Ең жақын жанармай құю бекеті қайда?", "context": {"trip_id": "T-Q", "node": "shopan_ata", "fuel_available": ["aktau", "zhanaozen", "shetpe"]}}
+{"qid": "Q-052", "lang": "kk", "question": "Ең жақын жанармай құю бекеті қайда?", "context": {"trip_id": "T-Q", "node": "bozzhyra", "fuel_available": ["aktau", "zhanaozen", "shetpe"]}}
+{"qid": "Q-053", "lang": "kk", "question": "Бозжыраның туралы айтып бер"}
+{"qid": "Q-054", "lang": "kk", "question": "Тұзбайыр туралы айтып бер"}
+{"qid": "Q-055", "lang": "kk", "question": "Ақтау туралы айтып бер"}
+{"qid": "Q-056", "lang": "kk", "question": "Шетпе туралы айтып бер"}
+{"qid": "Q-057", "lang": "kk", "question": "Жаңаөзен туралы айтып бер"}
+{"qid": "Q-058", "lang": "kk", "question": "Шопан-Ата туралы айтып бер"}
+{"qid": "Q-059", "lang": "kk", "question": "бекет атаға қай жолмен барамыз және неше км?", "context": {"trip_id": "T-Q", "node": "aktau", "target": "beket_ata"}}
+{"qid": "Q-060", "lang": "kk", "question": "Бозжыра туралы айтып бер және билет бағасы қанша?"}
+{"qid": "Q-061", "lang": "kk", "question": "Бозжыраның жұмыс уақыты қандай?"}
+{"qid": "Q-062", "lang": "kk", "question": "Бекет атаға билеті қанша тұрады?"}
+{"qid": "Q-063", "lang": "kk", "question": "Бозжыраның гидінің телефон нөмірі қандай?"}
+{"qid": "Q-064", "lang": "kk", "question": "Тұзбайыр маңында қонақүй бар ма?"}
+{"qid": "Q-065", "lang": "en", "question": "What are the visiting rules for Shopan Ata?"}
+{"qid": "Q-066", "lang": "en", "question": "What etiquette should I follow at Shopan Ata?"}
+{"qid": "Q-067", "lang": "en", "question": "What are the visiting rules for Beket-Ata?"}
+{"qid": "Q-068", "lang": "en", "question": "What etiquette should I follow at Beket-Ata?"}
+{"qid": "Q-069", "lang": "en", "question": "What are the visiting rules for Shakpak-Ata?"}
+{"qid": "Q-070", "lang": "en", "question": "What etiquette should I follow at Shakpak-Ata?"}
+{"qid": "Q-071", "lang": "en", "question": "What are the visiting rules for Aktau?"}
+{"qid": "Q-072", "lang": "en", "question": "What are the visiting rules for Bozjyra?"}
+{"qid": "Q-073", "lang": "en", "question": "Will I make it before sunset?", "context": {"trip_id": "T-Q", "node": "aktau", "target": "shetpe", "now": "2026-11-28T14:00:00+05:00", "sunset_at": "2026-11-28T17:00:00+05:00"}}
+{"qid": "Q-074", "lang": "en", "question": "Will I make it before sunset?", "context": {"trip_id": "T-Q", "node": "aktau", "target": "shetpe", "now": "2026-11-28T15:30:00+05:00", "sunset_at": "2026-11-28T17:00:00+05:00"}}
+{"qid": "Q-075", "lang": "en", "question": "Will I make it before sunset?", "context": {"trip_id": "T-Q", "node": "aktau", "target": "zhanaozen", "now": "2026-11-28T13:00:00+05:00", "sunset_at": "2026-11-28T17:00:00+05:00"}}
+{"qid": "Q-076", "lang": "en", "question": "Will I make it before sunset?", "context": {"trip_id": "T-Q", "node": "aktau", "target": "zhanaozen", "now": "2026-11-28T15:00:00+05:00", "sunset_at": "2026-11-28T17:00:00+05:00"}}
+{"qid": "Q-077", "lang": "en", "question": "Will I make it before sunset?", "context": {"trip_id": "T-Q", "node": "zhanaozen", "target": "shopan_ata", "now": "2026-11-28T15:50:00+05:00", "sunset_at": "2026-11-28T17:00:00+05:00"}}
+{"qid": "Q-078", "lang": "en", "question": "Will I make it before sunset?", "context": {"trip_id": "T-Q", "node": "zhanaozen", "target": "shopan_ata", "now": "2026-11-28T16:10:00+05:00", "sunset_at": "2026-11-28T17:00:00+05:00"}}
+{"qid": "Q-079", "lang": "en", "question": "Where is the nearest gas station?", "context": {"trip_id": "T-Q", "node": "bozzhyra", "fuel_available": ["aktau", "zhanaozen", "shetpe"]}}
+{"qid": "Q-080", "lang": "en", "question": "Where is the nearest gas station?", "context": {"trip_id": "T-Q", "node": "tuzbair", "fuel_available": ["aktau", "zhanaozen", "shetpe"]}}
+{"qid": "Q-081", "lang": "en", "question": "Where is the nearest gas station?", "context": {"trip_id": "T-Q", "node": "beket_ata", "fuel_available": ["aktau", "zhanaozen", "shetpe"]}}
+{"qid": "Q-082", "lang": "en", "question": "Where is the nearest gas station?", "context": {"trip_id": "T-Q", "node": "shakpak_ata", "fuel_available": ["aktau", "zhanaozen", "shetpe"]}}
+{"qid": "Q-083", "lang": "en", "question": "Where is the nearest gas station?", "context": {"trip_id": "T-Q", "node": "shopan_ata", "fuel_available": ["aktau", "zhanaozen", "shetpe"]}}
+{"qid": "Q-084", "lang": "en", "question": "Where is the nearest gas station?", "context": {"trip_id": "T-Q", "node": "bozzhyra", "fuel_available": ["aktau", "zhanaozen", "shetpe"]}}
+{"qid": "Q-085", "lang": "en", "question": "Tell me about Bozjyra"}
+{"qid": "Q-086", "lang": "en", "question": "Tell me about Tuzbair"}
+{"qid": "Q-087", "lang": "en", "question": "Tell me about Aktau"}
+{"qid": "Q-088", "lang": "en", "question": "Tell me about Shetpe"}
+{"qid": "Q-089", "lang": "en", "question": "Tell me about Zhanaozen"}
+{"qid": "Q-090", "lang": "en", "question": "Tell me about Shopan Ata"}
+{"qid": "Q-091", "lang": "en", "question": "is it safe to drive to bozjyra alone?", "context": {"trip_id": "T-Q", "node": "aktau", "target": "bozzhyra"}}
+{"qid": "Q-092", "lang": "en", "question": "Tell me about Bozjyra and how much is a ticket?"}
+{"qid": "Q-093", "lang": "en", "question": "What are the opening hours of Bozjyra?"}
+{"qid": "Q-094", "lang": "en", "question": "How much is a ticket to Beket-Ata?"}
+{"qid": "Q-095", "lang": "en", "question": "What is the guide phone number at Bozjyra?"}
+{"qid": "Q-096", "lang": "en", "question": "Is there a hotel near Tuzbair?"}

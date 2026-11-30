@@ -1,0 +1,104 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "properties": {
+        "name": "Tuzbair sor (approx.)"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              52.9,
+              43.85
+            ],
+            [
+              53.5,
+              43.85
+            ],
+            [
+              53.5,
+              44.15
+            ],
+            [
+              52.9,
+              44.15
+            ],
+            [
+              52.9,
+              43.85
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "name": "Bozzhyra / Bokty sor (approx.)"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              53.85,
+              43.35
+            ],
+            [
+              54.15,
+              43.35
+            ],
+            [
+              54.15,
+              43.52
+            ],
+            [
+              53.85,
+              43.52
+            ],
+            [
+              53.85,
+              43.35
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "name": "Kaidak sor (approx.)"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              53.2,
+              44.75
+            ],
+            [
+              53.95,
+              44.75
+            ],
+            [
+              53.95,
+              45.25
+            ],
+            [
+              53.2,
+              45.25
+            ],
+            [
+              53.2,
+              44.75
+            ]
+          ]
+        ]
+      }
+    }
+  ]
+}

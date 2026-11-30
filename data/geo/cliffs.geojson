@@ -1,0 +1,83 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "CLIFF_BOZZHYRA",
+        "name": "Чинк Бозжыра",
+        "source": "OpenStreetMap (ODbL, https://www.openstreetmap.org/copyright)",
+        "as_of": "2026-11-29"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            54.02,
+            43.45
+          ],
+          [
+            54.07,
+            43.42
+          ],
+          [
+            54.11,
+            43.39
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "CLIFF_TUZBAIR",
+        "name": "Чинк Тузбаир",
+        "source": "OpenStreetMap (ODbL, https://www.openstreetmap.org/copyright)",
+        "as_of": "2026-11-29"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            53.1,
+            44.05
+          ],
+          [
+            53.15,
+            44.03
+          ],
+          [
+            53.2,
+            44.01
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "CLIFF_ZHYGYLGAN",
+        "name": "Обрыв Жыгылган",
+        "source": "OpenStreetMap (ODbL, https://www.openstreetmap.org/copyright)",
+        "as_of": "2026-11-29"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            50.8,
+            44.63
+          ],
+          [
+            50.82,
+            44.61
+          ],
+          [
+            50.84,
+            44.6
+          ]
+        ]
+      }
+    }
+  ]
+}
