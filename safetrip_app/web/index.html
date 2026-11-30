@@ -686,7 +686,7 @@
 
     <!-- SOS + GEOLOCATION DISPATCH -->
     <section class="screen" id="s-sos">
-      <div class="banner"><h2>SOS и Геолокация</h2><p data-t="sosinfo">Отправьте точную геолокацию в 112/близким через SMS, мессенджеры или локальную базу.</p></div>
+      <div class="banner"><h2 data-t="sos_h">SOS и геолокация</h2><p data-t="sosinfo">Отправьте точную геолокацию в 112/близким через SMS, мессенджеры или локальную базу.</p></div>
       <div class="relay" id="relay"></div>
       <div class="pad">
         <div id="sosMap"></div>
@@ -1015,7 +1015,7 @@ const P_L10N = {
     geo_fail_insecure: "Браузер не даёт GPS на http:// по адресу в сети (нужен https или localhost).",
     geo_fail_denied: "Доступ к геолокации запрещён.", geo_fail_none: "Положение не определено: введите координаты вручную или тапните по карте.",
     sos_last: "Последний SOS", sos_last_status: "статус",
-    sys_phone: "Телефон туриста", sys_phone_s: "маршрут, риски, SOS офлайн", sys_console: "Пульт 112", sys_console_s: "инцидент, план из 44 ячеек", sys_drone: "Дрон ESP32-CAM", sys_drone_s: "ищет по описанию, пишет находку в ячейку", sys_vr: "3D / VR", sys_vr_s: "те же ячейки и находка на рельефе", track_title: "Ваш вызов на пульте 112", track_wait: "Ждём ответ пульта…", track_off: "Нет сети — показан последний известный статус", track_upd: (s) => s < 5 ? "Обновлено только что" : `Обновлено ${s} с назад`, trk_new: "Принят", trk_assigned: "Экипаж назначен", trk_searching: "Дрон ищет", trk_found: "Найден", trk_closed: "Закрыт", liters: "л", inc_st_new: "новый", inc_st_assigned: "назначен", inc_st_searching: "идёт поиск", inc_st_found: "найден", inc_st_closed: "закрыт",
+    sys_phone: "Телефон туриста", sys_phone_s: "маршрут, риски, SOS офлайн", sys_console: "Пульт 112", sys_console_s: "инцидент, план из 44 ячеек", sys_drone: "Дрон ESP32-CAM", sys_drone_s: "ищет по описанию, пишет находку в ячейку", sys_vr: "3D / VR", sys_vr_s: "те же ячейки и находка на рельефе", sos_h: "SOS и геолокация", track_title: "Ваш вызов на пульте 112", track_wait: "Ждём ответ пульта…", track_off: "Нет сети — показан последний известный статус", track_upd: (s) => s < 5 ? "Обновлено только что" : `Обновлено ${s} с назад`, trk_new: "Принят", trk_assigned: "Экипаж назначен", trk_searching: "Дрон ищет", trk_found: "Найден", trk_closed: "Закрыт", liters: "л", inc_st_new: "новый", inc_st_assigned: "назначен", inc_st_searching: "идёт поиск", inc_st_found: "найден", inc_st_closed: "закрыт",
     plan_btn: "План поиска", zone3d: "Показать зону в 3D", live3d: "Облёт в 3D / VR — те же ячейки, онлайн", view3d: "Показать в 3D / VR", plan_title: "План поиска",
     plan_loading: "Строим план…", plan_err: "План недоступен", plan_close: "Закрыть план",
     plan_sum: (o) => `Что успеем: ${o.n} ${ruPl(o.n, "батарея покрывает", "батареи покрывают", "батарей покрывают")} радиус ${o.r} м (${o.cells} ${ruPl(+o.cells || 0, "ячейка", "ячейки", "ячеек")}, по ${o.perb} на батарею). Одна батарея ≈ радиус ${o.r1} м. Всё, что дальше ${o.r} м, не покрывается.`,
@@ -1062,7 +1062,7 @@ const P_L10N = {
     geo_fail_insecure: "Желідегі http:// мекенжайында браузер GPS бермейді (https немесе localhost қажет).",
     geo_fail_denied: "Геолокацияға рұқсат жоқ.", geo_fail_none: "Орын анықталмады: координаттарды қолмен енгізіңіз немесе картаны түртіңіз.",
     sos_last: "Соңғы SOS", sos_last_status: "күйі",
-    sys_phone: "Туристің телефоны", sys_phone_s: "маршрут, тәуекел, офлайн SOS", sys_console: "112 пульті", sys_console_s: "оқиға, 44 ұяшық жоспары", sys_drone: "ESP32-CAM дроны", sys_drone_s: "сипаттама бойынша іздейді, табылғанды ұяшыққа жазады", sys_vr: "3D / VR", sys_vr_s: "сол ұяшықтар мен табылған нысан бедерде", track_title: "Сіздің шақыруыңыз 112 пультінде", track_wait: "Пульттің жауабын күтеміз…", track_off: "Желі жоқ — соңғы белгілі мәртебе көрсетілген", track_upd: (s) => s < 5 ? "Жаңа ғана жаңартылды" : `${s} с бұрын жаңартылды`, trk_new: "Қабылданды", trk_assigned: "Экипаж тағайындалды", trk_searching: "Дрон іздеуде", trk_found: "Табылды", trk_closed: "Жабылды", liters: "л", inc_st_new: "жаңа", inc_st_assigned: "тағайындалды", inc_st_searching: "іздеу жүріп жатыр", inc_st_found: "табылды", inc_st_closed: "жабылды",
+    sys_phone: "Туристің телефоны", sys_phone_s: "маршрут, тәуекел, офлайн SOS", sys_console: "112 пульті", sys_console_s: "оқиға, 44 ұяшық жоспары", sys_drone: "ESP32-CAM дроны", sys_drone_s: "сипаттама бойынша іздейді, табылғанды ұяшыққа жазады", sys_vr: "3D / VR", sys_vr_s: "сол ұяшықтар мен табылған нысан бедерде", sos_h: "SOS және геолокация", track_title: "Сіздің шақыруыңыз 112 пультінде", track_wait: "Пульттің жауабын күтеміз…", track_off: "Желі жоқ — соңғы белгілі мәртебе көрсетілген", track_upd: (s) => s < 5 ? "Жаңа ғана жаңартылды" : `${s} с бұрын жаңартылды`, trk_new: "Қабылданды", trk_assigned: "Экипаж тағайындалды", trk_searching: "Дрон іздеуде", trk_found: "Табылды", trk_closed: "Жабылды", liters: "л", inc_st_new: "жаңа", inc_st_assigned: "тағайындалды", inc_st_searching: "іздеу жүріп жатыр", inc_st_found: "табылды", inc_st_closed: "жабылды",
     plan_btn: "Іздеу жоспары", zone3d: "Аймақты 3D-да көрсету", live3d: "3D / VR-дағы ұшу — сол ұяшықтар, онлайн", view3d: "3D / VR-да көрсету", plan_title: "Іздеу жоспары",
     plan_loading: "Жоспар құрылуда…", plan_err: "Жоспар қолжетімсіз", plan_close: "Жоспарды жабу",
     plan_sum: (o) => `Үлгеретініміз: ${o.n} батарея ${o.r} м радиусты жабады (${o.cells} ұяшық, әр батареяға ${o.perb}). Бір батарея ≈ ${o.r1} м радиус. ${o.r} м-ден әрі — жабылмайды.`,
@@ -1108,7 +1108,7 @@ const P_L10N = {
     geo_fail_insecure: "The browser does not give GPS on a network http:// address (needs https or localhost).",
     geo_fail_denied: "Location access was denied.", geo_fail_none: "Position unknown: type coordinates or tap the map.",
     sos_last: "Last SOS", sos_last_status: "status",
-    sys_phone: "Tourist phone", sys_phone_s: "route, risks, offline SOS", sys_console: "112 console", sys_console_s: "incident, 44-cell plan", sys_drone: "ESP32-CAM drone", sys_drone_s: "searches by description, logs the find to a cell", sys_vr: "3D / VR", sys_vr_s: "same cells and find on the terrain", track_title: "Your call at the 112 console", track_wait: "Waiting for the console…", track_off: "No network — showing the last known status", track_upd: (s) => s < 5 ? "Updated just now" : `Updated ${s} s ago`, trk_new: "Received", trk_assigned: "Crew assigned", trk_searching: "Drone searching", trk_found: "Found", trk_closed: "Closed", liters: "L", inc_st_new: "new", inc_st_assigned: "assigned", inc_st_searching: "searching", inc_st_found: "found", inc_st_closed: "closed",
+    sys_phone: "Tourist phone", sys_phone_s: "route, risks, offline SOS", sys_console: "112 console", sys_console_s: "incident, 44-cell plan", sys_drone: "ESP32-CAM drone", sys_drone_s: "searches by description, logs the find to a cell", sys_vr: "3D / VR", sys_vr_s: "same cells and find on the terrain", sos_h: "SOS and location", track_title: "Your call at the 112 console", track_wait: "Waiting for the console…", track_off: "No network — showing the last known status", track_upd: (s) => s < 5 ? "Updated just now" : `Updated ${s} s ago`, trk_new: "Received", trk_assigned: "Crew assigned", trk_searching: "Drone searching", trk_found: "Found", trk_closed: "Closed", liters: "L", inc_st_new: "new", inc_st_assigned: "assigned", inc_st_searching: "searching", inc_st_found: "found", inc_st_closed: "closed",
     plan_btn: "Search plan", zone3d: "Show the area in 3D", live3d: "Sweep in 3D / VR — same cells, live", view3d: "Show in 3D / VR", plan_title: "Search plan",
     plan_loading: "Building the plan…", plan_err: "Plan unavailable", plan_close: "Close plan",
     plan_sum: (o) => `What we can do: ${o.n} ${o.n === 1 ? "battery covers" : "batteries cover"} a radius of ${o.r} m (${o.cells} cells, ${o.perb} per battery). One battery ≈ radius ${o.r1} m. Everything beyond ${o.r} m is not covered.`,
@@ -1273,7 +1273,8 @@ function incTrackHtml(uid) {
   const ni = INC_FLOW.indexOf(L.status), age = Math.max(0, Math.round((Date.now() - L.at) / 1000));
   const steps = INC_FLOW.map((st, i) => `<li class="${i < ni ? "done" : i === ni ? "now" : ""}"${i === ni ? ' aria-current="step"' : ""}><i aria-hidden="true"></i><span>${T("trk_" + st)}</span></li>`).join("");
   const note = L.offline ? `${ic("caution")} ${T("track_off")}` : T("track_upd")(age);
-  return `<div class="inctrack" id="incTrack" data-uid="${esc(uid)}" data-now="${esc(L.status)}"><b class="ittitle">${T("track_title")}</b><ol style="--i:${ni}">${steps}</ol><p class="itnote">${note}</p></div>`;
+  return `<div class="inctrack" id="incTrack" data-uid="${esc(uid)}" data-now="${esc(L.status)}"><b class="ittitle">${T("track_title")}</b><ol style="--i:${ni}">${steps}</ol>`
+    + `<p class="itnow"><b>${T("trk_" + L.status)}</b><span>${ni + 1} / ${INC_FLOW.length}</span></p><p class="itnote">${note}</p></div>`;
 }
 async function pollMyIncident() {
   const uid = CUR_SOS_UID; if (!uid || document.hidden) return;

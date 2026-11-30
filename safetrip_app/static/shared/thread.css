@@ -51,3 +51,11 @@
 .sysmap[data-now="phone"] [data-node="phone"] i, .sysmap[data-now="console"] [data-node="console"] i,
 .sysmap[data-now="drone"] [data-node="drone"] i, .sysmap[data-now="vr"] [data-node="vr"] i { border-color: #5CE1E6; background: #5CE1E6; box-shadow: 0 0 0 5px rgba(92, 225, 230, .18); }
 @media (prefers-reduced-motion: reduce) { .sysmap li i, .sysmap li strong { transition: none; } }
+/* узкий экран и длинные казахские слова: подписи шагов не помещаются в 1/5 ширины — показываем только текущий шаг крупно под шкалой */
+.inctrack li span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.inctrack .itnow { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin: 12px 0 0; }
+.inctrack .itnow b { font-size: 16px; font-weight: 700; color: var(--st-ink); }
+.inctrack[data-now="found"] .itnow b { color: var(--st-found); }
+.inctrack[data-now="closed"] .itnow b { color: var(--st-ok-ink); }
+.inctrack .itnow span { font-size: 12px; color: var(--st-ink-2); font-variant-numeric: tabular-nums; }
+.inctrack .itnote { margin-top: 4px; }
