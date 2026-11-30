@@ -1006,7 +1006,7 @@ const P_L10N = {
     cs_pending: "ожидает", cs_flying: "летит", cs_done: "готово", cs_skipped: "пропущено",
     act_fly: "Лечу", act_done: "Готово", act_skip: "Пропустить",
     plan_no_mission: "Кнопки ячеек работают после запуска дрона для этого инцидента.",
-    est_zone: "Зона вероятного нахождения (оценка) — это не зона охвата дрона", cell_failed: "Не удалось записать отметку ячейки",
+    est_zone: "Зона вероятного нахождения (оценка) — это не зона охвата дрона", dpos_unknown: "Положение дрона неизвестно: на борту нет GPS, ориентир — отметки ячеек пилотом", cell_failed: "Не удалось записать отметку ячейки",
     find_in_cell: (c, r, age) => `Находка в ячейке ${c} · центр ±${r} м${age ? ` · отметка ${age} назад` : ""}`,
     find_unknown: "Положение неизвестно: показан центр сектора (оценка)",
     find_ip: "Положение неизвестно: координаты — заглушка по IP, на карте не показаны",
@@ -1052,7 +1052,7 @@ const P_L10N = {
     cs_pending: "күтуде", cs_flying: "ұшуда", cs_done: "дайын", cs_skipped: "өткізілді",
     act_fly: "Ұшамын", act_done: "Дайын", act_skip: "Өткізу",
     plan_no_mission: "Ұяшық батырмалары осы оқиға үшін дрон іске қосылғаннан кейін жұмыс істейді.",
-    est_zone: "Табылуы ықтимал аймақ (бағалау) — дронның қамту аймағы емес", cell_failed: "Ұяшық белгісін жазу мүмкін болмады",
+    est_zone: "Табылуы ықтимал аймақ (бағалау) — дронның қамту аймағы емес", dpos_unknown: "Дронның орны белгісіз: бортта GPS жоқ, бағдар — ұшқыштың ұяшық белгілері", cell_failed: "Ұяшық белгісін жазу мүмкін болмады",
     find_in_cell: (c, r, age) => `${c} ұяшығындағы табылған нысан · орталық ±${r} м${age ? ` · белгі ${age} бұрын` : ""}`,
     find_unknown: "Орны белгісіз: сектор орталығы көрсетілген (бағалау)",
     find_ip: "Орны белгісіз: координаттар — IP бойынша толтырғыш, картада көрсетілмейді",
@@ -1097,7 +1097,7 @@ const P_L10N = {
     cs_pending: "pending", cs_flying: "flying", cs_done: "done", cs_skipped: "skipped",
     act_fly: "Flying", act_done: "Done", act_skip: "Skip",
     plan_no_mission: "Cell buttons work after the drone is dispatched for this incident.",
-    est_zone: "Probable location zone (estimate) — not the drone coverage area", cell_failed: "Could not save the cell mark",
+    est_zone: "Probable location zone (estimate) — not the drone coverage area", dpos_unknown: "Drone position unknown: no onboard GPS, use the pilot's cell marks", cell_failed: "Could not save the cell mark",
     find_in_cell: (c, r, age) => `Finding in cell ${c} · centre ±${r} m${age ? ` · marked ${age} ago` : ""}`,
     find_unknown: "Position unknown: sector centre shown (estimate)",
     find_ip: "Position unknown: coordinates are an IP placeholder, not shown on the map",
@@ -1398,12 +1398,38 @@ function url3dLost(lat, lon, hours, uid) {
   return "/3d/?" + q.toString();
 }
 function url3dRoute(r) {
-  const nodes = (r.trip && r.trip.nodes) || [];
-  const trip = {
-    v: 1, nodes, pts: nodes.map(id => { const p = place(id); return p ? { id, lat: p.lat, lon: p.lon } : { id }; }),
-    risk: r.risk, start_at: r.trip && r.trip.start_at,
-    factors: (r.factors || []).map(f => ({ code: f.code, day: f.day, evidence: f.evidence }))
+  /* Формат = контракт static/3d/trip.js: nodes:[{id,name,lat,lon}], factors:[{code,text,segment:<индекс участка>}].
+     Участки строятся из r.edges (цепочка рёбер маршрута), т.к. r.trip.nodes — только введённые пользователем точки. */
+  const edges = Array.isArray(r.edges) ? r.edges : [];
+  const ends = (e) => { const pa = Array.isArray(e.path) ? e.path : []; return { a: pa[0], b: pa[pa.length - 1] }; };
+  const pt = (id, fb) => { const p = place(id); if (p) return { lat: p.lat, lon: p.lon, name: (p.names && (p.names[lang] || p.names.ru)) || id }; return fb ? { lat: fb[0], lon: fb[1], name: id } : null; };
+  let nodes = [];
+  if (edges.length) {
+    const first = pt(edges[0].from, ends(edges[0]).a);
+    if (first) nodes.push({ id: edges[0].from, ...first });
+    for (const e of edges) { const q = pt(e.to, ends(e).b); if (q) nodes.push({ id: e.to, ...q }); }
+  }
+  if (nodes.length < 2) {
+    nodes = ((r.trip && r.trip.nodes) || []).map(id => { const q = pt(id); return q ? { id, ...q } : null; }).filter(Boolean);
+  }
+  const idx = new Map(nodes.map((n, i) => [n.id, i]));
+  const edgeIdx = new Map(edges.map((e, i) => [e.id, i]));
+  const segIndex = (seg) => {
+    if (seg == null) return undefined;
+    const sg = String(seg);
+    if (edgeIdx.has(sg)) return edgeIdx.get(sg);
+    const m = sg.split("-");
+    if (m.length === 2 && idx.has(m[0]) && idx.has(m[1])) return Math.min(idx.get(m[0]), idx.get(m[1]));
+    if (idx.has(sg)) return Math.min(idx.get(sg), Math.max(0, nodes.length - 2));
+    return undefined;   // «day» и т.п. — без привязки к участку, попадёт в текст сводки
   };
+  const factors = (r.factors || []).map(f => {
+    const t = f.text && typeof f.text === "object" ? (f.text[lang] || f.text.ru || f.text.en || "") : (f.text || "");
+    const o = { code: f.code, text: t || f.code };
+    const i = segIndex(f.segment); if (i !== undefined) o.segment = i;
+    return o;
+  });
+  const trip = { v: 2, name: r.trip_id || "", nodes, risk: r.risk, start_at: r.trip && r.trip.start_at, factors };
   return "/3d/?mode=route&trip=" + b64url(trip);
 }
 function pendingIncFlash() {
@@ -2308,7 +2334,22 @@ function takeSosToDrone(sosId) {
   $("droneDesc").focus();
 }
 
+const CLOSE_Q = "st_close_q";
+function closeQ() { try { return JSON.parse(localStorage.getItem(CLOSE_Q) || "[]"); } catch { return []; } }
+function setCloseQ(a) { try { localStorage.setItem(CLOSE_Q, JSON.stringify(a)); } catch {} }
+async function flushCloseQ() {   /* закрытие инцидента не теряется при обрыве связи: повтор при следующей загрузке списка */
+  const left = [];
+  for (const uid of closeQ()) {
+    try {
+      const r = await rfetch(`/api/incidents/${encodeURIComponent(uid)}`, { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ status: "closed" }) });
+      if (!r.ok && r.status !== 404) left.push(uid);   // 404 = инцидента нет на сервере, повторять нечего; applied:false (уже closed) — тоже ок
+    } catch { left.push(uid); }
+  }
+  setCloseQ(left);
+}
 async function markSosResolved(sosId) {
+  const a = (RES_ALERTS || []).find(x => +x.id === +sosId);
+  const uid = a && (a.incident_uid || a.uid);
   try {
     await rfetch(`/api/rescue/sos/${sosId}`, {
       method: "PATCH",
@@ -2316,45 +2357,13 @@ async function markSosResolved(sosId) {
       body: JSON.stringify({ status: "resolved", assigned_rescuer: SESSION ? SESSION.name : "ДЧС-112" })
     });
   } catch {}
+  if (uid) { const q = closeQ(); if (!q.includes(uid)) { q.push(uid); setCloseQ(q); } await flushCloseQ(); }
   await loadRescueSos();
-}
-
-function makeDroneSvg() {
-  return `<div class="drone-wrap"><svg width="32" height="32" viewBox="0 0 32 32">
-    <line x1="6" y1="6" x2="26" y2="26" stroke="#0F172A" stroke-width="3.2" stroke-linecap="round"/>
-    <line x1="26" y1="6" x2="6" y2="26" stroke="#0F172A" stroke-width="3.2" stroke-linecap="round"/>
-    <circle cx="6" cy="6" r="5" fill="#2563EB" fill-opacity=".35" stroke="#FFFFFF" stroke-width="1.8"/>
-    <circle cx="26" cy="6" r="5" fill="#2563EB" fill-opacity=".35" stroke="#FFFFFF" stroke-width="1.8"/>
-    <circle cx="6" cy="26" r="5" fill="#2563EB" fill-opacity=".35" stroke="#FFFFFF" stroke-width="1.8"/>
-    <circle cx="26" cy="26" r="5" fill="#2563EB" fill-opacity=".35" stroke="#FFFFFF" stroke-width="1.8"/>
-    <rect x="12" y="11" width="8" height="10" rx="3" fill="#0F172A" stroke="#FFFFFF" stroke-width="1.8"/>
-    <circle cx="16" cy="14" r="2" fill="#38BDF8"/>
-  </svg></div>`;
 }
 
 function stopDroneAnimation() {
   if (DRONE_RAF) { cancelAnimationFrame(DRONE_RAF); DRONE_RAF = null; }
   if (DRONE_AIR_LAYER) DRONE_AIR_LAYER.clearLayers();
-}
-
-function startDroneAnimation(centerLat, centerLon) {
-  stopDroneAnimation();
-  if (!DRONE_AIR_LAYER || !DRONE_MAP) return;
-  const rLat = 0.0055, rLon = 0.0085;
-  const mk = L.marker([centerLat, centerLon], {
-    icon: L.divIcon({ className: "car-icon", html: makeDroneSvg(), iconSize: [34, 34], iconAnchor: [17, 17] }),
-    zIndexOffset: 950
-  }).addTo(DRONE_AIR_LAYER);
-  let t0 = null;
-  function tick(ts) {
-    if (!t0) t0 = ts;
-    const ang = ((ts - t0) / 1000) * 1.15;
-    const lat = centerLat + Math.sin(ang) * rLat * 0.72;
-    const lon = centerLon + Math.cos(ang * 0.8) * rLon * 0.85;
-    mk.setLatLng([lat, lon]);
-    DRONE_RAF = requestAnimationFrame(tick);
-  }
-  DRONE_RAF = requestAnimationFrame(tick);
 }
 
 let DRONE_VIEW_KEY = "";
@@ -2376,8 +2385,7 @@ function renderDroneMapOnly() {
   L.circleMarker([lat, lon], { radius: 6, color: "#FFFFFF", weight: 2, fillColor: "#0B2540", fillOpacity: 1 }).addTo(DRONE_LAYER);
   drawFinds();    // находки — прямоугольник ячейки / штриховая рамка «положение неизвестно», не точка
 
-  if (isSearching && !(PLAN && PLAN.status === "ok")) startDroneAnimation(lat, lon);   // с планом ячеек имитацию «дрона по кругу» не рисуем
-  else stopDroneAnimation();
+  stopDroneAnimation();   // положение дрона неизвестно (нет бортового GPS): имитацию «дрона по кругу» не рисуем никогда
   const key = lat.toFixed(5) + "|" + lon.toFixed(5);
   if (!(PLAN && PLAN.status === "ok") && key !== DRONE_VIEW_KEY) { DRONE_VIEW_KEY = key; DRONE_MAP.setView([lat, lon], Math.max(DRONE_MAP.getZoom(), 11)); }
   if ($("estLegend")) $("estLegend").textContent = T("est_zone");
@@ -2410,6 +2418,7 @@ function renderDroneState() {
         <div style="font-size:17px;font-weight:800;margin-top:8px">Запрос на дроне: «${esc(active.description)}»</div>
         <div style="font-size:12px;color:var(--st-on-brand);margin-top:4px;font-weight:600">${camStatus}</div>
         <div style="font-size:12px;color:var(--st-on-brand);margin-top:3px">${ic("pin")} ${T("sector")}: ${active.target_lat != null && active.target_lon != null ? `${Number(active.target_lat).toFixed(5)}, ${Number(active.target_lon).toFixed(5)}` : esc(T("find_unknown"))}${active.sos_id ? ` · SOS #${active.sos_id}` : ""}</div>
+        <div style="font-size:12px;color:var(--st-on-brand);margin-top:3px">${ic("caution")} ${T("dpos_unknown")}</div>
         ${telem.preview_b64 ? `<img class="drone-preview" src="data:image/jpeg;base64,${telem.preview_b64}" alt="Live drone view" />` : ""}
       </div>`;
     $("stopDroneBtn").onclick = () => stopDroneMission(active.id);

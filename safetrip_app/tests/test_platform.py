@@ -1033,5 +1033,36 @@ class TestNoSilentAktauCoordinates(PlatformCase):
         self.assertTrue(mt["location_is_estimate"])
 
 
+
+class TestSiteHonestyAndContracts(unittest.TestCase):
+    """T18-T20: сайт не изображает несуществующих данных; ссылка в 3D совпадает с контрактом trip.js."""
+    @classmethod
+    def setUpClass(cls):
+        root = Path(__file__).resolve().parents[1]
+        cls.html = (root / "web" / "index.html").read_text(encoding="utf-8")
+        cls.trip_js = (root / "static" / "3d" / "trip.js").read_text(encoding="utf-8")
+        cls.html3d = (root / "static" / "3d" / "index.html").read_text(encoding="utf-8")
+
+    def test_no_fake_drone_animation(self):
+        self.assertNotIn("startDroneAnimation", self.html)
+        self.assertEqual(self.html.count("dpos_unknown:"), 3)   # RU/KK/EN
+
+    def test_3d_route_link_uses_node_objects_and_segment_index(self):
+        i = self.html.index("function url3dRoute")
+        body = self.html[i:i + 2600]
+        self.assertIn("nodes.push({ id:", body)
+        self.assertIn("o.segment = i", body)
+
+    def test_trip_js_accepts_text_object_and_string_nodes(self):
+        self.assertIn("pickText", self.trip_js)
+        self.assertIn("obj.pts", self.trip_js)
+
+    def test_3d_page_loads_shared_css_from_static(self):
+        self.assertIn('href="/static/shared/safetrip.css"', self.html3d)
+
+    def test_rescued_closes_incident(self):
+        self.assertIn('status: "closed"', self.html)
+        self.assertIn("st_close_q", self.html)
+
 if __name__ == "__main__":
     unittest.main()

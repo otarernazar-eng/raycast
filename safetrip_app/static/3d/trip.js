@@ -21,7 +21,13 @@ export function decodeTrip(raw) {
   return obj;
 }
 
+// терпимость к соседним форматам: узлы строками + pts:[{id,lat,lon}]; text как {ru,kk,en}
+const pickText = (t) => (t && typeof t === 'object' ? (t.ru || t.en || t.kk || '') : t);
 export function buildTrip(obj) {
+  if (Array.isArray(obj.nodes) && obj.nodes.length && typeof obj.nodes[0] === 'string' && Array.isArray(obj.pts)) {
+    const byId = new Map(obj.pts.map((p) => [p?.id, p]));
+    obj = { ...obj, nodes: obj.nodes.map((id) => ({ id, name: id, ...(byId.get(id) || {}) })) };
+  }
   const nodes = (Array.isArray(obj.nodes) ? obj.nodes : []).slice(0, 200).map((n, i) => ({
     id: clean(n?.id ?? i, 64), name: clean(n?.name ?? n?.id ?? `#${i + 1}`, 80), lat: +n?.lat, lon: +n?.lon,
   }));
@@ -40,7 +46,7 @@ export function buildTrip(obj) {
   };
   const segLevel = new Array(nodes.length - 1).fill('green'), factors = [], loose = [];
   for (const f of (Array.isArray(obj.factors) ? obj.factors : []).slice(0, 100)) {
-    const text = clean(f?.text || f?.code || '', 200), code = clean(f?.code || 'factor', 64);
+    const text = clean(pickText(f?.text) || f?.code || '', 200), code = clean(f?.code || 'factor', 64);
     const level = LV[f?.level] || tripLevel || 'yellow', i = segOf(f?.segment);
     if (i < 0) { if (text) loose.push(text); continue; }
     if (RANK[level] > RANK[segLevel[i]]) segLevel[i] = level;
