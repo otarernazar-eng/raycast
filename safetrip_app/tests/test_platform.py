@@ -1072,5 +1072,14 @@ class TestT18ThreeDUrlRouteContract(PlatformCase):
         self.assertGreaterEqual(out["risks"] + out["loose"], 2)
 
 
+class TestT19DroneMapHonesty(PlatformCase):
+    def test_index_html_has_no_circling_drone_animation_and_uses_l10n_no_gps_label(self):
+        html = (self.main.BASE / "web" / "index.html").read_text(encoding="utf-8")
+        self.assertIn("drone_no_gps", html)
+        self.assertIn("Положение дрона неизвестно (нет бортового GPS)", html)
+        self.assertNotIn("startDroneAnimation(lat, lon)", html)
+        self.assertIn("rmax_km", html)
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -1007,6 +1007,7 @@ const P_L10N = {
     act_fly: "Лечу", act_done: "Готово", act_skip: "Пропустить",
     plan_no_mission: "Кнопки ячеек работают после запуска дрона для этого инцидента.",
     est_zone: "Зона вероятного нахождения (оценка) — это не зона охвата дрона", cell_failed: "Не удалось записать отметку ячейки",
+    drone_no_gps: "Положение дрона неизвестно (нет бортового GPS)",
     find_in_cell: (c, r, age) => `Находка в ячейке ${c} · центр ±${r} м${age ? ` · отметка ${age} назад` : ""}`,
     find_unknown: "Положение неизвестно: показан центр сектора (оценка)",
     find_ip: "Положение неизвестно: координаты — заглушка по IP, на карте не показаны",
@@ -1053,6 +1054,7 @@ const P_L10N = {
     act_fly: "Ұшамын", act_done: "Дайын", act_skip: "Өткізу",
     plan_no_mission: "Ұяшық батырмалары осы оқиға үшін дрон іске қосылғаннан кейін жұмыс істейді.",
     est_zone: "Табылуы ықтимал аймақ (бағалау) — дронның қамту аймағы емес", cell_failed: "Ұяшық белгісін жазу мүмкін болмады",
+    drone_no_gps: "Дронның орны белгісіз (борттық GPS жоқ)",
     find_in_cell: (c, r, age) => `${c} ұяшығындағы табылған нысан · орталық ±${r} м${age ? ` · белгі ${age} бұрын` : ""}`,
     find_unknown: "Орны белгісіз: сектор орталығы көрсетілген (бағалау)",
     find_ip: "Орны белгісіз: координаттар — IP бойынша толтырғыш, картада көрсетілмейді",
@@ -1098,6 +1100,7 @@ const P_L10N = {
     act_fly: "Flying", act_done: "Done", act_skip: "Skip",
     plan_no_mission: "Cell buttons work after the drone is dispatched for this incident.",
     est_zone: "Probable location zone (estimate) — not the drone coverage area", cell_failed: "Could not save the cell mark",
+    drone_no_gps: "Drone position unknown (no onboard GPS)",
     find_in_cell: (c, r, age) => `Finding in cell ${c} · centre ±${r} m${age ? ` · marked ${age} ago` : ""}`,
     find_unknown: "Position unknown: sector centre shown (estimate)",
     find_ip: "Position unknown: coordinates are an IP placeholder, not shown on the map",
@@ -2367,8 +2370,11 @@ function renderDroneMapOnly() {
   const lon = parseFloat($("droneLon").value) || (active && active.target_lon) || 54.0700;
 
   /* PLATFORM:ячейки — круг ≠ зона охвата: это ТОЛЬКО «зона вероятного нахождения (оценка)», отдельный цвет (коричневый пунктир) */
+  const incObj = active && active.incident_uid ? (INCS || []).find(i => i.uid === active.incident_uid) : null;
+  const rmaxKm = (DRONE_STATE && DRONE_STATE.zone && +DRONE_STATE.zone.rmax_km) || (incObj && incObj.zone && +incObj.zone.rmax_km) || 0;
+  const estRadiusM = rmaxKm > 0 ? Math.round(rmaxKm * 1000) : 750;
   const est = L.circle([lat, lon], {
-    radius: 750, color: "#7A4A00", weight: 2, dashArray: "3 7",
+    radius: estRadiusM, color: "#7A4A00", weight: 2, dashArray: "3 7",
     fillColor: "#F2A900", fillOpacity: 0.06, interactive: true
   }).addTo(DRONE_LAYER);
   est.bindTooltip(T("est_zone"), { sticky: true });
@@ -2376,11 +2382,10 @@ function renderDroneMapOnly() {
   L.circleMarker([lat, lon], { radius: 6, color: "#FFFFFF", weight: 2, fillColor: "#0B2540", fillOpacity: 1 }).addTo(DRONE_LAYER);
   drawFinds();    // находки — прямоугольник ячейки / штриховая рамка «положение неизвестно», не точка
 
-  if (isSearching && !(PLAN && PLAN.status === "ok")) startDroneAnimation(lat, lon);   // с планом ячеек имитацию «дрона по кругу» не рисуем
-  else stopDroneAnimation();
+  stopDroneAnimation();   // T19: без бортового GPS не имитируем «дрон по кругу»
   const key = lat.toFixed(5) + "|" + lon.toFixed(5);
   if (!(PLAN && PLAN.status === "ok") && key !== DRONE_VIEW_KEY) { DRONE_VIEW_KEY = key; DRONE_MAP.setView([lat, lon], Math.max(DRONE_MAP.getZoom(), 11)); }
-  if ($("estLegend")) $("estLegend").textContent = T("est_zone");
+  if ($("estLegend")) $("estLegend").textContent = (isSearching && !(PLAN && PLAN.status === "ok")) ? `${T("drone_no_gps")} · ${T("est_zone")}` : T("est_zone");
 }
 
 function renderDronePresets() {
