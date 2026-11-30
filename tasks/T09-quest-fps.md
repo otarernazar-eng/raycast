@@ -1,4 +1,4 @@
-status: todo
+status: blocked
 needs: quest, internet
 files: reports/T09.md
 
