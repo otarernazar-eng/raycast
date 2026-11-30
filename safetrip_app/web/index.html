@@ -8,6 +8,7 @@
 <link rel="preload" href="/static/shared/fonts/golos-text-cyrillic-500-normal.woff2" as="font" type="font/woff2" crossorigin />
 <link rel="preload" href="/static/shared/fonts/golos-text-cyrillic-600-normal.woff2" as="font" type="font/woff2" crossorigin />
 <link rel="stylesheet" href="/static/shared/safetrip.css" />
+<link rel="stylesheet" href="/static/shared/thread.css" />
 <title>SafeTrip Mangystau</title>
 <link rel="stylesheet" href="/static/leaflet/leaflet.css" />
 <script src="/static/leaflet/leaflet.js"></script>
@@ -617,6 +618,13 @@
       <button class="rswitch" id="quickSwitchBtn" style="background:#FFFFFF;color:var(--navy)"></button>
       <button class="rout" id="logoutBtn" data-t="logout">Выйти</button>
     </div>
+    <ol class="thread" id="thread" data-now="prevent" aria-label="Путь инцидента">
+      <li data-step="prevent"><i aria-hidden="true"></i><span data-t="th_prevent">Профилактика</span></li>
+      <li data-step="field"><i aria-hidden="true"></i><span data-t="th_field">В поле</span></li>
+      <li data-step="console"><i aria-hidden="true"></i><span data-t="th_console">Пульт 112</span></li>
+      <li data-step="drone"><i aria-hidden="true"></i><span data-t="th_drone">Дрон</span></li>
+      <li data-step="find"><i aria-hidden="true"></i><span data-t="th_find">Находка</span></li>
+    </ol>
   </header>
 
   <div class="mainarea">
@@ -1006,7 +1014,7 @@ const P_L10N = {
     cs_pending: "ожидает", cs_flying: "летит", cs_done: "готово", cs_skipped: "пропущено",
     act_fly: "Лечу", act_done: "Готово", act_skip: "Пропустить",
     plan_no_mission: "Кнопки ячеек работают после запуска дрона для этого инцидента.",
-    est_zone: "Зона вероятного нахождения (оценка) — это не зона охвата дрона", cell_failed: "Не удалось записать отметку ячейки",
+    est_zone: "Зона вероятного нахождения (оценка) — это не зона охвата дрона", th_prevent: "Профилактика", th_field: "В поле", th_console: "Пульт 112", th_drone: "Дрон", th_find: "Находка", th_label: "Путь инцидента", dpos_unknown: "Положение дрона неизвестно: на борту нет GPS, ориентир — отметки ячеек пилотом", cell_failed: "Не удалось записать отметку ячейки",
     drone_no_gps: "Положение дрона неизвестно (нет бортового GPS)",
     find_in_cell: (c, r, age) => `Находка в ячейке ${c} · центр ±${r} м${age ? ` · отметка ${age} назад` : ""}`,
     find_unknown: "Положение неизвестно: показан центр сектора (оценка)",
@@ -1053,7 +1061,7 @@ const P_L10N = {
     cs_pending: "күтуде", cs_flying: "ұшуда", cs_done: "дайын", cs_skipped: "өткізілді",
     act_fly: "Ұшамын", act_done: "Дайын", act_skip: "Өткізу",
     plan_no_mission: "Ұяшық батырмалары осы оқиға үшін дрон іске қосылғаннан кейін жұмыс істейді.",
-    est_zone: "Табылуы ықтимал аймақ (бағалау) — дронның қамту аймағы емес", cell_failed: "Ұяшық белгісін жазу мүмкін болмады",
+    est_zone: "Табылуы ықтимал аймақ (бағалау) — дронның қамту аймағы емес", th_prevent: "Алдын алу", th_field: "Жолда", th_console: "112 пульті", th_drone: "Дрон", th_find: "Табылған", th_label: "Оқиға жолы", dpos_unknown: "Дронның орны белгісіз: бортта GPS жоқ, бағдар — ұшқыштың ұяшық белгілері", cell_failed: "Ұяшық белгісін жазу мүмкін болмады",
     drone_no_gps: "Дронның орны белгісіз (борттық GPS жоқ)",
     find_in_cell: (c, r, age) => `${c} ұяшығындағы табылған нысан · орталық ±${r} м${age ? ` · белгі ${age} бұрын` : ""}`,
     find_unknown: "Орны белгісіз: сектор орталығы көрсетілген (бағалау)",
@@ -1099,7 +1107,7 @@ const P_L10N = {
     cs_pending: "pending", cs_flying: "flying", cs_done: "done", cs_skipped: "skipped",
     act_fly: "Flying", act_done: "Done", act_skip: "Skip",
     plan_no_mission: "Cell buttons work after the drone is dispatched for this incident.",
-    est_zone: "Probable location zone (estimate) — not the drone coverage area", cell_failed: "Could not save the cell mark",
+    est_zone: "Probable location zone (estimate) — not the drone coverage area", th_prevent: "Prevention", th_field: "In the field", th_console: "Console 112", th_drone: "Drone", th_find: "Found", th_label: "Incident path", dpos_unknown: "Drone position unknown: no onboard GPS, use the pilot's cell marks", cell_failed: "Could not save the cell mark",
     drone_no_gps: "Drone position unknown (no onboard GPS)",
     find_in_cell: (c, r, age) => `Finding in cell ${c} · centre ±${r} m${age ? ` · marked ${age} ago` : ""}`,
     find_unknown: "Position unknown: sector centre shown (estimate)",
@@ -2310,6 +2318,30 @@ function takeSosToDrone(sosId) {
   renderDroneMapOnly();
   $("droneDesc").focus();
 }
+
+/* PLATFORM:thread — «нить инцидента»: где сейчас инцидент (турист: профилактика → в поле; пульт: консоль → дрон → находка).
+   Только отображение: считается из уже имеющегося состояния, ничего не пишет на сервер. */
+function threadNow() {
+  if (SESSION) {
+    if (DRONE_STATE && (DRONE_STATE.matches || []).length) return "find";
+    const act = DRONE_STATE && DRONE_STATE.active_mission;
+    if (act && (act.status === "searching" || act.status === "matched")) return act.status === "matched" ? "find" : "drone";
+    return "console";
+  }
+  try { if (localStorage.getItem(LAST_KEY) || (JSON.parse(localStorage.getItem(OBX_KEY) || "[]")).length) return "field"; } catch {}
+  return "prevent";
+}
+function updateThread() {
+  const el = $("thread"); if (!el) return;
+  const order = ["prevent", "field", "console", "drone", "find"], now = threadNow();
+  if (el.dataset.now === now && el.dataset.ready) return;
+  el.dataset.now = now; el.dataset.ready = "1";
+  const ni = order.indexOf(now);
+  el.querySelectorAll("li").forEach((li, i) => { li.classList.toggle("done", i < ni); li.classList.toggle("now", i === ni); li.setAttribute("aria-current", i === ni ? "step" : "false"); });
+  el.setAttribute("aria-label", T("th_label") + ": " + T("th_" + now));
+}
+setInterval(updateThread, 1500); setTimeout(updateThread, 300);
+
 
 const RES_OBX_KEY = "res_outbox";
 const resObxLoad = () => { try { return JSON.parse(localStorage.getItem(RES_OBX_KEY) || "[]"); } catch { return []; } };
