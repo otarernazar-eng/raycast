@@ -1,4 +1,4 @@
-status: doing
+status: review
 needs: none
 files: reports/T08.md (файлы не править)
 
