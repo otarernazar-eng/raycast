@@ -1,4 +1,4 @@
-status: blocked
+status: review
 needs: docker
 files: ничего в коде; только reports/T01.md
 
