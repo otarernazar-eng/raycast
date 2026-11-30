@@ -1007,7 +1007,7 @@ const P_L10N = {
     geo_fail_denied: "Доступ к геолокации запрещён.", geo_fail_none: "Положение не определено: введите координаты вручную или тапните по карте.",
     sos_last: "Последний SOS", sos_last_status: "статус",
     inc_st_new: "новый", inc_st_assigned: "назначен", inc_st_searching: "идёт поиск", inc_st_found: "найден", inc_st_closed: "закрыт",
-    plan_btn: "План поиска", zone3d: "Показать зону в 3D", view3d: "Показать в 3D / VR", plan_title: "План поиска",
+    plan_btn: "План поиска", zone3d: "Показать зону в 3D", live3d: "Облёт в 3D / VR — те же ячейки, онлайн", view3d: "Показать в 3D / VR", plan_title: "План поиска",
     plan_loading: "Строим план…", plan_err: "План недоступен", plan_close: "Закрыть план",
     plan_sum: (o) => `Что успеем: ${o.n} ${ruPl(o.n, "батарея покрывает", "батареи покрывают", "батарей покрывают")} радиус ${o.r} м (${o.cells} ${ruPl(+o.cells || 0, "ячейка", "ячейки", "ячеек")}, по ${o.perb} на батарею). Одна батарея ≈ радиус ${o.r1} м. Всё, что дальше ${o.r} м, не покрывается.`,
     plan_cov: (k, m, p) => `Покрыто: ${k} из ${m} ячеек (${p}%)`,
@@ -1054,7 +1054,7 @@ const P_L10N = {
     geo_fail_denied: "Геолокацияға рұқсат жоқ.", geo_fail_none: "Орын анықталмады: координаттарды қолмен енгізіңіз немесе картаны түртіңіз.",
     sos_last: "Соңғы SOS", sos_last_status: "күйі",
     inc_st_new: "жаңа", inc_st_assigned: "тағайындалды", inc_st_searching: "іздеу жүріп жатыр", inc_st_found: "табылды", inc_st_closed: "жабылды",
-    plan_btn: "Іздеу жоспары", zone3d: "Аймақты 3D-да көрсету", view3d: "3D / VR-да көрсету", plan_title: "Іздеу жоспары",
+    plan_btn: "Іздеу жоспары", zone3d: "Аймақты 3D-да көрсету", live3d: "3D / VR-дағы ұшу — сол ұяшықтар, онлайн", view3d: "3D / VR-да көрсету", plan_title: "Іздеу жоспары",
     plan_loading: "Жоспар құрылуда…", plan_err: "Жоспар қолжетімсіз", plan_close: "Жоспарды жабу",
     plan_sum: (o) => `Үлгеретініміз: ${o.n} батарея ${o.r} м радиусты жабады (${o.cells} ұяшық, әр батареяға ${o.perb}). Бір батарея ≈ ${o.r1} м радиус. ${o.r} м-ден әрі — жабылмайды.`,
     plan_cov: (k, m, p) => `Жабылды: ${m} ұяшықтың ${k}-і (${p}%)`,
@@ -1100,7 +1100,7 @@ const P_L10N = {
     geo_fail_denied: "Location access was denied.", geo_fail_none: "Position unknown: type coordinates or tap the map.",
     sos_last: "Last SOS", sos_last_status: "status",
     inc_st_new: "new", inc_st_assigned: "assigned", inc_st_searching: "searching", inc_st_found: "found", inc_st_closed: "closed",
-    plan_btn: "Search plan", zone3d: "Show the area in 3D", view3d: "Show in 3D / VR", plan_title: "Search plan",
+    plan_btn: "Search plan", zone3d: "Show the area in 3D", live3d: "Sweep in 3D / VR — same cells, live", view3d: "Show in 3D / VR", plan_title: "Search plan",
     plan_loading: "Building the plan…", plan_err: "Plan unavailable", plan_close: "Close plan",
     plan_sum: (o) => `What we can do: ${o.n} ${o.n === 1 ? "battery covers" : "batteries cover"} a radius of ${o.r} m (${o.cells} cells, ${o.perb} per battery). One battery ≈ radius ${o.r1} m. Everything beyond ${o.r} m is not covered.`,
     plan_cov: (k, m, p) => `Covered: ${k} of ${m} cells (${p}%)`,
@@ -1514,6 +1514,8 @@ function renderPlanPanel() {
     html += `<div class="plan-cov"><b>${esc(T("plan_cov")(done, cells.length, cells.length ? Math.round(done / cells.length * 100) : 0))}</b><div class="bar plan-bar"><i style="width:${cells.length ? done / cells.length * 100 : 0}%"></i></div></div>`;
     html += `<p class="note-warn">${ic("caution")} ${T("plan_cov_note")}</p>`;
     html += `<div class="plan-legend">${["pending", "flying", "done", "skipped"].map(s => `<span class="cl ${s}">${ic(CELL_IC[s])} ${T("cs_" + s)}</span>`).join("")}</div>`;
+    if (HAS_3D && PLAN.uid && PLAN.lat != null && PLAN.lon != null)   // PLATFORM:link — та же сетка и отметки в 3D/VR, онлайн
+      html += `<a class="link3d live3d" target="_blank" rel="opener" href="${esc(url3dLost(PLAN.lat, PLAN.lon, 3, PLAN.uid))}">${ic("drone")} ${T("live3d")}</a>`;
     if (!(DRONE_STATE && DRONE_STATE.active_mission)) html += `<p class="note-warn">${ic("caution")} ${T("plan_no_mission")}</p>`;
     if (PLAN.err2) html += `<div class="note-bad">${ic("danger")} ${esc(PLAN.err2)}</div>`;
     const dis = (DRONE_STATE && DRONE_STATE.active_mission) ? "" : "disabled";
@@ -2264,7 +2266,7 @@ function renderRescueSos() {
           </div>
         ` : ""}
         <div class="g2" style="margin-top:8px">
-          ${HAS_3D && hasCoords ? `<a class="ghost" target="_blank" rel="noopener" href="${esc(href3d)}" data-zone3d="${a.id}">${T("zone3d")}</a>` : `<span></span>`}
+          ${HAS_3D && hasCoords ? `<a class="ghost" target="_blank" rel="opener" href="${esc(href3d)}" data-zone3d="${a.id}">${T("zone3d")}</a>` : `<span></span>`}
           <button class="ghost solid" data-plan="${a.id}">${T("plan_btn")}</button>
         </div>
       </div>`;
@@ -2328,8 +2330,9 @@ function takeSosToDrone(sosId) {
 function threadNow() {
   const rn = $("rescuerNav");
   if (rn && !rn.classList.contains("hidden")) {   // пульт спасателя (у туриста тоже есть SESSION, поэтому смотрим на видимую навигацию роли)
-    if (DRONE_STATE && (DRONE_STATE.matches || []).length) return "find";
     const act = DRONE_STATE && DRONE_STATE.active_mission;
+    const curUid = act && act.status !== "stopped" ? act.incident_uid : null;   // находка считается только для текущего инцидента
+    if (curUid && (DRONE_STATE.matches || []).some(m => m.incident_uid === curUid)) return "find";
     if (act && (act.status === "searching" || act.status === "matched")) return act.status === "matched" ? "find" : "drone";
     return "console";
   }
@@ -2544,7 +2547,7 @@ function autoPlan() {
   const m = DRONE_STATE && DRONE_STATE.active_mission;
   if (!m || PLAN || !m.incident_uid || AUTOPLAN_TRIED.has(m.incident_uid)) return;
   AUTOPLAN_TRIED.add(m.incident_uid);
-  PLAN = { sosId: m.sos_id, num: m.sos_id != null ? m.sos_id : m.incident_uid.slice(-4), uid: m.incident_uid, lat: m.target_lat, lon: m.target_lon, status: "loading", data: null, fitted: false };
+  PLAN = { sosId: m.sos_id, num: m.sos_id != null ? m.sos_id : m.incident_uid.replace(/^inc_/, ""), uid: m.incident_uid, lat: m.target_lat, lon: m.target_lon, status: "loading", data: null, fitted: false };
   rfetch(`/api/incidents/${encodeURIComponent(m.incident_uid)}/cells?radius_m=150&profile=esp32cam`).then(r => r.json().then(j => ({ r, j }))).then(({ r, j }) => {
     if (!r.ok || !Array.isArray(j.cells)) throw new Error(j.error || "HTTP " + r.status);
     PLAN.data = j; PLAN.status = "ok"; renderPlanPanel(); renderDroneMapOnly();

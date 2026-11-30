@@ -379,3 +379,11 @@
 
 /* пустая обёртка .pad перед картой (в разметке) не должна занимать строку сетки */
 #s-rsos > .pad:empty, #s-rdrone > .pad:empty { display: none; }
+
+/* PLATFORM:link — переход пульт → 3D/VR с живой сеткой: одна связь, заметная, но не кричащая */
+#s-rdrone a.live3d { display: flex; align-items: center; gap: 10px; min-height: 48px; margin: 12px 0; padding: 10px 14px; border-radius: 10px;
+  text-decoration: none; font-weight: 600; color: var(--st-brand); background: #EAF2FA; border: 1px solid #9DBEDF;
+  transition: background-color .2s ease, border-color .2s ease; }
+#s-rdrone a.live3d::after { content: ""; margin-left: auto; width: 8px; height: 8px; border-radius: 50%; background: var(--st-ok); box-shadow: 0 0 0 3px rgba(30,122,70,.18); }
+#s-rdrone a.live3d:hover { background: #DCEAF7; border-color: var(--st-primary); }
+#s-rdrone a.live3d:focus-visible { outline: 3px solid var(--st-primary); outline-offset: 2px; }

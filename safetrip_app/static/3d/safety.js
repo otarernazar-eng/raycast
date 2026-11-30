@@ -52,7 +52,7 @@ const TX = {
     packT: 'Пакет для спасателей', gen: 'Создан', method: 'Метод', disclaimer: 'Оценка по открытым данным (SRTM ~30 м, OSM). Не замер на месте. Решения о поиске принимает ДЧС.',
     noRegionT: 'Нет данных региона', noRegionBody: 'Рельеф и дороги не загружены, поэтому зона пешего хода не строится: выдуманный рельеф мы не рисуем. Ниже — оценка без рельефа и расчёт дрона (он от рельефа не зависит).', noRegionHow: 'Один раз, пока есть интернет: python tools/fetch_region.py (см. README.md рядом с макетом).',
     outsideT: 'Точка вне макета', outsideBody: 'Точка вне загруженных детальных макетов (Бозжыра, Тузбаир, Шеркала): зона по рельефу не строится. Показан расчёт дрона и оценка без рельефа.', flatEst: 'Без рельефа (верхняя граница)', flatEstV: 'по ровной местности не дальше {r} км от точки; рельеф и обрывы зону сузят',
-    incGo: 'К инциденту', incNow: 'Инцидент', badLkp: 'Координаты в ссылке не распознаны', outsideToast: 'Точка вне макета: зона не построена', placeUnknown: 'Такого места нет в макете', tripBad: 'Маршрут из ссылки не разобран: показан обычный вид', tripOk: 'Маршрут из ссылки', tripOutside: 'Маршрут вне загруженного макета места: откройте обзор региона',
+    liveAuth: 'Откройте 3D кнопкой на пульте 112 — нужен вход смены', liveOn: 'Связь с пультом 112', liveLost: 'Нет связи с пультом — данные устарели', liveSeen: 'осмотрено {a} из {n} ячеек', liveCur: 'дрон: {c}', liveFind: 'кандидат в {c} — проверить на месте', incGo: 'К инциденту', incNow: 'Инцидент', badLkp: 'Координаты в ссылке не распознаны', outsideToast: 'Точка вне макета: зона не построена', placeUnknown: 'Такого места нет в макете', tripBad: 'Маршрут из ссылки не разобран: показан обычный вид', tripOk: 'Маршрут из ссылки', tripOutside: 'Маршрут вне загруженного макета места: откройте обзор региона',
     vrZone: '🆘 Зона поиска (3 ч)', demoDone: 'Демо окончено', demo1: 'Шаг 1/4 · После дождя: сор и грунтовки становятся красными', demo2: 'Шаг 2/4 · Опасное место и что делать', demo3: 'Шаг 3/4 · Человек пропал 3 часа назад: зона пешего хода и облёт дрона', demo4: 'Шаг 4/4 · Пакет для спасателей и сообщение близким',
   },
   kk: {
@@ -93,7 +93,7 @@ const TX = {
     packT: 'Құтқарушыларға пакет', gen: 'Жасалды', method: 'Әдіс', disclaimer: 'Ашық деректер бойынша бағалау (SRTM ~30 м, OSM). Жерде өлшенбеген. Іздеу туралы шешімді ТЖД қабылдайды.',
     noRegionT: 'Аймақ деректері жоқ', noRegionBody: 'Бедер мен жолдар жүктелмеген, сондықтан жаяу жүру аймағы құрылмайды: ойдан шығарылған бедерді салмаймыз. Төменде — бедерсіз бағалау және дрон есебі (ол бедерге тәуелсіз).', noRegionHow: 'Бір рет, интернет бар кезде: python tools/fetch_region.py (макет жанындағы README.md қараңыз).',
     outsideT: 'Нүкте макеттен тыс', outsideBody: 'Нүкте жүктелген егжей-тегжейлі макеттерден (Бозжыра, Тұзбайыр, Шерқала) тыс: бедер бойынша аймақ құрылмайды. Дрон есебі мен бедерсіз бағалау көрсетілген.', flatEst: 'Бедерсіз (жоғарғы шек)', flatEstV: 'тегіс жермен нүктеден {r} км-ден артық емес; бедер мен жарлар аймақты тарылтады',
-    incGo: 'Оқиғаға өту', incNow: 'Оқиға', badLkp: 'Сілтемедегі координаттар танылмады', outsideToast: 'Нүкте макеттен тыс: аймақ құрылмады', placeUnknown: 'Макетте мұндай орын жоқ', tripBad: 'Сілтемедегі бағыт танылмады: әдеттегі көрініс көрсетілді', tripOk: 'Сілтемедегі бағыт', tripOutside: 'Бағыт жүктелген орын макетінен тыс: өңір шолуын ашыңыз',
+    liveAuth: '3D-ны 112 пультіндегі батырмамен ашыңыз — ауысымға кіру керек', liveOn: '112 пультімен байланыс', liveLost: 'Пультпен байланыс жоқ — деректер ескі', liveSeen: '{n} ұяшықтың {a} қаралды', liveCur: 'дрон: {c}', liveFind: '{c} ұяшығында үміткер — орнында тексеру', incGo: 'Оқиғаға өту', incNow: 'Оқиға', badLkp: 'Сілтемедегі координаттар танылмады', outsideToast: 'Нүкте макеттен тыс: аймақ құрылмады', placeUnknown: 'Макетте мұндай орын жоқ', tripBad: 'Сілтемедегі бағыт танылмады: әдеттегі көрініс көрсетілді', tripOk: 'Сілтемедегі бағыт', tripOutside: 'Бағыт жүктелген орын макетінен тыс: өңір шолуын ашыңыз',
     vrZone: '🆘 Іздеу аймағы (3 сағ)', demoDone: 'Демо аяқталды', demo1: '1/4 · Жаңбырдан кейін: сор мен топырақ жолдар қызылға айналады', demo2: '2/4 · Қауіпті жер және не істеу керек', demo3: '3/4 · Адам 3 сағат бұрын жоғалды: жаяу аймақ және дрон ұшуы', demo4: '4/4 · Құтқарушыларға пакет және жақындарға хабар',
   },
   en: {
@@ -134,7 +134,7 @@ const TX = {
     packT: 'Rescue package', gen: 'Created', method: 'Method', disclaimer: 'Estimate from open data (SRTM ~30 m, OSM). Not a field measurement. Search decisions are made by DChS.',
     noRegionT: 'No region data', noRegionBody: 'Terrain and roads are not downloaded, so the walking zone is not built: we do not draw invented terrain. Below: an estimate without terrain and the drone calculation (it does not depend on terrain).', noRegionHow: 'Once, while online: python tools/fetch_region.py (see the README.md next to the model).',
     outsideT: 'Point outside the model', outsideBody: 'The point is outside the downloaded detailed models (Bozzhyra, Tuzbair, Sherkala): no terrain-based zone. Drone calculation and an estimate without terrain are shown.', flatEst: 'Without terrain (upper bound)', flatEstV: 'on flat ground no further than {r} km from the point; terrain and cliffs will narrow the zone',
-    incGo: 'Go to incident', incNow: 'Incident', badLkp: 'Coordinates in the link were not recognised', outsideToast: 'Point is outside the model: zone not built', placeUnknown: 'No such place in the model', tripBad: 'The route in the link could not be read: showing the normal view', tripOk: 'Route from the link', tripOutside: 'Route is outside the loaded place model: open the region overview',
+    liveAuth: 'Open 3D from the 112 console — shift sign-in required', liveOn: 'Linked to 112 console', liveLost: 'Console link lost — data is stale', liveSeen: '{a} of {n} cells checked', liveCur: 'drone: {c}', liveFind: 'candidate in {c} — verify on site', incGo: 'Go to incident', incNow: 'Incident', badLkp: 'Coordinates in the link were not recognised', outsideToast: 'Point is outside the model: zone not built', placeUnknown: 'No such place in the model', tripBad: 'The route in the link could not be read: showing the normal view', tripOk: 'Route from the link', tripOutside: 'Route is outside the loaded place model: open the region overview',
     vrZone: '🆘 Search zone (3 h)', demoDone: 'Demo finished', demo1: 'Step 1/4 · After rain: salt flats and dirt roads turn red', demo2: 'Step 2/4 · A hazard and what to do', demo3: 'Step 3/4 · Person missing for 3 h: walking zone and drone sweep', demo4: 'Step 4/4 · Rescue package and a message to family',
   },
 };
@@ -416,7 +416,7 @@ export function initSafety(ctx) {
     if (!S.area) reason = 'no_data';
     else if (S.area.kind !== 'place' || !ctx.inBBox(lost.lkp)) { reason = 'outside'; lost.outside = true; ctx.toast(L('outsideToast')); }
     else buildZone();
-    showLost();
+    showLost(); liveStart(lost.inc);
     if (reason === 'ok') ctx.focus(lost.lkp, Math.min(0.9, 0.15 + lost.zone.rmaxKm / 12));
     return { ok: reason === 'ok', reason };
   }
@@ -506,6 +506,7 @@ ${hz.spots.map((s) => pm(ctx.spotShort(s), pt(s.c), 'h')).join('')}${hz.found.ma
     const line = (cs, color, l2 = lift * 1.5) => { const L3 = new THREE.Line(new THREE.BufferGeometry().setFromPoints(cs.map((c) => ctx.toLocal(c[0], c[1], l2))), new THREE.LineBasicMaterial({ color, depthTest: false })); L3.renderOrder = 7; group.add(L3); };
     line([...z.poly, z.poly[0]], 0xff2d55); line([...z.prio, z.prio[0]], 0x5ce1e6);
     const snake = z.segs.flat(); if (snake.length > 1) line(snake, 0x5ce1e6, lift * 2);
+    if (drawLive(group, lift)) return;   // живой слой с пульта 112 заменяет расчётную сетку
     if (z.cells?.length) {   // контуры ячеек облёта (ESP32-CAM: 40×40 м)
       const hx = DP.cell / 2, pts = [];
       for (const c of z.cells) {
@@ -514,6 +515,97 @@ ${hz.spots.map((s) => pm(ctx.spotShort(s), pt(s.c), 'h')).join('')}${hz.found.ma
       }
       const ls = new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(pts), new THREE.LineBasicMaterial({ color: 0x5ce1e6, depthTest: false, transparent: true, opacity: 0.6 })); ls.renderOrder = 7; group.add(ls);
     }
+  }
+
+
+  // ---------- 6) живая связь с пультом 112 ----------
+  // 3D показывает ТЕ ЖЕ ячейки и находки, что видит спасатель: сетка берётся с сервера (/api/incidents/{uid}/cells),
+  // отметки пилота и находки — из /api/drone/state. Ничего не пишет. Без сервера (serve.py) слой просто не появляется.
+  const live = { on: false, inc: null, cells: null, marks: {}, cur: null, finds: [], mesh: null, slot: null, timer: 0, fail: 0, at: 0 };
+  // те же смыслы, что на пульте (console.css): летит = синий, осмотрено = зелёный, пропущено = янтарный, находка = фиолетовый
+  const LIVE_RGB = { plan: [0.36, 0.88, 0.9], flying: [0.3, 0.64, 1], done: [0.25, 0.75, 0.46], skipped: [0.95, 0.66, 0], find: [0.75, 0.54, 0.94] };
+  const LIVE_A = { plan: 0.10, flying: 0.55, done: 0.32, skipped: 0.22 };
+  function liveChip() {
+    let el = document.getElementById('liveLink');
+    if (!live.on) { if (el) el.remove(); return; }
+    if (!el) { el = document.createElement('a'); el.id = 'liveLink'; el.className = 'liveLink'; document.body.appendChild(el); }
+    const n = live.cells?.length || 0, seen = Object.values(live.marks).filter((v) => v === 'done').length;
+    const age = live.at ? Math.round((Date.now() - live.at) / 1000) : null, stale = live.fail > 2 || (age != null && age > 15);
+    const f = live.finds[0];
+    el.href = incHref();
+    if (live.auth === false) { el.dataset.state = 'stale'; el.innerHTML = `<i aria-hidden="true"></i><b>${L('liveAuth')}</b><span>${esc(live.inc)}</span>`; el.setAttribute('aria-label', el.textContent); return; }
+    el.dataset.state = f ? 'find' : stale ? 'stale' : 'ok';
+    el.innerHTML = `<i aria-hidden="true"></i><b>${L(stale ? 'liveLost' : 'liveOn')}</b><span>${esc(live.inc)}</span>`
+      + `<span>${fmt(L('liveSeen'), { a: seen, n })}</span>`
+      + (live.cur ? `<span>${fmt(L('liveCur'), { c: esc(live.cur) })}</span>` : '')
+      + (f ? `<span class="lf">${fmt(L('liveFind'), { c: esc(f.cell_id || '—') })}</span>` : '');
+    el.setAttribute('aria-label', el.textContent);
+  }
+  function liveColors() {
+    if (!live.mesh || !live.slot) return;
+    const col = live.mesh.geometry.getAttribute('color'), fc = new Set(live.finds.map((f) => f.cell_id));
+    for (const [id, i0] of live.slot) {
+      const st = fc.has(id) ? 'find' : (live.marks[id] || 'plan'), rgb = LIVE_RGB[st] || LIVE_RGB.plan, a = st === 'find' ? 0.7 : LIVE_A[st] ?? 0.1;
+      for (let k = 0; k < 4; k++) col.setXYZW(i0 + k, rgb[0], rgb[1], rgb[2], a);
+    }
+    col.needsUpdate = true;
+  }
+  // токен смены: пульт открывает 3D в той же сессии вкладок (rel=opener) — sessionStorage копируется, в URL токен не попадает
+  const liveTok = () => { try { return JSON.parse(sessionStorage.getItem('st_session') || 'null')?.token || null; } catch { return null; } };
+  const lfetch = (u) => { const t = liveTok(); return fetch(u, { cache: 'no-store', headers: t ? { 'X-Shift-Token': t } : {} }); };
+  async function liveTick() {
+    const inc = live.inc; if (!inc || inc !== lost.inc) return;
+    try {
+      if (!live.cells) {
+        const r = await lfetch(`/api/incidents/${encodeURIComponent(inc)}/cells?radius_m=150&profile=esp32cam`);
+        if (r.status === 401) { live.on = true; live.auth = false; liveChip(); return; }
+        if (!r.ok) throw new Error('cells ' + r.status);
+        const j = await r.json(); if (!j.ok || !Array.isArray(j.cells)) throw new Error('cells');
+        live.cells = j.cells; live.on = true; live.auth = true; ctx.redraw();
+      }
+      const rs = await lfetch('/api/drone/state'); if (rs.status === 401) { live.auth = false; liveChip(); return; }
+      const st = await rs.json(); live.auth = true;
+      const am = st.active_mission, mine = am && am.incident_uid === inc && am.status !== 'stopped';
+      live.marks = mine ? (st.cells || {}) : {};
+      live.cur = mine && st.cells_current && st.cells_current.state === 'flying' ? st.cells_current.cell_id : null;
+      live.finds = (st.matches || []).filter((m) => m.incident_uid === inc && m.cell_id);
+      live.at = Date.now(); live.fail = 0; liveColors();
+      const seen = Object.values(live.marks).filter((v) => v === 'done').length, f = live.finds[0], sig = `${seen}|${live.cur}|${f?.cell_id}`;
+      if (sig !== live.sig) {   // в шлеме DOM-плашки не видно — та же строка уходит в VR-табло
+        live.sig = sig;
+        ctx.vrSay(`${L('liveOn')} · ${inc} · ${fmt(L('liveSeen'), { a: seen, n: live.cells.length })}${live.cur ? ' · ' + fmt(L('liveCur'), { c: live.cur }) : ''}${f ? ' · ' + fmt(L('liveFind'), { c: f.cell_id }) : ''}`, f ? 'red' : 'info');
+      }
+    } catch { live.fail++; if (!live.cells && live.fail > 1) { live.on = false; clearInterval(live.timer); live.timer = 0; } }
+    liveChip();
+  }
+  function liveStart(inc) {
+    clearInterval(live.timer); Object.assign(live, { inc, on: false, cells: null, marks: {}, cur: null, finds: [], mesh: null, slot: null, fail: 0, at: 0 });
+    if (!inc || location.protocol === 'file:') { liveChip(); return; }
+    liveTick(); live.timer = setInterval(liveTick, 3000);
+  }
+  function drawLive(group, lift) {
+    if (!live.on || !live.cells?.length) return false;
+    const pos = [], col = [], idx = [], slot = new Map(), out = [];
+    for (const c of live.cells) {
+      const [[s, w], [n, e]] = c.bounds, i0 = pos.length / 3;
+      for (const [la, lo] of [[s, w], [s, e], [n, e], [n, w]]) { const p = ctx.toLocal(lo, la, lift * 2); pos.push(p.x, p.y, p.z); col.push(...LIVE_RGB.plan, LIVE_A.plan); out.push(p); }
+      idx.push(i0, i0 + 1, i0 + 2, i0, i0 + 2, i0 + 3); slot.set(c.id, i0);
+    }
+    const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); geo.setAttribute('color', new THREE.Float32BufferAttribute(col, 4)); geo.setIndex(idx);
+    const m = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, depthWrite: false, depthTest: false, side: THREE.DoubleSide, fog: false }));
+    m.renderOrder = 8; m.name = 'liveCells'; group.add(m);
+    const seg = []; for (let k = 0; k < out.length; k += 4) for (let q = 0; q < 4; q++) seg.push(out[k + q], out[k + (q + 1) % 4]);
+    const ls = new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(seg), new THREE.LineBasicMaterial({ color: 0x5ce1e6, depthTest: false, transparent: true, opacity: 0.55 }));
+    ls.renderOrder = 9; group.add(ls);
+    // текущая ячейка пилота и находка — пульсируют (единственная постоянная анимация в сцене)
+    m.onBeforeRender = () => {
+      if (!live.cur && !live.finds.length) return;
+      const a = live.mesh?.geometry.getAttribute('color'); if (!a) return;
+      const t = 0.5 + 0.5 * Math.sin(performance.now() / 380), ids = [live.cur, ...live.finds.map((f) => f.cell_id)].filter(Boolean);
+      for (const id of ids) { const i0 = slot.get(id); if (i0 == null) continue; for (let k = 0; k < 4; k++) a.setW(i0 + k, 0.35 + 0.5 * t); }
+      a.needsUpdate = true;
+    };
+    live.mesh = m; live.slot = slot; liveColors(); return true;
   }
 
   // ---------- 5) демо для жюри ----------

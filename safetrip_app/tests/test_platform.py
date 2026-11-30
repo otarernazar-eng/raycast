@@ -1114,5 +1114,19 @@ class TestT20CloseIncidentFromConsole(PlatformCase):
         # у туриста тоже есть SESSION: роль определяется по видимой навигации спасателя
         self.assertIn('$("rescuerNav")', html[html.index("function threadNow"):][:400])
 
+    def test_one_system_console_3d_live_link(self):
+        """Пульт → 3D/VR: та же сетка с сервера, те же отметки пилота и находки; токен не в URL."""
+        html = (self.main.BASE / "web" / "index.html").read_text(encoding="utf-8")
+        js = (self.main.BASE / "static" / "3d" / "safety.js").read_text(encoding="utf-8")
+        self.assertIn('class="link3d live3d"', html)
+        self.assertIn('rel="opener"', html)                       # sessionStorage со сменой копируется в 3D
+        self.assertIn("/api/incidents/${encodeURIComponent(inc)}/cells?radius_m=150&profile=esp32cam", js)
+        self.assertIn("radius_m=150&profile=esp32cam", html)        # тот же радиус и профиль, что на пульте
+        self.assertIn("'/api/drone/state'", js)
+        self.assertIn("X-Shift-Token", js)
+        self.assertNotIn("token=", js)                              # токен никогда не уходит в URL
+        for k in ("liveOn", "liveLost", "liveAuth", "liveSeen", "liveFind"):
+            self.assertEqual(js.count(k + ":"), 3, k)               # RU/KK/EN
+
 if __name__ == "__main__":
     unittest.main()
