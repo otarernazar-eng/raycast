@@ -1011,6 +1011,8 @@ def api_rescue_sos_patch(sos_id: int, f: SosPatchForm) -> Dict[str, Any]:
             INCIDENTS.update(inc_uid, status=mapped)
         except Exception:
             pass
+        if mapped == "closed":
+            _stop_mission_of_incident(inc_uid)
     return {"ok": True}
 
 
@@ -1452,7 +1454,20 @@ def api_incident_patch(uid: str, f: IncidentPatchForm) -> Any:
     rec, changed = INCIDENTS.set_status(uid, f.status) if valid_uid(uid) else (None, False)
     if rec is None:
         return JSONResponse({"ok": False, "error": "not_found"}, status_code=404)
+    if rec.get("status") == "closed":
+        _stop_mission_of_incident(uid)
     return {"ok": True, "applied": changed, "incident": rec}
+
+
+def _stop_mission_of_incident(uid: str) -> None:
+    """Инцидент закрыт («Спасён») -> активная миссия этого инцидента останавливается.
+    Иначе пульт, нить и 3D продолжали бы показывать «Дрон ищет» по уже закрытому вызову."""
+    active = _read_active_mission()
+    if active and active.get("incident_uid") == uid and active.get("status") in ("searching", "matched"):
+        try:
+            api_stop_drone_mission(int(active.get("id") or 0))
+        except Exception:
+            pass
 
 
 @app.get("/api/incidents/{uid}/cells")

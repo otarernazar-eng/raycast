@@ -63,14 +63,16 @@ def main() -> int:
         "uid": uid})
     if st != 200 or not j.get("sent"):
         print("SOS не отправлен:", st, j); return 1
-    say("1/6 SOS", f"турист отправил вызов · инцидент {uid} · № {j.get('dispatch_id')}")
+    sid = j.get("dispatch_id")
+    say("1/6 SOS", f"турист отправил вызов · инцидент {uid} · № {sid}")
     time.sleep(pace)
 
     st, j = call(base, "POST", "/api/auth/login", {"role": "rescuer", "name": "ДЧС-Актау #112", "code": "1120"})
     tok = j.get("token")
     if not tok:
         print("Вход смены не удался (нужен SAFETRIP_DEMO=1 или верный код):", st, j); return 1
-    call(base, "PATCH", f"/api/incidents/{uid}", {"status": "assigned"}, tok)
+    # тот же путь, что кнопки пульта: статус карточки SOS и статус инцидента меняются вместе
+    call(base, "PATCH", f"/api/rescue/sos/{sid}", {"status": "assigned", "assigned_rescuer": "ДЧС-Актау #112", "uid": uid}, tok)
     say("2/6 Пульт", "экипаж назначен (assigned)")
     time.sleep(pace)
 
@@ -109,7 +111,7 @@ def main() -> int:
     say("5/6 Находка", f"кандидат в ячейке {find} — пульт и 3D показывают ту же ячейку; подтверждает спасатель на месте")
     time.sleep(pace)
 
-    call(base, "PATCH", f"/api/incidents/{uid}", {"status": "found"}, tok)
+    call(base, "PATCH", f"/api/rescue/sos/{sid}", {"status": "found", "uid": uid}, tok)
     say("6/6 Найден", "спасатель подтвердил (found) — у туриста на телефоне «Найден». Закрыть: кнопка «Спасён» на пульте.")
     return 0
 

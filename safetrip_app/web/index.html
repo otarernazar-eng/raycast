@@ -605,6 +605,7 @@
   <symbol id="i-ok" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m8 12.5 3 3 5-6"/></symbol>
   <symbol id="i-people" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"/><path d="M3.5 19c.6-3.3 2.8-5 5.5-5s4.9 1.7 5.5 5"/><circle cx="16.5" cy="9" r="2.6"/><path d="M15.5 14.2c2.6-.3 4.6 1.2 5 4.8"/></symbol>
   <symbol id="i-car" viewBox="0 0 24 24"><path d="M4 16v-4l2-5h12l2 5v4z"/><path d="M4 12h16"/><circle cx="7.5" cy="16.5" r="1.8"/><circle cx="16.5" cy="16.5" r="1.8"/></symbol>
+  <symbol id="i-find" viewBox="0 0 24 24"><path d="M12 3 21 12 12 21 3 12z"/><circle cx="12" cy="12" r="2.5"/></symbol>
   <symbol id="i-water" viewBox="0 0 24 24"><path d="M12 3c3.5 4.5 6 7.8 6 11a6 6 0 0 1-12 0c0-3.2 2.5-6.5 6-11z"/></symbol>
 </defs></svg>
 <div class="shell">
@@ -998,7 +999,7 @@ const P_L10N = {
     n_rsos: "Инциденты", kpi_new: "Активных инцидентов", kpi_found: "Находки", soslist_h: "Инциденты: SOS туристов",
     sosmaptag: "Инциденты · 112", no_sos: "Активных инцидентов нет.", dronemaptag: "Зона поиска · дрон + ИИ",
     drone_matches_h: "Находки дрона (кандидаты)", no_matches: "Находок с камеры дрона пока нет.",
-    st_new: "НОВЫЙ", st_searching: "ИЩЕТ ДРОН", st_resolved: "СПАСЁН",
+    st_new: "НОВЫЙ", st_assigned: "ЭКИПАЖ НАЗНАЧЕН", st_searching: "ИЩЕТ ДРОН", st_found: "НАЙДЕН — ПРОВЕРИТЬ", st_resolved: "СПАСЁН",
     bad_code: "Неверный код смены.", rate_limited: "Слишком много попыток. Подождите минуту.", demo_hint: "Демо-режим: код смены подставлен автоматически.",
     auth_needed: "Сессия смены истекла или не начата. Введите код смены.",
     sos_sending: "Отправляем на сервер…", sos_sent: "Отправлено ✓",
@@ -1045,7 +1046,7 @@ const P_L10N = {
     n_rsos: "Оқиғалар", kpi_new: "Белсенді оқиғалар", kpi_found: "Табылғандар", soslist_h: "Оқиғалар: туристердің SOS",
     sosmaptag: "Оқиғалар · 112", no_sos: "Белсенді оқиғалар жоқ.", dronemaptag: "Іздеу аймағы · дрон + ИИ",
     drone_matches_h: "Дрон табқандар (кандидаттар)", no_matches: "Дрон камерасынан табылғандар әлі жоқ.",   // ?проверить носителем
-    st_new: "ЖАҢА", st_searching: "ДРОН ІЗДЕУДЕ", st_resolved: "ҚҰТҚАРЫЛДЫ",
+    st_new: "ЖАҢА", st_assigned: "ЭКИПАЖ ТАҒАЙЫНДАЛДЫ", st_searching: "ДРОН ІЗДЕУДЕ", st_found: "ТАБЫЛДЫ — ТЕКСЕРУ", st_resolved: "ҚҰТҚАРЫЛДЫ",
     bad_code: "Ауысым коды қате.", rate_limited: "Әрекет тым көп. Бір минут күтіңіз.", demo_hint: "Демо-режим: ауысым коды автоматты түрде енгізілді.",
     auth_needed: "Ауысым сессиясы аяқталды немесе басталмады. Ауысым кодын енгізіңіз.",
     sos_sending: "Серверге жіберілуде…", sos_sent: "Жіберілді ✓",
@@ -1091,7 +1092,7 @@ const P_L10N = {
     n_rsos: "Incidents", kpi_new: "Active incidents", kpi_found: "Findings", soslist_h: "Incidents: tourist SOS",
     sosmaptag: "Incidents · 112", no_sos: "No active incidents.", dronemaptag: "Search area · drone + AI",
     drone_matches_h: "Drone findings (candidates)", no_matches: "No drone camera findings yet.",
-    st_new: "NEW", st_searching: "DRONE SEARCH", st_resolved: "RESCUED",
+    st_new: "NEW", st_assigned: "CREW ASSIGNED", st_searching: "DRONE SEARCH", st_found: "FOUND — VERIFY", st_resolved: "RESCUED",
     bad_code: "Wrong shift code.", rate_limited: "Too many attempts. Wait a minute.", demo_hint: "Demo mode: shift code filled in automatically.",
     auth_needed: "The shift session expired or has not started. Enter the shift code.",
     sos_sending: "Sending to the server…", sos_sent: "Sent ✓",
@@ -2237,7 +2238,7 @@ function extractClothingHint(text) {
 
 function renderRescueSos() {
   const alerts = RES_ALERTS || [];
-  const activeNew = alerts.filter(a => a.status === "new").length;
+  const activeNew = alerts.filter(a => !["resolved", "closed"].includes(a.status)).length;   // активные = все незакрытые
   const activeSearch = alerts.filter(a => a.status === "searching").length;
   $("kpiNew").textContent = activeNew;
   $("kpiSearch").textContent = activeSearch;
@@ -2245,9 +2246,9 @@ function renderRescueSos() {
   if (RES_SOS_LAYER && RES_SOS_MAP) {
     RES_SOS_LAYER.clearLayers();
     const pts = [];
-    alerts.filter(a => a.status !== "resolved" && a.lat != null && a.lon != null).forEach(a => {
+    alerts.filter(a => !["resolved", "closed"].includes(a.status) && a.lat != null && a.lon != null).forEach(a => {
       pts.push([a.lat, a.lon]);
-      const cls = a.status === "searching" ? "sos-pin-blue" : "sos-pin-pulse";
+      const cls = a.status === "searching" ? "sos-pin-blue" : a.status === "found" ? "sos-pin-found" : "sos-pin-pulse";
       const m = L.marker([a.lat, a.lon], {
         icon: L.divIcon({ className: "car-icon", html: `<div class="${cls}"></div>`, iconSize: [18, 18], iconAnchor: [9, 9] })
       }).addTo(RES_SOS_LAYER);
@@ -2268,9 +2269,10 @@ function renderRescueSos() {
   }
 
   $("resSosList").innerHTML = alerts.map(a => {
-    const st = a.status === "resolved" ? "resolved" : (a.status === "searching" ? "searching" : "new");
-    const stLbl = st === "resolved" ? T("st_resolved") : (st === "searching" ? T("st_searching") : T("st_new"));
-    const stIc = st === "resolved" ? "ok" : (st === "searching" ? "drone" : "danger");   // статус = цвет + слово + форма значка
+    // все 5 статусов инцидента, как у туриста и в 3D (раньше «назначен»/«найден» показывались как «НОВЫЙ»)
+    const st = ({ resolved: "resolved", closed: "resolved", searching: "searching", found: "found", assigned: "assigned", accepted: "assigned" })[a.status] || "new";
+    const stLbl = T("st_" + st);
+    const stIc = ({ resolved: "ok", searching: "drone", found: "find", assigned: "people", new: "danger" })[st];   // статус = цвет + слово + форма значка
     const uid3 = alertUid(a);
     const hasCoords = a.lat != null && a.lon != null && isFinite(a.lat) && isFinite(a.lon);
     const href3d = hasCoords ? url3dLost(a.lat, a.lon, hoursSince(a.created_at), uid3) : "";

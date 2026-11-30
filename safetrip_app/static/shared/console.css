@@ -391,3 +391,20 @@
 .ev i .st-ic { width: 1.05em; height: 1.05em; vertical-align: -0.15em; }
 /* стык тайлов при zoom проектора: сквозь щель видно фон контейнера — делаем его цвета степи, а не белым */
 .leaflet-container { background: #B9A27C; }
+
+/* Планшет спасателя (600–899): пульт на всю ширину, а не телефонная колонка 430 px; карта выше, карточки шире */
+@media (min-width: 600px) and (max-width: 899px) {
+  html:has(#rescuerNav:not(.hidden)), body:has(#rescuerNav:not(.hidden)) { background: var(--rc-sea-deep, #07182B); }
+  .shell:has(#rescuerNav:not(.hidden)) { max-width: none; width: 100%; border: 0; }
+  .shell:has(#rescuerNav:not(.hidden)) #roleBar { flex-wrap: nowrap; }
+  #resSosMap, #droneMap { height: 46vh !important; }
+  #s-rsos > .pad, #s-rdrone > .pad { padding-inline: 24px; }
+  #s-rsos > .kpis { margin-inline: 24px; }
+}
+
+/* статусы «экипаж назначен» и «найден» — свой цвет, слово и значок (как у туриста и в 3D) */
+#resSosList .soscard.assigned { border-left-color: var(--st-ink-2, #44546A); }
+#resSosList .soscard.found { border-left-color: var(--st-found); background: #F7F2FB; }
+.sosbadge.assigned { background: var(--st-ink-2, #44546A); }
+.sosbadge.found { background: var(--st-found); }
+.sos-pin-found { width: 18px; height: 18px; background: var(--st-found); border: 3px solid #fff; transform: rotate(45deg); border-radius: 3px; box-shadow: 0 0 0 2px rgba(123, 63, 163, .45); }

@@ -1141,5 +1141,17 @@ class TestT20CloseIncidentFromConsole(PlatformCase):
         self.assertEqual(j["incident"]["status"], "new")
         self.assertNotIn("lat", j["incident"])
 
+    def test_closing_incident_stops_its_drone_mission(self):
+        tok = self.client.post("/api/auth/login", json={"role": "rescuer", "name": "t", "code": "1120"}).json().get("token")
+        h = {"X-Shift-Token": tok} if tok else {}
+        uid = "inc_close_t1"
+        self.client.post("/api/incidents", json={"uid": uid, "kind": "sos", "lat": 43.4, "lon": 54.0})
+        m = self.client.post("/api/drone/missions", json={"description": "x", "incident_uid": uid, "target_lat": 43.4, "target_lon": 54.0}, headers=h).json()
+        self.assertTrue(m.get("ok"), m)
+        self.client.patch(f"/api/incidents/{uid}", json={"status": "closed"}, headers=h)
+        st = self.client.get("/api/drone/state", headers=h).json()
+        am = st.get("active_mission") or {}
+        self.assertNotEqual(am.get("status"), "searching")
+
 if __name__ == "__main__":
     unittest.main()
