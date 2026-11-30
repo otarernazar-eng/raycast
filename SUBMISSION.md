@@ -14,7 +14,7 @@
 - **Проект**: SafeTrip Mangystau — единая офлайн-платформа безопасности туристов (сайт/телефон → пульт 112 → дрон; 3D/VR-макет)
 - **Трек**: AI Hackathon 2026 (Актау, Mangystau Hub)
 - **Репозиторий**: https://github.com/otarernazar-eng/raycast
-- **Базовый коммит кода и CI-проверки**: `c7eeaf9b569d97f2d1abfc951ca1906089044aa9` (CI Docker `--network none`: `2df9dbb846211b0a6035b914ba1638d83838b5dd`)
+- **Базовый коммит кода и CI-проверки**: `45a2be7` (CI Docker `--network none`: https://github.com/otarernazar-eng/raycast/actions/runs/46507779747; CI E2E `scripts/e2e_platform.py`: https://github.com/otarernazar-eng/raycast/actions/runs/46507779692)
 
 ## Офлайн-пакет корневого слоя (`dist/safetrip_offline_bundle.tar.gz`)
 - **Размер архива в репозитории**: `35,758` байт (`SHA-256`: `ea45b426403f4e9e2dc176c55c4fb5459dafc851a1e93b8cb11a6480ac59e332`, распакованный размер `284,905` байт, лимит `4,000,000,000` байт).
@@ -36,8 +36,9 @@ docker run --rm --network none --cpus=4 --memory=8g -v "$PWD:/work" safetrip-man
 ## Сводка проверок и измерений (честный статус)
 - **Тесты**:
   - Корневой слой (`python -m pytest -q tests`): **11 passed**
-  - Официальный слой (`cd safetrip_app && python -m unittest discover -s tests`): **105 passed, 0 skipped** (27 тестов `test_spec.py` + 78 тестов `test_platform.py`)
+  - Официальный слой (`cd safetrip_app && python -m unittest discover -s tests`): **109 passed, 0 skipped** (27 тестов `test_spec.py` + 82 теста `test_platform.py`)
   - Модуль дрона (`cd esp32_cam_usb && python -m pytest -q tests`): **45 passed**
+  - Сквозной E2E-контракт (`python scripts/e2e_platform.py`, без сети): **7/7 шагов PASSED** (CI: `.github/workflows/e2e.yml`)
 - **Время ответа `ask` (`safetrip_app`, CPU)**:
   - Без SLM (N=96, `qa_val.jsonl`): среднее **39.04 мс**, медиана **39.66 мс**, P95 **65.64 мс**
   - С локальной моделью `Gemma-3-270M Q4 ONNX` (N=11): холодная загрузка **1979.6 мс**, ответ среднее **1195.9 мс**, медиана **1159.5 мс** (~25.4 токена)
