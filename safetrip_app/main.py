@@ -339,11 +339,25 @@ def api_locate() -> Dict[str, Any]:
     return out
 
 
-def _write_json_atomic(path: Path, payload: Any) -> None:
+def _replace_with_retry(tmp: Path, path: Path, retries: int = 5) -> None:
+    last: Optional[Exception] = None
+    for i in range(retries):
+        try:
+            os.replace(tmp, path)
+            return
+        except PermissionError as exc:  # Windows: reader holds the file open
+            last = exc
+            time.sleep(0.05 * (i + 1))
+    with contextlib.suppress(OSError):
+        tmp.unlink()
+    raise last  # type: ignore[misc]
+
+
+def _write_json_atomic(path: Path, payload: Any, retries: int = 5) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     tmp = path.with_name(f"{path.stem}.{os.getpid()}.{threading.get_ident()}.tmp")
     tmp.write_text(json.dumps(payload, ensure_ascii=False, indent=2), encoding="utf-8")
-    os.replace(tmp, path)
+    _replace_with_retry(tmp, path, retries=retries)
 
 
 def _get_db_url() -> str:
@@ -541,7 +555,7 @@ def _write_local_sos(rows: List[Dict[str, Any]]) -> None:
     text = "\n".join(json.dumps(r, ensure_ascii=False) for r in rows) + ("\n" if rows else "")
     tmp = dispatch_file.with_name(f"{dispatch_file.stem}.{os.getpid()}.{threading.get_ident()}.tmp")
     tmp.write_text(text, encoding="utf-8")
-    os.replace(tmp, dispatch_file)
+    _replace_with_retry(tmp, dispatch_file)
 
 
 def _normalize_sos_row(r: Dict[str, Any]) -> Dict[str, Any]:
@@ -995,6 +1009,9 @@ def api_rescue_sos_patch(sos_id: int, f: SosPatchForm) -> Dict[str, Any]:
     return {"ok": True}
 
 
+_MISSIONS_LOCK = threading.RLock()
+
+
 def _read_local_missions() -> List[Dict[str, Any]]:
     if not LOCAL_MISSIONS_FILE.exists():
         return []
@@ -1003,6 +1020,16 @@ def _read_local_missions() -> List[Dict[str, Any]]:
         return data if isinstance(data, list) else []
     except Exception:
         return []
+
+
+def _read_active_mission() -> Optional[Dict[str, Any]]:
+    if not ACTIVE_MISSION_FILE.exists():
+        return None
+    try:
+        data = json.loads(ACTIVE_MISSION_FILE.read_text(encoding="utf-8"))
+        return data if isinstance(data, dict) else None
+    except Exception:
+        return None
 
 
 @app.post("/api/drone/missions")
@@ -1022,128 +1049,133 @@ def api_create_drone_mission(f: DroneMissionForm) -> Dict[str, Any]:
                     inc_uid = r.get("incident_uid") or r.get("uid")
                     break
 
-    local_missions = _read_local_missions()
-    for m in local_missions:
-        if m.get("status") == "searching":
-            m["status"] = "superseded"
-            m["updated_at"] = now_iso
-    mission_id = max([int(m.get("id") or 0) for m in local_missions] + [0]) + 1
+    with _MISSIONS_LOCK:
+        local_missions = _read_local_missions()
+        for m in local_missions:
+            if m.get("status") == "searching":
+                m["status"] = "superseded"
+                m["updated_at"] = now_iso
+        mission_id = max([int(m.get("id") or 0) for m in local_missions] + [0]) + 1
 
-    db_url = _get_db_url()
-    if db_url:
-        try:
-            import psycopg2
-            conn = psycopg2.connect(db_url, connect_timeout=3)
+        db_url = _get_db_url()
+        if db_url:
             try:
-                _ensure_rescue_tables(conn)
-                with conn.cursor() as cur:
-                    cur.execute("UPDATE drone_missions SET status = 'superseded', updated_at = NOW() WHERE status = 'searching';")
-                    cur.execute(
-                        """
-                        INSERT INTO drone_missions (sos_id, rescuer, description, target_lat, target_lon, status, incident_uid)
-                        VALUES (%s, %s, %s, %s, %s, 'searching', %s)
-                        RETURNING id;
-                        """,
-                        (f.sos_id, f.rescuer, desc, tlat, tlon, inc_uid),
-                    )
-                    row = cur.fetchone()
-                    if row:
-                        mission_id = int(row[0])
-                    if f.sos_id is not None:
+                import psycopg2
+                conn = psycopg2.connect(db_url, connect_timeout=3)
+                try:
+                    _ensure_rescue_tables(conn)
+                    with conn.cursor() as cur:
+                        cur.execute("UPDATE drone_missions SET status = 'superseded', updated_at = NOW() WHERE status = 'searching';")
                         cur.execute(
                             """
-                            UPDATE sos_alerts
-                            SET status = 'searching', search_query = %s, assigned_rescuer = %s
-                            WHERE id = %s AND status NOT IN ('resolved', 'closed', 'found');
+                            INSERT INTO drone_missions (sos_id, rescuer, description, target_lat, target_lon, status, incident_uid)
+                            VALUES (%s, %s, %s, %s, %s, 'searching', %s)
+                            RETURNING id;
                             """,
-                            (desc, f.rescuer, f.sos_id),
+                            (f.sos_id, f.rescuer, desc, tlat, tlon, inc_uid),
                         )
-                conn.commit()
-            finally:
-                conn.close()
-        except Exception:
-            pass
+                        row = cur.fetchone()
+                        if row:
+                            mission_id = int(row[0])
+                        if f.sos_id is not None:
+                            cur.execute(
+                                """
+                                UPDATE sos_alerts
+                                SET status = 'searching', search_query = %s, assigned_rescuer = %s
+                                WHERE id = %s AND status NOT IN ('resolved', 'closed', 'found');
+                                """,
+                                (desc, f.rescuer, f.sos_id),
+                            )
+                    conn.commit()
+                finally:
+                    conn.close()
+            except Exception:
+                pass
 
-    mission = {
-        "id": mission_id,
-        "sos_id": f.sos_id,
-        "incident_uid": inc_uid,
-        "rescuer": f.rescuer,
-        "description": desc,
-        "target_lat": round(tlat, 5),
-        "target_lon": round(tlon, 5),
-        "status": "searching",
-        "created_at": now_iso,
-        "updated_at": now_iso,
-    }
-    local_missions.insert(0, mission)
-    _write_json_atomic(LOCAL_MISSIONS_FILE, local_missions[:50])
+        mission = {
+            "id": mission_id,
+            "sos_id": f.sos_id,
+            "incident_uid": inc_uid,
+            "rescuer": f.rescuer,
+            "description": desc,
+            "target_lat": round(tlat, 5),
+            "target_lon": round(tlon, 5),
+            "status": "searching",
+            "created_at": now_iso,
+            "updated_at": now_iso,
+        }
+        local_missions.insert(0, mission)
+        _write_json_atomic(LOCAL_MISSIONS_FILE, local_missions[:50])
 
-    if f.sos_id is not None:
-        sos_changed = False
-        with _SOS_LOCK:
-            local_sos = _read_local_sos()
-            for r in local_sos:
-                if _sos_matches(r, f.sos_id, None):
-                    if _SOS_RANK.get(str(r.get("status") or "new"), 0) < _SOS_RANK["searching"]:   # never go back
-                        r["status"] = "searching"
-                    r["search_query"] = desc
-                    r["assigned_rescuer"] = f.rescuer
-                    sos_changed = True
-            if sos_changed:
-                _write_local_sos(local_sos)
+        if f.sos_id is not None:
+            sos_changed = False
+            with _SOS_LOCK:
+                local_sos = _read_local_sos()
+                for r in local_sos:
+                    if _sos_matches(r, f.sos_id, None):
+                        if _SOS_RANK.get(str(r.get("status") or "new"), 0) < _SOS_RANK["searching"]:   # never go back
+                            r["status"] = "searching"
+                        r["search_query"] = desc
+                        r["assigned_rescuer"] = f.rescuer
+                        sos_changed = True
+                if sos_changed:
+                    _write_local_sos(local_sos)
 
-    if inc_uid:
-        try:
-            INCIDENTS.update(inc_uid, status="searching", mission_id=mission_id)
-        except Exception:
-            pass
+        if inc_uid:
+            try:
+                INCIDENTS.update(inc_uid, status="searching", mission_id=mission_id)
+            except Exception:
+                pass
 
-    _write_json_atomic(ACTIVE_MISSION_FILE, mission)
-    # New mission -> stale cell marks of the previous one must not leak. Only an existing file is reset
-    # (the first real mark creates it), main.py stays the single writer.
-    if ACTIVE_CELLS_FILE.exists():
-        _write_cells_file(mission_id, inc_uid, None, {})
+        _write_json_atomic(ACTIVE_MISSION_FILE, mission)
+        # New mission -> stale cell marks of the previous one must not leak. Only an existing file is reset
+        # (the first real mark creates it), main.py stays the single writer.
+        with _CELLS_LOCK:
+            if ACTIVE_CELLS_FILE.exists():
+                _write_cells_file(mission_id, inc_uid, None, {})
     return {"ok": True, "dispatched_to_drone": True, "mission": mission}
 
 
 @app.post("/api/drone/missions/{mission_id}/stop")
-def api_stop_drone_mission(mission_id: int) -> Dict[str, Any]:
+def api_stop_drone_mission(mission_id: int) -> Any:
     now_iso = datetime.now(TZ_LOCAL).isoformat(timespec="seconds")
-    db_url = _get_db_url()
-    if db_url:
-        try:
-            import psycopg2
-            conn = psycopg2.connect(db_url, connect_timeout=3)
+    with _MISSIONS_LOCK:
+        active = _read_active_mission()
+        local_missions = _read_local_missions()
+        target = next((m for m in local_missions if int(m.get("id") or 0) == mission_id), None)
+        if active is not None and int(active.get("id") or 0) != mission_id:
+            return JSONResponse({"ok": False, "error": "mission_not_active"}, status_code=409)
+        if target is not None and target.get("status") not in ("searching", "matched", "stopped"):
+            return JSONResponse({"ok": False, "error": "mission_not_active"}, status_code=409)
+
+        db_url = _get_db_url()
+        if db_url:
             try:
-                _ensure_rescue_tables(conn)
-                with conn.cursor() as cur:
-                    cur.execute(
-                        "UPDATE drone_missions SET status = 'stopped', updated_at = NOW() WHERE id = %s;",
-                        (mission_id,),
-                    )
-                conn.commit()
-            finally:
-                conn.close()
-        except Exception:
-            pass
+                import psycopg2
+                conn = psycopg2.connect(db_url, connect_timeout=3)
+                try:
+                    _ensure_rescue_tables(conn)
+                    with conn.cursor() as cur:
+                        cur.execute(
+                            "UPDATE drone_missions SET status = 'stopped', updated_at = NOW() WHERE id = %s;",
+                            (mission_id,),
+                        )
+                    conn.commit()
+                finally:
+                    conn.close()
+            except Exception:
+                pass
 
-    local_missions = _read_local_missions()
-    for m in local_missions:
-        if int(m.get("id") or 0) == mission_id:
-            m["status"] = "stopped"
-            m["updated_at"] = now_iso
-    _write_json_atomic(LOCAL_MISSIONS_FILE, local_missions[:50])
+        for m in local_missions:
+            if int(m.get("id") or 0) == mission_id:
+                m["status"] = "stopped"
+                m["updated_at"] = now_iso
+        _write_json_atomic(LOCAL_MISSIONS_FILE, local_missions[:50])
 
-    if ACTIVE_MISSION_FILE.exists():
-        try:
-            active = json.loads(ACTIVE_MISSION_FILE.read_text(encoding="utf-8"))
-            if int(active.get("id") or 0) == mission_id or active.get("status") == "searching":
-                active["status"] = "stopped"
-                active["updated_at"] = now_iso
-                _write_json_atomic(ACTIVE_MISSION_FILE, active)
-        except Exception:
-            pass
+        if active is not None and int(active.get("id") or 0) == mission_id:
+            active["status"] = "stopped"
+            active["updated_at"] = now_iso
+            _write_json_atomic(ACTIVE_MISSION_FILE, active)
     return {"ok": True}
 
 
@@ -1320,26 +1352,32 @@ def api_drone_mission_cell(mission_id: int, f: CellMarkForm) -> Any:
         return JSONResponse({"ok": False, "error": "invalid_state"}, status_code=400)
     if not _CELL_ID_RE.match(f.cell_id):
         return JSONResponse({"ok": False, "error": "invalid_cell_id"}, status_code=400)
-    mission = next((m for m in _read_local_missions() if int(m.get("id") or 0) == mission_id), None)
-    if mission is None and ACTIVE_MISSION_FILE.exists():
-        try:
-            am = json.loads(ACTIVE_MISSION_FILE.read_text(encoding="utf-8"))
-            if int(am.get("id") or 0) == mission_id:
-                mission = am
-        except Exception:
-            pass
-    if mission is None:
-        return JSONResponse({"ok": False, "error": "mission_not_found"}, status_code=404)
-    inc_uid = mission.get("incident_uid") or (f.incident_uid if valid_uid(f.incident_uid) else None)
-    now = datetime.now(TZ_LOCAL).isoformat(timespec="seconds")
-    with _CELLS_LOCK:
-        doc = _read_cells_file() or {}
-        cells_map: Dict[str, str] = dict(doc.get("cells") or {}) if int(doc.get("mission_id") or 0) == mission_id else {}
-        cells_map[f.cell_id] = f.state
-        # `current` = the last mark (also after done/skipped: the drone may still attribute a frame taken
-        # within a few seconds of "done"); null only before the first mark of this mission.
-        current = {"cell_id": f.cell_id, "state": f.state, "marked_at": now}
-        _write_cells_file(mission_id, inc_uid, current, cells_map)
+    with _MISSIONS_LOCK:
+        active = _read_active_mission()
+        mission = next((m for m in _read_local_missions() if int(m.get("id") or 0) == mission_id), None)
+        if mission is None and active is not None and int(active.get("id") or 0) == mission_id:
+            mission = active
+        if mission is None:
+            return JSONResponse({"ok": False, "error": "mission_not_found"}, status_code=404)
+        if (
+            (active is not None and int(active.get("id") or 0) != mission_id)
+            or mission.get("status") not in ("searching", "matched")
+            or (active is not None and active.get("status") not in ("searching", "matched"))
+        ):
+            return JSONResponse({"ok": False, "error": "mission_not_active"}, status_code=409)
+        m_inc_uid = mission.get("incident_uid")
+        if f.incident_uid is not None and f.incident_uid != m_inc_uid:
+            return JSONResponse({"ok": False, "error": "incident_uid_mismatch"}, status_code=409)
+        inc_uid = m_inc_uid or (f.incident_uid if valid_uid(f.incident_uid) else None)
+        now = datetime.now(TZ_LOCAL).isoformat(timespec="seconds")
+        with _CELLS_LOCK:
+            doc = _read_cells_file() or {}
+            cells_map: Dict[str, str] = dict(doc.get("cells") or {}) if int(doc.get("mission_id") or 0) == mission_id else {}
+            cells_map[f.cell_id] = f.state
+            # `current` = the last mark (also after done/skipped: the drone may still attribute a frame taken
+            # within a few seconds of "done"); null only before the first mark of this mission.
+            current = {"cell_id": f.cell_id, "state": f.state, "marked_at": now}
+            _write_cells_file(mission_id, inc_uid, current, cells_map)
     return {"ok": True, "mission_id": mission_id, "incident_uid": inc_uid, "current": current, "cells": cells_map}
 
 

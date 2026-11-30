@@ -860,5 +860,99 @@ class TestDroneStateTimezoneCompare(PlatformCase):
         self.assertFalse(st["active_mission"]["match_found"])
 
 
+class TestCriticalReviewFixes(PlatformCase):
+    def start_mission(self, uid="inc_mis_00001"):
+        main = self.main
+        self.client.post("/api/incidents", json={"uid": uid, "kind": "sos", "lat": 43.415, "lon": 54.07})
+        res = main.api_create_drone_mission(main.DroneMissionForm(
+            description="человек в черной футболке", incident_uid=uid, target_lat=43.415, target_lon=54.07))
+        return uid, res["mission"]
+
+    def test_atomic_write_retries_on_windows_permission_error(self):
+        main = self.main
+        tp = self.t / "esp32" / "active_mission.json"
+        tp.write_text("{}", encoding="utf-8")
+        calls = {"n": 0}
+        real_replace = os.replace
+
+        def flaky_replace(src, dst):
+            calls["n"] += 1
+            if calls["n"] <= 2:
+                raise PermissionError(13, "Access is denied", str(dst))
+            return real_replace(src, dst)
+
+        with unittest.mock.patch("os.replace", side_effect=flaky_replace):
+            main._write_json_atomic(tp, {"id": 7, "status": "searching"})
+        self.assertGreaterEqual(calls["n"], 3)
+        self.assertEqual(json.loads(tp.read_text(encoding="utf-8"))["id"], 7)
+        self.assertEqual([p.name for p in (self.t / "esp32").glob("*.tmp")], [])
+
+    def test_incident_store_write_retries_on_windows_permission_error(self):
+        calls = {"n": 0}
+        real_replace = os.replace
+
+        def flaky_replace(src, dst):
+            calls["n"] += 1
+            if calls["n"] == 1:
+                raise PermissionError(13, "Access is denied", str(dst))
+            return real_replace(src, dst)
+
+        with unittest.mock.patch("os.replace", side_effect=flaky_replace):
+            rec, created = self.main.INCIDENTS.create("inc_retry_01", "sos", lat=43.4, lon=54.0)
+        self.assertTrue(created)
+        self.assertEqual(rec["uid"], "inc_retry_01")
+        self.assertGreaterEqual(calls["n"], 2)
+
+    def test_stale_mission_cell_mark_returns_409_and_preserves_current_cells(self):
+        uid1, m1 = self.start_mission()
+        h = self.token()
+        r_m2 = self.client.post(
+            "/api/drone/missions",
+            json={"description": "новая миссия", "target_lat": 43.45, "target_lon": 54.05},
+            headers=h,
+        )
+        m2 = r_m2.json()["mission"]
+        self.assertNotEqual(m1["id"], m2["id"])
+        # Mark C01 on active m2
+        r_ok = self.client.post(
+            f"/api/drone/missions/{m2['id']}/cell",
+            json={"cell_id": "C01", "state": "done"},
+            headers=h,
+        )
+        self.assertEqual(r_ok.status_code, 200)
+        # Attempt to mark cell on superseded m1 -> must be 409 and NOT overwrite m2's cells
+        r_stale = self.client.post(
+            f"/api/drone/missions/{m1['id']}/cell",
+            json={"cell_id": "C02", "state": "flying"},
+            headers=h,
+        )
+        self.assertEqual(r_stale.status_code, 409)
+        doc = json.loads(self.main.ACTIVE_CELLS_FILE.read_text(encoding="utf-8"))
+        self.assertEqual(doc["mission_id"], m2["id"])
+        self.assertEqual(doc["cells"], {"C01": "done"})
+        # Also mismatched incident_uid on active mission m2 -> 409
+        r_bad_uid = self.client.post(
+            f"/api/drone/missions/{m2['id']}/cell",
+            json={"cell_id": "C03", "state": "flying", "incident_uid": uid1},
+            headers=h,
+        )
+        self.assertEqual(r_bad_uid.status_code, 409)
+
+    def test_stale_mission_stop_returns_409_and_does_not_stop_active_mission(self):
+        _, m1 = self.start_mission()
+        h = self.token()
+        m2 = self.client.post(
+            "/api/drone/missions",
+            json={"description": "активная миссия 2", "target_lat": 43.45, "target_lon": 54.05},
+            headers=h,
+        ).json()["mission"]
+        # Stopping old superseded mission m1 must return 409 and keep m2 searching
+        r_stop_old = self.client.post(f"/api/drone/missions/{m1['id']}/stop", headers=h)
+        self.assertEqual(r_stop_old.status_code, 409)
+        active = json.loads(self.main.ACTIVE_MISSION_FILE.read_text(encoding="utf-8"))
+        self.assertEqual(active["id"], m2["id"])
+        self.assertEqual(active["status"], "searching")
+
+
 if __name__ == "__main__":
     unittest.main()

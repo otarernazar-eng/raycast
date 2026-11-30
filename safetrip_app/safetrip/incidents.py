@@ -131,11 +131,23 @@ class IncidentStore:
         except Exception:
             return {}
 
-    def _write(self, data: Dict[str, Dict[str, Any]]) -> None:
+    def _write(self, data: Dict[str, Dict[str, Any]], retries: int = 5) -> None:
         self.path.parent.mkdir(parents=True, exist_ok=True)
         tmp = self.path.with_name(f"{self.path.stem}.{os.getpid()}.{threading.get_ident()}.tmp")
         tmp.write_text(json.dumps(data, ensure_ascii=False, indent=2), encoding="utf-8")
-        os.replace(tmp, self.path)
+        last: Optional[Exception] = None
+        for i in range(retries):
+            try:
+                os.replace(tmp, self.path)
+                return
+            except PermissionError as exc:
+                last = exc
+                time.sleep(0.05 * (i + 1))
+        try:
+            tmp.unlink()
+        except OSError:
+            pass
+        raise last  # type: ignore[misc]
 
     # ---- cloud (never raises)
     def _cloud_get(self, uid: str) -> Optional[Dict[str, Any]]:
