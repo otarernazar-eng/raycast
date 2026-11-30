@@ -329,7 +329,7 @@
   .rolebtn {
     border: 1px solid rgba(255, 255, 255, .34); background: rgba(255, 255, 255, .14);
     color: #FFFFFF; font-weight: 800; font-size: 12px; border-radius: 999px;
-    padding: 5px 10px; transition: background .2s var(--ease); white-space: nowrap;
+    min-width: 44px; min-height: 44px; padding: 5px 12px; transition: background .2s var(--ease); white-space: nowrap;
   }
   .rolebtn:hover { background: rgba(255, 255, 255, .24); }
 
@@ -444,11 +444,11 @@
   .rolebar .rbtns { display: flex; align-items: center; gap: 6px; flex: none; }
   .rswitch {
     border: 0; background: var(--navy-2); color: #FFFFFF; font-weight: 800;
-    font-size: 12px; border-radius: 999px; padding: 6px 12px;
+    font-size: 12px; border-radius: 999px; min-width: 44px; min-height: 44px; padding: 6px 14px;
   }
   .rout {
     border: 1.5px solid var(--navy); background: #FFFFFF; color: var(--navy);
-    font-weight: 800; font-size: 12px; border-radius: 999px; padding: 5px 10px;
+    font-weight: 800; font-size: 12px; border-radius: 999px; min-width: 44px; min-height: 44px; padding: 5px 12px;
   }
   .authcard.res { border: 2px solid var(--navy-2); background: #F8FAFF; }
   .slmcard {
@@ -477,10 +477,10 @@
   .toprole .who { flex: 1 1 130px; min-width: 0; white-space: normal; overflow: visible; text-overflow: clip; font-size: 14px; font-weight: 600; line-height: 1.25; }
   .st-inc { display: inline-flex; align-items: center; border: 1px solid rgba(255,255,255,.4); background: rgba(255,255,255,.14); border-radius: 999px; padding: 4px 10px; font-size: 12px; font-weight: 600; white-space: nowrap; }
   .lang { padding: 2px; background: rgba(255,255,255,.12); }
-  .lang button { position: relative; min-width: 38px; min-height: 36px; padding: 0 8px; font-size: 13px; font-weight: 600; color: var(--st-on-brand); }
+  .lang button { position: relative; min-width: 44px; min-height: 44px; padding: 0 8px; font-size: 13px; font-weight: 600; color: var(--st-on-brand); }
   .lang button::after { content: ""; position: absolute; inset: -4px -2px; }       /* зона нажатия ≥44 px */
   .lang button.on { background: #fff; color: var(--st-brand); }
-  .rolebtn, .rswitch, .rout { position: relative; min-height: 36px; padding-inline: 12px; font-size: 13px; font-weight: 600; }
+  .rolebtn, .rswitch, .rout { position: relative; min-width: 44px; min-height: 44px; padding-inline: 12px; font-size: 13px; font-weight: 600; }
   .rolebtn::after, .rswitch::after, .rout::after { content: ""; position: absolute; inset: -4px; }   /* зона нажатия ≥44 px */
   .rout { border-color: #fff; }
   .rswitch { background: #fff !important; color: var(--st-brand) !important; }
