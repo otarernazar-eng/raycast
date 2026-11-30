@@ -387,3 +387,7 @@
 #s-rdrone a.live3d::after { content: ""; margin-left: auto; width: 8px; height: 8px; border-radius: 50%; background: var(--st-ok); box-shadow: 0 0 0 3px rgba(30,122,70,.18); }
 #s-rdrone a.live3d:hover { background: #DCEAF7; border-color: var(--st-primary); }
 #s-rdrone a.live3d:focus-visible { outline: 3px solid var(--st-primary); outline-offset: 2px; }
+
+.ev i .st-ic { width: 1.05em; height: 1.05em; vertical-align: -0.15em; }
+/* стык тайлов при zoom проектора: сквозь щель видно фон контейнера — делаем его цвета степи, а не белым */
+.leaflet-container { background: #B9A27C; }
