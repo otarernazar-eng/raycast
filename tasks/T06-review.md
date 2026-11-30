@@ -1,4 +1,4 @@
-status: doing
+status: review
 needs: none
 files: reports/T06.md (код не править)
 
