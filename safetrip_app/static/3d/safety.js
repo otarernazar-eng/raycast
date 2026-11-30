@@ -219,26 +219,77 @@ export function initSafety(ctx) {
   const NR = 90, STEP = 40;
   // Профили дрона. Допущения, полем не подтверждены (отчёт 01_search_cells.md, п. 0.1 и «Решение 1/3»).
   // esp32cam: OV2640 VGA, FOV 65° по диагонали (вариант A), высота 12 м → кадр 12.2×9.2 м; шаг 0.675·W ≈ 8 м; ячейка 40×40 м = 5 проходов по 8 м:
-  //   путь 5·40 + 4·8 = 232 м → 46 с + 4 поворота по 4 с = 62 с, переход 8 с → 70 с на ячейку; ~11 ячеек на батарею (бюджет 15 мин из 18).
-  // dji_main: основная камера DJI Mini 2 на 40 м (кадр ≈55×31 м); шаг 0.9·55 ≈ 50 м; ячейка 100 м = 2 прохода; 7 м/с (≈54 с на ячейку, 16 ячеек на батарею).
-  // Синхронизировать с search_grid.py (профиль esp32cam), см. отчёт 01.
+  //   путь 5·40 + 4·8 = 232 м → 46.4 с + 4 поворота по 4 с = 62.4 с; взлёт/посадка 60 с + переходы + подлёт/возврат → 1-я батарея 11 ячеек, R=150 м (44 ячейки) = 5 батарей (~65 мин).
+  // dji_main: основная камера DJI Mini 2 на 40 м (кадр ≈55×31 м); шаг 0.675·55 ≈ 37.5 м; ячейка 150 м = 4 прохода; 7 м/с (~5 ячеек на батарею).
+  // Синхронизировано с safetrip_app/safetrip/cells.py (источник правды).
   const DRONE_PROFILES = {
-    esp32cam: { id: 'esp32cam', alt: 12, fw: 12.2, fh: 9.2, lane: 8, cell: 40, speed: 5, turnS: 4, passes: 5, cellsPerBatt: 11, battMin: 18, budgetMin: 15, prioR: 150 },
-    dji_main: { id: 'dji_main', alt: 40, fw: 55, fh: 31, lane: 50, cell: 100, speed: 7, turnS: 4, passes: 2, cellsPerBatt: 16, battMin: 18, budgetMin: 15, prioR: 600 },
+    esp32cam: { id: 'esp32cam', alt: 12, fw: 12.2, fh: 9.2, lane: 8, cell: 40, speed: 5, turnS: 4, passes: 5, cellsPerBatt: 11, battMin: 18, budgetMin: 15, overheadS: 60, relocateDistM: 250, prioR: 150 },
+    dji_main: { id: 'dji_main', alt: 40, fw: 55, fh: 31, lane: 37.5, cell: 150, speed: 7, turnS: 4, passes: 4, cellsPerBatt: 5, battMin: 18, budgetMin: 15, overheadS: 60, relocateDistM: 250, prioR: 600 },
   };
   for (const d of Object.values(DRONE_PROFILES)) {
     const path = d.passes * d.cell + (d.passes - 1) * d.lane;                       // м полёта внутри ячейки
-    d.cellS = path / d.speed + (d.passes - 1) * d.turnS;                 // с на ячейку (esp32cam: 62)
+    d.cellS = path / d.speed + (d.passes - 1) * d.turnS;                 // с на ячейку (esp32cam: 62.4)
     d.hopS = d.cell / d.speed;                                           // с на переход к следующей (esp32cam: 8)
-    d.totS = d.cellS + d.hopS;                                                       // esp32cam: 70
+    d.totS = d.cellS + d.hopS;                                                       // esp32cam: 70.4
   }
   const droneId = (() => { const q = new URLSearchParams(location.search).get('drone'); if (q && !DRONE_PROFILES[q]) console.warn(`drone=${q}: неизвестный профиль, используется esp32cam`); return DRONE_PROFILES[q] ? q : 'esp32cam'; })();
   const DP = DRONE_PROFILES[droneId], PRIO_R = DP.prioR;
+  function snakeCells(list) {
+    const rows = new Map();
+    for (const c of list) { const j = c.j ?? Math.round(c.dy / DP.cell - 0.5); if (!rows.has(j)) rows.set(j, []); rows.get(j).push(c); }
+    const keys = [...rows.keys()].sort((a, b) => a - b), out = [];
+    keys.forEach((j, k) => {
+      const row = rows.get(j).slice().sort((a, b) => ((a.i ?? (a.dx / DP.cell - 0.5)) - (b.i ?? (b.dx / DP.cell - 0.5))) * (k % 2 ? -1 : 1));
+      out.push(...row);
+    });
+    return out;
+  }
+  function packStats(list, p = DP) {
+    const order = snakeCells(list), v = p.speed, n = list.length;
+    const meanD = list.reduce((s, c) => s + c.dist, 0) / n;
+    const relocate = meanD > (p.relocateDistM || 250);
+    const hx = relocate ? list.reduce((s, c) => s + c.dx, 0) / n : 0;
+    const hy = relocate ? list.reduce((s, c) => s + c.dy, 0) / n : 0;
+    let t = (p.overheadS || 60) + n * p.cellS;
+    for (let k = 0; k < order.length - 1; k++) t += Math.hypot(order[k].dx - order[k + 1].dx, order[k].dy - order[k + 1].dy) / v;
+    t += Math.hypot(order[0].dx - hx, order[0].dy - hy) / v;
+    t += Math.hypot(order[order.length - 1].dx - hx, order[order.length - 1].dy - hy) / v;
+    return { order, timeS: t, meanD, relocate };
+  }
+  function packBatteries(cellsList, p = DP) {
+    const budget = (p.budgetMin || 15) * 60, groups = [];
+    let cur = [];
+    for (const c of cellsList) {
+      const trial = [...cur, c];
+      if (cur.length && packStats(trial, p).timeS > budget) { groups.push(cur); cur = [c]; }
+      else cur = trial;
+    }
+    if (cur.length) groups.push(cur);
+    const ordered = [], packs = [];
+    groups.forEach((g, idx) => {
+      const st = packStats(g, p);
+      st.order.forEach((c) => { c.pkg = idx; ordered.push(c); });
+      packs.push({ n: idx + 1, cells: st.order, timeS: Math.round(st.timeS) });
+    });
+    return { ordered, packs, totalS: packs.reduce((s, b) => s + b.timeS, 0) };
+  }
+  function makeCircleCells(R, p = DP) {
+    const s = p.cell, n = Math.ceil(R / s) + 1, found = [];
+    for (let i = -n; i < n; i++) for (let j = -n; j < n; j++) {
+      const dx = (i + 0.5) * s, dy = (j + 0.5) * s, dist = Number(Math.hypot(dx, dy).toFixed(6));
+      if (dist <= R) {
+        const ang = (Math.atan2(dy, dx) + 2 * Math.PI) % (2 * Math.PI);
+        found.push({ i, j, dx, dy, dist, ring: Math.floor(dist / s), ang });
+      }
+    }
+    found.sort((a, b) => a.ring - b.ring || a.ang - b.ang);
+    return found;
+  }
   // расстояния от точки до центров ячеек (сетка с углом в точке: центры в ±(k+½)·cell), по возрастанию
   const cellDist = (() => { const o = [], K = 40; for (let i = -K; i < K; i++) for (let j = -K; j < K; j++) o.push(Math.hypot((i + 0.5) * DP.cell, (j + 0.5) * DP.cell)); return o.sort((x, y) => x - y); })();
   // радиус круга, который n батарей закрывают целиком: до расстояния (n·cpb+1)-й ячейки, вниз до 10 м (esp32cam: 60 / 100 / 140 м)
   const radiusFor = (n) => Math.floor(cellDist[n * DP.cellsPerBatt] / 10) * 10;
-  const circleStats = (R) => { const c = cellDist.filter((d) => d <= R).length; return { cells: c, min: Math.round(c * DP.totS / 60), batt: Math.max(1, Math.ceil(c / DP.cellsPerBatt)) }; };
+  const circleStats = (R) => { const cs = makeCircleCells(R, DP), pk = packBatteries(cs, DP); return { cells: cs.length, min: Math.round(pk.totalS / 60), batt: pk.packs.length }; };
   const nf = (x) => x.toLocaleString(S.lang === 'en' ? 'en' : 'ru');
   const n1 = (x) => { const v = (+x).toFixed(1).replace(/\.0$/, ''); return S.lang === 'en' ? v : v.replace('.', ','); };
   const droneTx = () => fmt(L('droneHow'), { name: L(`droneName_${DP.id}`), alt: DP.alt, fw: n1(DP.fw), fh: n1(DP.fh), lane: DP.lane, cell: DP.cell, cs: Math.round(DP.cellS), hs: Math.round(DP.hopS), v: DP.speed, cpb: DP.cellsPerBatt, bm: DP.battMin });
@@ -284,21 +335,26 @@ export function initSafety(ctx) {
     const area = (P) => Math.abs(P.reduce((s, p, i) => { const q = P[(i + 1) % P.length]; return s + p[0] * q[1] - q[0] * p[1]; }, 0)) / 2;
     const Pall = pts(Infinity), Pprio = pts(PRIO_R);
     const inside = (P, x, y) => { let o = false; for (let i = 0, j = P.length - 1; i < P.length; j = i++) { const [xi, yi] = P[i], [xj, yj] = P[j]; if ((yi > y) !== (yj > y) && x < (xj - xi) * (y - yi) / (yj - yi) + xi) o = !o; } return o; };
-    // ячейки приоритетного круга: центры внутри Pprio, сетка с углом в последней точке; порядок: кольца по размеру ячейки, внутри кольца по углу
-    const cells = [], K = Math.ceil(PRIO_R / DP.cell) + 1;
+    // ячейки приоритетного круга: центры внутри Pprio, сетка с углом в последней точке; порядок: кольца по размеру ячейки, внутри кольца по углу (как cells.py)
+    const rawCells = [], K = Math.ceil(PRIO_R / DP.cell) + 1;
     for (let i = -K; i < K; i++) for (let j = -K; j < K; j++) {
-      const dx = (i + 0.5) * DP.cell, dy = (j + 0.5) * DP.cell;
-      if (inside(Pprio, x0 + dx, y0 + dy)) cells.push({ dx, dy, ring: Math.floor(Math.hypot(dx, dy) / DP.cell), ang: (Math.atan2(dx, dy) + 2 * Math.PI) % (2 * Math.PI) });
+      const dx = (i + 0.5) * DP.cell, dy = (j + 0.5) * DP.cell, dist = Number(Math.hypot(dx, dy).toFixed(6));
+      if (dist <= PRIO_R && inside(Pprio, x0 + dx, y0 + dy)) {
+        rawCells.push({ i, j, dx, dy, dist, ring: Math.floor(dist / DP.cell), ang: (Math.atan2(dy, dx) + 2 * Math.PI) % (2 * Math.PI) });
+      }
     }
-    cells.sort((p, q) => p.ring - q.ring || p.ang - q.ang);
-    cells.forEach((c, k) => { c.pkg = Math.floor(k / DP.cellsPerBatt); c.c = ll(x0 + c.dx, y0 + c.dy); });
+    rawCells.sort((p, q) => p.ring - q.ring || p.ang - q.ang);
+    const packed = packBatteries(rawCells, DP), cells = packed.ordered;
+    cells.forEach((c) => { c.c = ll(x0 + c.dx, y0 + c.dy); });
     const segs = cells.slice(1).map((c, k) => [cells[k].c, c.c]);   // путь по центрам ячеек (для линии на макете)
     const aAll = area(Pall), cellsAll = Math.max(1, Math.round(aAll / (DP.cell * DP.cell)));
+    const effPerBatt = cells.length && packed.packs.length ? (cells.length / packed.packs.length) : (DP.cellsPerBatt - 1);
+    const estTotalCellS = (DP.totS + (DP.overheadS || 60) / Math.max(1, effPerBatt));
     lost.zone = {
       rays, x0, y0, ll, poly: Pall.map((p) => ll(...p)), prio: Pprio.map((p) => ll(...p)), cells, segs,
       areaKm2: aAll / 1e6, prioKm2: area(Pprio) / 1e6, rmaxKm: Math.max(...rays.map((r) => r.r)) / 1000,
-      prioMin: Math.round(cells.length * DP.totS / 60), prioBatt: Math.max(1, Math.ceil(cells.length / DP.cellsPerBatt)),
-      cellsAll, allBatt: Math.max(1, Math.ceil(cellsAll / DP.cellsPerBatt)), allH: Math.round(cellsAll * DP.totS / 3600),
+      prioMin: Math.round(packed.totalS / 60), prioBatt: Math.max(1, packed.packs.length),
+      cellsAll, allBatt: Math.max(1, Math.ceil(cellsAll / effPerBatt)), allH: Math.round(cellsAll * estTotalCellS / 3600),
       cliffRays: rays.filter((r) => r.stop === 'cliff').length, edgeRays: rays.filter((r) => r.stop === 'edge').length, at: new Date(),
     };
     ctx.redraw();

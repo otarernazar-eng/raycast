@@ -1,4 +1,4 @@
-status: doing
+status: review
 needs: none
 files: safetrip_app/static/3d/safety.js (только константы и формулы покрытия), safetrip_app/static/3d/trip.js при необходимости
 
