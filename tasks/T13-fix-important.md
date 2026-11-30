@@ -1,4 +1,4 @@
-status: todo
+status: doing
 needs: none
 files: по списку «важных» находок в reports/T06.md
 
