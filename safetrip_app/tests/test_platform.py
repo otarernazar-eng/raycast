@@ -1060,6 +1060,17 @@ class TestSiteHonestyAndContracts(unittest.TestCase):
     def test_3d_page_loads_shared_css_from_static(self):
         self.assertIn('href="/static/shared/safetrip.css"', self.html3d)
 
+    def test_design_layers_and_incident_thread(self):
+        for css in ("safetrip.css", "tourist.css", "console.css", "thread.css"):
+            self.assertIn(f"/static/shared/{css}", self.html)
+            self.assertTrue((Path(__file__).resolve().parents[1] / "static" / "shared" / css).exists(), css)
+        self.assertIn('id="thread"', self.html)
+        for step in ("prevent", "field", "console", "drone", "find"):
+            self.assertIn(f'data-step="{step}"', self.html)
+            self.assertEqual(self.html.count(f'th_{step}:'), 3)   # RU/KK/EN
+        # у туриста тоже есть SESSION: роль определяется по видимой навигации спасателя
+        self.assertIn('$("rescuerNav")', self.html[self.html.index("function threadNow"):][:400])
+
     def test_rescued_closes_incident(self):
         self.assertIn('status: "closed"', self.html)
         self.assertIn("st_close_q", self.html)

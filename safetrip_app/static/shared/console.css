@@ -1,0 +1,381 @@
+/* ============================================================================
+   SafeTrip Mangystau — ПУЛЬТ СПАСАТЕЛЯ 112 (console.css)
+   Подключается после safetrip.css. Область: шапка в режиме спасателя, экраны
+   #s-rsos («СОС вызовы») и #s-rdrone («Поиск дронами»), план поиска по ячейкам,
+   находки, KPI, нить инцидента (.thread), режим проектора ?display=wall.
+   Турист (#nav, #s-trip …) не затрагивается: все правила привязаны к #s-rsos,
+   #s-rdrone, #rescuerNav либо к .shell:has(#rescuerNav:not(.hidden)).
+   Откат: удалить этот файл и <link> на него.
+
+   Слои:  0 токены · 1 каркас (мобильный) · 2 шапка и вкладки · 3 KPI ·
+          4 инциденты · 5 план и ячейки · 6 дрон и находки · 7 нить ·
+          8 движение · 9 консоль ≥900 px · 10 проектор (wall)
+   ============================================================================ */
+
+/* ---------- 0. токены пульта (песок · Каспий · статусы из safetrip.css) ---------- */
+#s-rsos, #s-rdrone, #rescuerNav {
+  --rc-sand: #F4EFE6;      /* фон экрана */
+  --rc-sand-2: #EAE3D5;    /* вторичная поверхность */
+  --rc-paper: #FFFFFF;     /* панель */
+  --rc-line: #D9D0C0;      /* линия */
+  --rc-ink: #14202E;       /* чернила */
+  --rc-ink-2: #55606C;     /* вторичный текст, 5.6:1 на песке */
+  --rc-sea: #0B2540;       /* Каспий */
+  --rc-sea-deep: #07182B;
+  --rc-ease: cubic-bezier(.2, .7, .2, 1);
+  --rc-col: 480px;         /* ширина правой колонки на консоли */
+  color: var(--rc-ink);
+}
+
+/* ---------- 1. каркас, мобильный (390 px) ---------- */
+#s-rsos, #s-rdrone { background: var(--rc-sand); padding-bottom: 20px; }
+/* BUGFIX: path-элементы Leaflet на скрытом экране перехватывали клики (pointer-events:auto у .leaflet-interactive) */
+.screen:not(.on), .screen:not(.on) * { pointer-events: none !important; }
+
+#resSosMap, #droneMap { height: clamp(200px, 34dvh, 300px); background: #CBBDA3; }
+#droneMap[style*="height"] { height: clamp(240px, 40dvh, 340px) !important; }   /* JS ставит 320px при открытом плане */
+
+/* тег и кнопка обновления на карте: плоские, 44 px */
+#s-rsos .maptag, #s-rdrone .maptag {
+  left: 10px; top: 10px; padding: 6px 12px 6px 10px; gap: 8px; font-weight: 600;
+  background: rgba(7, 24, 43, .92); border: 0; border-radius: 6px; backdrop-filter: none;
+}
+#s-rsos .maptag i, #s-rdrone .maptag i { width: 8px; height: 8px; border-radius: 2px; background: #4ADE80; }
+#refreshSosBtn, #refreshDroneBtn {
+  width: 44px; height: 44px; padding: 0; right: 10px !important; top: 10px !important;
+  border-radius: 6px; border: 0; background: rgba(7, 24, 43, .92) !important;
+  display: grid; place-items: center; font-size: 20px; line-height: 1;
+  transition: background-color .2s var(--rc-ease), transform .15s var(--rc-ease);
+}
+#refreshSosBtn:hover, #refreshDroneBtn:hover { background: #12365C !important; }
+#refreshSosBtn:active, #refreshDroneBtn:active { transform: scale(.94); }
+
+/* заголовки списков: предложение, не капс */
+#s-rsos h3, #s-rdrone h3 {
+  font-size: 16px; font-weight: 600; letter-spacing: 0; text-transform: none; color: var(--rc-ink);
+  margin: 18px 0 10px;
+}
+#s-rsos .pad, #s-rdrone .pad { padding: 0 16px; }
+
+/* единый фокус */
+#s-rsos :focus-visible, #s-rdrone :focus-visible, #rescuerNav :focus-visible {
+  outline: 3px solid var(--st-primary); outline-offset: 2px; border-radius: 6px;
+}
+.shell:has(#rescuerNav:not(.hidden)) .top :focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+
+/* ---------- 2. шапка и вкладки ---------- */
+.shell:has(#rescuerNav:not(.hidden)) .top { background: var(--rc-sea, #0B2540); padding: 6px 14px 10px; gap: 6px; }
+.shell:has(#rescuerNav:not(.hidden)) .toprole .who { flex: 1 1 auto; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-weight: 600; font-size: 14px; min-width: 0; }
+.shell:has(#rescuerNav:not(.hidden)) .toprole { flex-wrap: wrap; row-gap: 6px; }
+.shell:has(#rescuerNav:not(.hidden)) .st-inc { border-radius: 6px; background: rgba(255, 255, 255, .12); border-color: rgba(255, 255, 255, .35); font-weight: 600; }
+.shell:has(#rescuerNav:not(.hidden)) .rswitch,
+.shell:has(#rescuerNav:not(.hidden)) .rout { border-radius: 6px; transition: background-color .2s var(--rc-ease), transform .15s var(--rc-ease); }
+.shell:has(#rescuerNav:not(.hidden)) .rswitch:hover { background: #E3ECF6 !important; }
+.shell:has(#rescuerNav:not(.hidden)) .rout:hover { background: rgba(255, 255, 255, .14); }
+.shell:has(#rescuerNav:not(.hidden)) .rswitch:active,
+.shell:has(#rescuerNav:not(.hidden)) .rout:active { transform: scale(.97); }
+
+/* нижняя вкладочная панель: приклеена, НЕ перекрывает список (раньше «плавала» поверх карточек) */
+#rescuerNav {
+  position: relative; left: auto; right: auto; bottom: auto; height: 56px; padding: 0;
+  background: var(--rc-sea-deep); backdrop-filter: none; border: 0; border-radius: 0; box-shadow: none;
+  order: 2; flex: none;
+}
+#rescuerNav .glide { top: 0; bottom: auto; left: 0; width: 50%; height: 3px; border-radius: 0 0 3px 3px; background: #F2A900; }
+#rescuerNav button { flex-direction: row; gap: 8px; font-size: 14px; font-weight: 600; color: var(--st-on-brand); min-height: 56px; transition: color .2s var(--rc-ease), background-color .2s var(--rc-ease); }
+#rescuerNav button svg { stroke: currentColor; width: 20px; height: 20px; }
+#rescuerNav button.on { color: #fff; }
+#rescuerNav button.on svg { transform: none; stroke: currentColor; }
+#rescuerNav button:hover { background: rgba(255, 255, 255, .06); }
+#rescuerNav button:active { transform: none; background: rgba(255, 255, 255, .12); }
+#rescuerNav button.pending::after { top: 8px; right: auto; left: calc(50% - 74px); border-color: var(--rc-sea-deep); }
+
+/* ---------- 3. KPI: одна полоса, без «карточек SaaS» ---------- */
+#s-rsos .kpis {
+  display: grid; grid-template-columns: repeat(3, 1fr); gap: 0; padding: 0;
+  margin: 12px 16px 0; background: var(--rc-paper); border: 1px solid var(--rc-line); border-radius: 10px; overflow: visible;
+}
+#s-rsos .kpi:first-child { border-radius: 9px 0 0 9px; } #s-rsos .kpi:last-child { border-radius: 0 9px 9px 0; }
+#s-rsos .kpi {
+  position: relative; background: none; border: 0; border-radius: 0; text-align: left;
+  padding: 10px 12px 12px 14px; min-height: 76px;
+  display: flex; flex-direction: column-reverse; justify-content: flex-end; gap: 2px;
+  transition: background-color .25s var(--rc-ease);
+}
+#s-rsos .kpi + .kpi { border-left: 1px solid var(--rc-line); }
+#s-rsos .kpi b { font-size: 34px; line-height: 1; font-weight: 600; letter-spacing: -.02em; color: var(--rc-ink); margin: 0; font-variant-numeric: tabular-nums; transition: color .25s var(--rc-ease); }
+#s-rsos .kpi small {
+  display: flex; align-items: center; gap: 7px; font-size: 13px; font-weight: 500; text-transform: none; letter-spacing: 0; color: var(--rc-ink-2); line-height: 1.2;
+}
+/* форма значка = смысл: ▲ активные SOS · ● ищет дрон · ◆ находки */
+#s-rsos .kpi small::before { content: ""; width: 10px; height: 10px; flex: none; background: currentColor; }
+#s-rsos .kpi:nth-child(1) small::before { clip-path: polygon(50% 0, 100% 100%, 0 100%); }
+#s-rsos .kpi:nth-child(2) small::before { border-radius: 50%; }
+#s-rsos .kpi:nth-child(3) small::before { clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%); }
+#s-rsos .kpi:nth-child(1) small { color: var(--st-danger-ink); }
+#s-rsos .kpi:nth-child(2) small { color: var(--st-primary); }
+#s-rsos .kpi:nth-child(3) small { color: var(--st-found); }
+#s-rsos .kpi.alert { background: var(--st-danger-bg); }
+#s-rsos .kpi.alert b { color: var(--st-danger-ink); }
+
+/* ---------- 4. инциденты: одна панель со строками, а не стопка карточек ---------- */
+#resSosList { background: var(--rc-paper); border: 1px solid var(--rc-line); border-radius: 10px; overflow: hidden; }
+#resSosList .soscard {
+  background: none; border: 0; border-top: 1px solid var(--rc-line); border-left: 5px solid var(--st-danger);
+  border-radius: 0; box-shadow: none; margin: 0; padding: 14px 16px 14px 14px; animation: none;
+  transition: background-color .2s var(--rc-ease);
+}
+#resSosList .soscard:first-child { border-top: 0; }
+#resSosList .soscard:hover { background: #FBF8F2; }
+#resSosList .soscard.searching { border-left-color: var(--st-primary); background: #F3F7FB; }
+#resSosList .soscard.resolved { border-left-color: var(--st-ok); background: #F6FAF7; }
+#resSosList .soscard.flash { outline: 3px solid var(--st-primary); outline-offset: -3px; }
+#resSosList .pcard { border: 0; border-radius: 0; background: none; padding: 18px 16px; transform: none; animation: none; }
+#resSosList .pcard:hover { transform: none; }
+
+#resSosList .sosbadge { border-radius: 6px; padding: 5px 10px; font-size: 13px; font-weight: 600; letter-spacing: 0; text-transform: none; transition: background-color .22s var(--rc-ease), color .22s var(--rc-ease); }
+#resSosList .sosbadge .st-ic { transition: transform .22s var(--rc-ease); }
+#resSosList .sostop > span:last-child { font-size: 13px !important; font-weight: 500 !important; color: var(--rc-ink-2) !important; font-variant-numeric: tabular-nums; }
+#resSosList .sosinc { font-size: 17px; font-weight: 600; line-height: 1.35; margin-top: 10px; max-width: 62ch; }
+#resSosList .ev { gap: 6px; margin-top: 10px; }
+#resSosList .ev i { border-radius: 6px; background: var(--rc-sand); border: 1px solid var(--rc-line); color: var(--rc-ink); font-size: 13px; font-weight: 500; padding: 3px 9px; }
+#resSosList .ev i[style] { background: #E3ECF6 !important; border-color: var(--st-primary) !important; color: #0F4A85; }
+#resSosList .soscard > div[style*="font-size:12px"] { font-size: 14px !important; margin-top: 10px !important; }
+#resSosList .soscard > div[style*="font-size:12px"] a { display: inline-flex; align-items: center; min-height: 44px; font-weight: 600; color: var(--st-primary) !important; text-decoration-thickness: 1px; text-underline-offset: 3px; }
+#resSosList .findloc { margin-top: 0; }
+
+/* быстрый запуск: тихий ряд, не спорит с главной кнопкой */
+#resSosList .sosquick { gap: 8px; margin-top: 8px; padding-top: 12px; border-top: 1px solid var(--rc-line); }
+#resSosList .sosquick input { border-radius: 6px; border: 1px solid var(--rc-line); background: var(--rc-sand); font-size: 14px; font-weight: 500; }
+#resSosList .sosquick input:focus { background: #fff; border-color: var(--st-primary); box-shadow: 0 0 0 3px #D3E2F1; }
+#resSosList .sosquick button { border-radius: 6px; background: var(--rc-sea); font-size: 14px; font-weight: 600; padding: 0 14px; transition: background-color .2s var(--rc-ease), transform .15s var(--rc-ease); }
+#resSosList .sosquick button:hover { background: #12365C; }
+
+/* действия: что дальше. «Взять в поиск» — главная; «План» и «3D» — вторичные; «Спасён» — зелёная рамка */
+#resSosList .soscard .g2 { grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px !important; }
+#resSosList .soscard .ghost {
+  border-radius: 6px; min-height: 48px; font-size: 14px; font-weight: 600; padding: 6px 10px; line-height: 1.2;
+  border: 1.5px solid var(--rc-sea); color: var(--rc-sea); background: var(--rc-paper);
+  transition: background-color .18s var(--rc-ease), color .18s var(--rc-ease), border-color .18s var(--rc-ease), transform .12s var(--rc-ease);
+}
+#resSosList .soscard .ghost:hover { background: #E3ECF6; }
+#resSosList .soscard .ghost:active { transform: scale(.97); }
+#resSosList .soscard [data-take].ghost.solid { background: var(--st-primary); border-color: var(--st-primary); color: #fff; }
+#resSosList .soscard [data-take].ghost.solid:hover { background: #0F4F8D; }
+#resSosList .soscard [data-plan].ghost.solid { background: var(--rc-paper); border-color: var(--rc-sea); color: var(--rc-sea); }
+#resSosList .soscard [data-plan].ghost.solid:hover { background: #E3ECF6; }
+#resSosList .soscard [data-resolve].ghost { border-color: var(--st-ok); color: var(--st-ok-ink); }
+#resSosList .soscard [data-resolve].ghost:hover { background: var(--st-ok-bg); }
+
+/* ---------- 5. «Что успеем» и ячейки плана ---------- */
+.est-legend { margin: 10px 16px 0; font-size: 13px; font-weight: 500; line-height: 1.4; }
+.est-legend::before { top: 3px; border-width: 2px; }
+#s-rdrone .drone-box { margin: 12px 16px 0; border: 1px solid var(--rc-line); border-radius: 10px; background: var(--rc-paper); box-shadow: none; padding: 14px 16px 16px; }
+#s-rdrone .drone-box.plan { border-color: var(--rc-sea); border-top-width: 4px; padding-top: 12px; }
+#s-rdrone .drone-box > .prow > b { font-size: 17px !important; font-weight: 600 !important; line-height: 1.3; }
+#s-rdrone .drone-box.plan [data-plan-close] { border-radius: 6px; border-color: var(--rc-line); color: var(--rc-ink); min-height: 44px; font-weight: 600; }
+#s-rdrone .drone-box.plan [data-plan-close]:hover { background: var(--rc-sand); color: var(--rc-ink); }
+#s-rdrone .plan-sum { font-size: 15px; font-weight: 500; line-height: 1.5; margin-top: 10px; max-width: 62ch; }
+#s-rdrone .plan-cov { margin-top: 12px; font-size: 15px; font-weight: 600; font-variant-numeric: tabular-nums; }
+#s-rdrone .plan-bar { height: 10px; border-radius: 3px; background: var(--rc-sand-2); margin-top: 8px; position: relative; }
+#s-rdrone .plan-bar i { border-radius: 3px; background: var(--st-ok); transform-origin: left; transition: width .3s var(--rc-ease); }
+
+/* «Покрыто ≠ найдено» — главное честное предупреждение: заметная плашка слева */
+#s-rdrone .note-warn { border: 0; border-left: 4px solid var(--st-warn); border-radius: 0 6px 6px 0; background: var(--st-warn-bg); color: #5A3500; font-size: 14px; font-weight: 500; line-height: 1.45; padding: 10px 12px; margin-top: 12px; }
+#s-rdrone .note-warn b { font-weight: 600; }
+#s-rdrone .note-bad { border: 0; border-left: 4px solid var(--st-danger); border-radius: 0 6px 6px 0; font-size: 14px; }
+
+/* легенда состояний */
+#s-rdrone .plan-legend { gap: 6px 14px; margin: 14px 0 6px; font-size: 13px; font-weight: 600; }
+#s-rdrone .plan-legend .cl { gap: 6px; }
+#s-rdrone .cl.est { padding-left: 22px; position: relative; font-weight: 600; }
+#s-rdrone .cl.est::before { content: ""; position: absolute; left: 0; top: 50%; width: 16px; height: 11px; transform: translateY(-50%); border: 2px dotted var(--st-est); border-radius: 50%; background: rgba(242, 169, 0, .18); }
+
+/* аккордеон по батареям */
+#s-rdrone .drone-box.plan details { border-top: 1px solid var(--rc-line); margin-top: 8px; padding-top: 2px; }
+#s-rdrone .drone-box.plan summary { min-height: 48px; font-size: 15px; font-weight: 600; list-style: none; display: flex; align-items: center; gap: 10px; border-radius: 6px; transition: background-color .15s var(--rc-ease); }
+#s-rdrone .drone-box.plan summary::-webkit-details-marker { display: none; }
+#s-rdrone .drone-box.plan summary::before { content: ""; width: 8px; height: 8px; border-right: 2px solid var(--rc-ink-2); border-bottom: 2px solid var(--rc-ink-2); transform: rotate(-45deg); transition: transform .2s var(--rc-ease); flex: none; margin-left: 4px; }
+#s-rdrone .drone-box.plan details[open] > summary::before { transform: rotate(45deg); }
+#s-rdrone .drone-box.plan summary:hover { background: var(--rc-sand); }
+#s-rdrone .plan-asm summary { font-weight: 500; color: var(--rc-ink-2); }
+
+/* ячейка: четыре чётких состояния = цвет + слово + значок + ФАКТУРА границы/фона
+   ожидает — пунктир, серый · летит — сплошная синяя + пульс рамки · готово — зелёная заливка · пропущено — жёлтая штриховка */
+#s-rdrone .cellrow {
+  position: relative; display: grid; grid-template-columns: 52px 1fr 1fr 1fr; gap: 4px 8px; align-items: center;
+  margin: 6px 0; padding: 8px 10px 8px 12px; border: 0; border-left: 4px solid var(--rc-line); border-radius: 6px;
+  background: var(--rc-paper); box-shadow: inset 0 0 0 1px var(--rc-line);
+  transition: background-color .3s var(--rc-ease), border-color .3s var(--rc-ease), box-shadow .3s var(--rc-ease);
+}
+#s-rdrone .cellrow .cid { font-size: 18px; font-weight: 600; font-variant-numeric: tabular-nums; grid-row: 1 / 3; align-self: center; }
+#s-rdrone .cellrow .cst { grid-column: 2 / 5; font-size: 14px; font-weight: 600; gap: 6px; }
+#s-rdrone .cellrow.pending { border-left-style: dashed; border-left-color: var(--st-off); background: var(--rc-paper); }
+#s-rdrone .cellrow.pending .cst { color: #4B5663; }
+#s-rdrone .cellrow.flying { border-left-color: var(--st-primary); background: #EAF2FA; box-shadow: inset 0 0 0 1px #9DBEDF; }
+#s-rdrone .cellrow.flying::after {              /* пульсация границы — только у «летящей» ячейки; анимируется opacity */
+  content: ""; position: absolute; inset: -1px; border: 2px solid var(--st-primary); border-radius: 6px; pointer-events: none;
+  animation: rc-cell-pulse 1.8s ease-in-out infinite;
+}
+#s-rdrone .cellrow.done { border-left-color: var(--st-ok); background: var(--st-ok-bg); box-shadow: inset 0 0 0 1px #B7DEC5; }
+#s-rdrone .cellrow.skipped { border-left-color: var(--st-warn); box-shadow: inset 0 0 0 1px #E9C766;
+  background: repeating-linear-gradient(135deg, var(--st-warn-bg) 0 8px, #FFEBB8 8px 16px); }
+#s-rdrone .cellrow.skipped .cst { color: #5A3500; }
+#s-rdrone .cellrow.flash { outline: 3px solid var(--st-primary); outline-offset: 2px; }
+#s-rdrone .cellrow .ghost {
+  min-height: 44px; padding: 0 6px; border-radius: 6px; font-size: 14px; font-weight: 600; border: 1.5px solid var(--rc-line); color: var(--rc-ink); background: var(--rc-paper);
+  transition: background-color .18s var(--rc-ease), color .18s var(--rc-ease), border-color .18s var(--rc-ease), transform .12s var(--rc-ease);
+}
+#s-rdrone .cellrow .ghost:hover:not(:disabled) { background: var(--rc-sand); border-color: var(--rc-ink-2); }
+#s-rdrone .cellrow .ghost:active:not(:disabled) { transform: scale(.96); }
+#s-rdrone .cellrow .ghost.solid[data-act="flying"]  { background: var(--st-primary); border-color: var(--st-primary); color: #fff; }
+#s-rdrone .cellrow .ghost.solid[data-act="done"]    { background: var(--st-ok);      border-color: var(--st-ok);      color: #fff; }
+#s-rdrone .cellrow .ghost.solid[data-act="skipped"] { background: var(--st-warn);    border-color: var(--st-warn);    color: var(--st-ink); }
+#s-rdrone .cellrow .ghost:disabled { opacity: .5; cursor: not-allowed; }
+
+/* подписи ячеек на карте (Leaflet tooltip) */
+.cell-lbl { font-size: 12px !important; font-weight: 600 !important; border-radius: 4px !important; }
+.cell-lbl.flying { background: #fff !important; }
+.cell-lbl.done { background: #E5F5EA !important; }
+.cell-lbl.skipped { background: #FFF4D6 !important; }
+
+/* ---------- 6. задание на дроне и находки ---------- */
+#s-rdrone .drone-box .label { text-transform: none; letter-spacing: 0; font-size: 14px; font-weight: 600; color: var(--rc-ink); margin: 14px 0 6px; }
+#s-rdrone .drone-box .field { border: 1px solid var(--rc-line); border-radius: 6px; background: var(--rc-sand); font-size: 15px; font-weight: 500; }
+#s-rdrone .drone-box .field:focus { background: #fff; border-color: var(--st-primary); box-shadow: 0 0 0 3px #D3E2F1; }
+#s-rdrone #dronePresets .chip { border-radius: 6px; font-size: 14px; font-weight: 500; border-width: 1px; }
+#s-rdrone #sendDroneBtn { border-radius: 6px; font-size: 16px; font-weight: 600; transition: background-color .18s var(--rc-ease), transform .12s var(--rc-ease); }
+#s-rdrone #sendDroneBtn:hover { background: #0F4F8D; opacity: 1; }
+#s-rdrone #sendDroneBtn:active { transform: scale(.985); }
+
+/* активная миссия: тёмная «лента состояния» с цветной кромкой */
+#s-rdrone .drone-live { margin: 12px 16px 0; border-radius: 10px; border-left: 5px solid #F2A900; background: var(--rc-sea); padding: 14px 16px; }
+#s-rdrone .drone-live.matched { background: #5E2B80; border-left-color: #E6C8F5; }       /* кандидат: фиолетовый «находка», белый текст 9:1 */
+#s-rdrone .drone-live .tag { border-radius: 6px; line-height: 1.25; padding: 5px 10px; font-size: 13px; font-weight: 600; letter-spacing: 0; text-transform: none; }
+#s-rdrone .drone-live .rolebtn { border-radius: 6px; min-height: 44px; padding: 0 14px; font-size: 14px; font-weight: 600; background: rgba(255, 255, 255, .14); }
+#s-rdrone .drone-live .rolebtn::after { inset: 0; }
+#s-rdrone .drone-live div[style*="font-size:12px"] { font-size: 13px !important; line-height: 1.45; }
+#s-rdrone .drone-preview { border-radius: 6px; border-width: 1px; }
+
+/* находки */
+#droneMatchesList { background: none; }
+#droneMatchesList .mcard {
+  border: 1px solid var(--rc-line); border-left: 5px solid var(--st-found); border-radius: 10px; background: var(--rc-paper); box-shadow: none; margin-bottom: 12px; animation: none;
+}
+#droneMatchesList .mcard.hi { border: 1px solid var(--st-found); border-left-width: 5px; box-shadow: 0 0 0 2px #E4D3F0; }
+#droneMatchesList .mphoto { height: 190px; }
+#droneMatchesList .mconf, #droneMatchesList .mprov { border: 0; border-radius: 6px; padding: 4px 10px; font-size: 13px; font-weight: 600; }
+#droneMatchesList .mconf { background: var(--st-found); color: #fff; }
+#droneMatchesList .mbody { padding: 12px 16px 14px; }
+#droneMatchesList .mbody > div:first-child { font-size: 16px !important; font-weight: 600 !important; color: var(--rc-ink) !important; }
+#droneMatchesList .mbody .pdesc { font-size: 14px !important; color: var(--rc-ink-2); max-width: 62ch; }
+#droneMatchesList .mbody div[style*="color:var(--muted)"] { font-size: 13px !important; font-weight: 500 !important; }
+/* «оценка» — пунктир, коричневый текст на жёлтом: не отличается от факта только цветом */
+#droneMatchesList .findloc { border-radius: 0 6px 6px 0; font-size: 14px; font-weight: 500; background: #F3ECF8; }
+#droneMatchesList .findloc.est { border: 1.5px dashed var(--st-warn); border-left: 4px dashed var(--st-warn); background: var(--st-warn-bg); color: #5A3500; }
+#droneMatchesList .mbody a { color: var(--st-primary) !important; font-size: 14px; font-weight: 600; display: inline-flex; align-items: center; min-height: 44px; }
+
+/* ---------- 8. движение: один оркестрованный момент на экран + отклик на действие ---------- */
+#s-rsos, #s-rdrone { transition: opacity .22s var(--rc-ease), transform .22s var(--rc-ease); transform: translateY(8px); }
+#s-rsos.on, #s-rdrone.on { transform: none; }
+@keyframes rc-cell-pulse { 0%, 100% { opacity: .15; } 50% { opacity: 1; } }
+@keyframes rc-sos-pin { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.18); } }
+@media (prefers-reduced-motion: reduce) {
+  #s-rsos, #s-rdrone, #rescuerNav .glide, .thread li, .thread li::before, .thread li::after,
+  #s-rdrone .plan-bar i, #s-rdrone .cellrow, #resSosList .soscard, #resSosList .sosbadge { transition-property: color, background-color, border-color !important; transition-duration: .2s !important; transform: none !important; }
+  #s-rdrone .cellrow.flying::after { animation: none; opacity: 1; border-style: dashed; }
+  .sos-pin-pulse, .sos-pin-blue { animation: none !important; }
+  #s-rsos *, #s-rdrone * { scroll-behavior: auto !important; }
+  #rescuerNav .glide { transition: none !important; }
+}
+
+/* ---------- 9. консоль ≥900 px: карта слева — главный экран; панели справа; вкладки сверху ---------- */
+@media (min-width: 900px) {
+  html:has(#rescuerNav:not(.hidden)), body:has(#rescuerNav:not(.hidden)) { background: var(--rc-sea-deep, #07182B); }
+  .shell:has(#rescuerNav:not(.hidden)) {
+    max-width: none; width: 100%; height: 100dvh; margin: 0; border: 0; border-radius: 0; box-shadow: none;
+  }
+  .shell:has(#rescuerNav:not(.hidden)) .deskbrand { display: none !important; }
+  [data-display="wall"] .shell:has(#rescuerNav:not(.hidden)) { height: calc(100dvh / var(--st-scale)); }
+
+  /* шапка в одну строку: бренд · связь · роль/инцидент/кнопки · язык */
+  .shell:has(#rescuerNav:not(.hidden)) .top { flex-direction: row; align-items: center; gap: 18px; padding: 0 20px; min-height: 60px; }
+  .shell:has(#rescuerNav:not(.hidden)) .st-row1 { display: contents; }
+  .shell:has(#rescuerNav:not(.hidden)) .st-brand { order: 0; }
+  .shell:has(#rescuerNav:not(.hidden)) .st-online { order: 1; }
+  .shell:has(#rescuerNav:not(.hidden)) #roleBar { order: 2; flex: 1; min-width: 0; justify-content: flex-end; flex-wrap: nowrap; gap: 10px; }
+  .shell:has(#rescuerNav:not(.hidden)) .lang { order: 3; }
+  .shell:has(#rescuerNav:not(.hidden)) .toprole .who { text-align: right; font-size: 15px; }
+  .shell:has(#rescuerNav:not(.hidden)) .toprole .who { flex: 1 1 auto; }
+
+  /* вкладки — верхняя полоса под шапкой, активная подчёркнута */
+  .mainarea:has(#rescuerNav:not(.hidden)) { display: flex; flex-direction: column; }
+  #rescuerNav { order: -1; height: 52px; grid-template-columns: repeat(2, 220px); justify-content: start; padding: 0 12px; border-bottom: 1px solid #1B3A5C; }
+  #rescuerNav .glide { top: auto; bottom: 0; left: 12px; width: 220px; height: 3px; border-radius: 3px 3px 0 0; }
+  #rescuerNav button { min-height: 52px; }
+  #rescuerNav button.pending::after { left: calc(50% - 94px); top: 12px; }
+
+  .screens:has(> #s-rsos.on, > #s-rdrone.on) { container-type: size; }   /* 100cqh = высота рабочей области */
+  .shell:has(#rescuerNav:not(.hidden)) .screens { container-type: size; }
+
+  #s-rsos, #s-rdrone {
+    display: grid; grid-template-columns: minmax(0, 1fr) var(--rc-col); grid-template-rows: repeat(39, auto) 1fr; align-content: start; padding: 0;
+    background: linear-gradient(90deg, var(--rc-sand) calc(100% - var(--rc-col) - 1px), var(--rc-line) calc(100% - var(--rc-col) - 1px), var(--rc-line) calc(100% - var(--rc-col)), var(--rc-sand) calc(100% - var(--rc-col)));
+    transform: none; transition: opacity .22s var(--rc-ease);
+  }
+  #s-rsos > *, #s-rdrone > * { grid-column: 2; min-width: 0; }
+  #s-rsos > .mapwrap, #s-rdrone > .mapwrap { grid-column: 1; grid-row: 1 / span 40; position: sticky; top: 0; align-self: start; height: 100cqh; }
+  #resSosMap, #droneMap, #droneMap[style*="height"] { height: 100cqh !important; }
+  #s-rsos > .kpis { margin-top: 16px; }
+  #s-rsos > .pad, #s-rdrone > .pad { padding: 0 16px 24px; }
+  #s-rdrone > .est-legend { margin-top: 14px; }
+  #s-rdrone > .drone-box, #s-rdrone > #planPanel .drone-box, #s-rdrone > .drone-live { margin-left: 16px; margin-right: 16px; }
+  #s-rdrone > #planPanel { margin: 0; }
+  #s-rdrone > #droneActiveCard { margin: 0; }
+  #s-rdrone > #droneActiveCard .drone-live { margin-left: 16px; margin-right: 16px; }
+
+  /* ячейка в одну строку: № · статус · три действия */
+  #s-rdrone .cellrow { grid-template-columns: 40px minmax(84px, 1fr) repeat(3, auto); gap: 6px; padding: 6px 8px 6px 10px; margin: 4px 0; }
+  #s-rdrone .cellrow .ghost { font-size: 13px; padding: 0 8px; }
+  #s-rdrone .cellrow .cid { grid-row: auto; }
+  #s-rdrone .cellrow .cst { grid-column: auto; }
+}
+
+/* ---------- 10. проектор ?display=wall: читается с 5 м ----------
+   Размер уже ×1.25 (zoom на .shell). Здесь: крупные KPI/тексты (≥14 px), интерактив убран, правая колонка шире. */
+[data-display="wall"] #s-rsos, [data-display="wall"] #s-rdrone { --rc-col: 500px; }
+[data-display="wall"] #s-rsos .kpi { min-height: 108px; padding: 14px 16px 16px 18px; }
+[data-display="wall"] #s-rsos .kpi b { font-size: 64px; }
+[data-display="wall"] #s-rsos .kpi small { font-size: 16px; font-weight: 600; }
+[data-display="wall"] #s-rsos h3, [data-display="wall"] #s-rdrone h3 { font-size: 20px; }
+[data-display="wall"] #resSosList .sosinc { font-size: 22px; }
+[data-display="wall"] #resSosList .sosbadge { font-size: 16px; padding: 6px 12px; }
+[data-display="wall"] #resSosList .sostop > span:last-child,
+[data-display="wall"] #resSosList .ev i,
+[data-display="wall"] #resSosList .soscard > div[style*="font-size:12px"],
+[data-display="wall"] #s-rdrone .cellrow .cst,
+[data-display="wall"] #s-rdrone .plan-legend,
+[data-display="wall"] #s-rdrone .est-legend,
+[data-display="wall"] #s-rdrone .drone-live div[style*="font-size:12px"],
+[data-display="wall"] #droneMatchesList .mbody div[style*="color:var(--muted)"],
+[data-display="wall"] .cell-lbl { font-size: 14px !important; }
+[data-display="wall"] #s-rdrone .cellrow .cid { font-size: 22px; }
+[data-display="wall"] #s-rdrone .plan-sum, [data-display="wall"] #s-rdrone .plan-cov { font-size: 18px; }
+[data-display="wall"] #s-rdrone .note-warn { font-size: 16px; }
+[data-display="wall"] #s-rdrone .drone-live { padding: 18px 20px; }
+[data-display="wall"] .thread { font-size: 16px; }
+/* на проекторе нет мыши: скрываем ввод и кнопки действий, оставляем статус и карту */
+[data-display="wall"] #resSosList .sosquick,
+[data-display="wall"] #resSosList .soscard .g2,
+[data-display="wall"] #s-rdrone .drone-box:not(.plan),
+[data-display="wall"] #s-rdrone .cellrow .ghost,
+[data-display="wall"] #s-rdrone .plan-legend + details > summary + .cellrow .ghost,
+[data-display="wall"] #refreshSosBtn, [data-display="wall"] #refreshDroneBtn,
+[data-display="wall"] #s-rdrone [data-plan-close],
+[data-display="wall"] #stopDroneBtn,
+[data-display="wall"] #roleBar button { display: none !important; }
+[data-display="wall"] #s-rdrone .cellrow { grid-template-columns: 56px 1fr; }
+[data-display="wall"] #resSosList .soscard .ev i[style] { font-size: 14px; }
+
+/* пустая обёртка .pad перед картой (в разметке) не должна занимать строку сетки */
+#s-rsos > .pad:empty, #s-rdrone > .pad:empty { display: none; }
