@@ -210,6 +210,11 @@
   }
   .ghost:hover { background: var(--navy-2); color: #FFFFFF; }
   .ghost.solid { background: var(--navy-2); color: #FFFFFF; }
+  .wxrow { margin: 8px 0 6px; }
+  .wxnote { font-size: 12px; color: var(--muted); line-height: 1.45; margin-bottom: 10px; }
+  .wxnote:empty { display: none; }
+  .wxnote a { color: inherit; }
+  .wxnote .wxwarn { color: #B91C1C; font-weight: 700; margin-top: 4px; }
 
   /* ---------- dark-blue bottom nav ---------- */
   .nav {
@@ -671,6 +676,8 @@
             <div><span class="label" data-t="wind">Ветер, м/с</span><input class="field" type="number" id="wind" value="7" /></div>
             <div><span class="label" data-t="rain">Дождь 72 ч, мм</span><input class="field" type="number" id="rain" value="0" /></div>
           </div>
+          <div class="wxrow"><button class="ghost" type="button" id="wxbtn" data-t="wx_btn">🌦 Погода сейчас</button></div>
+          <div class="wxnote" id="wxnote" aria-live="polite"></div>
           <span class="label" data-t="cliff">Стоянка: расстояние до обрыва, м (необязательно)</span>
           <input class="field" type="number" id="cliff" placeholder="—" />
         </div>
@@ -853,7 +860,9 @@
 <script>
 const L10N = {
   ru: { sat:"Спутник · дороги", depart:"Выезд (UTC+5)", drive:"Привод", cond:"Условия поездки", people:"Людей", cars:"Машин", days:"Дней", water:"Вода, л",
-    fuel:"Топливо, %", range:"Бак, км", temp:"Темп., °C", wind:"Ветер, м/с", rain:"Дождь 72 ч, мм", cliff:"Стоянка: расстояние до обрыва, м (необязательно)",
+    fuel:"Топливо, %", range:"Бак, км", temp:"Темп., °C", wind:"Ветер, м/с", rain:"Дождь 72 ч, мм",
+    wx_btn:"🌦 Погода сейчас", wx_busy:"Загружаю погоду…", wx_src:"Open-Meteo · прогноз, не замер · обновлено", wx_none:"Нет сети — введите погоду вручную",
+    wx_sor:"Дождь ≥ 5 мм за 72 ч: соры (солончаки) могут быть мокрыми и непроезжими — не съезжайте на сор.", cliff:"Стоянка: расстояние до обрыва, м (необязательно)",
     check:"Проверить поездку", n_trip:"Маршрут", n_places:"Места", n_ask:"Помощник", lat:"Широта", lon:"Долгота", gps:"📍 Моя геолокация", fromroute:"🏁 Конец маршрута",
     car:"Машина", ret:"Контрольное время возвращения", inc:"Что случилось", mksos:"📍 Отправить геолокацию и SOS", ctx:"Где вы сейчас", here:"Я здесь", goal:"Цель", now:"Сейчас",
     sosinfo:"Отправьте точную геолокацию (нажмите на карту или «Моя геолокация») через SMS 112, Telegram или WhatsApp.",
@@ -890,7 +899,9 @@ const L10N = {
     res_card_title:"Вход для спасателя", res_card_sub:"Все инциденты (SOS) + поиск людей по дронам (ИИ)",
     tour_card_title:"🧭 Вход для туриста", tour_card_sub:"Проверка рисков маршрута, карта дорог, ИИ-гид и отправка SOS" },
   kk: { sat:"Спутник · жолдар", depart:"Шығу уақыты (UTC+5)", drive:"Жетек", cond:"Сапар шарттары", people:"Адам", cars:"Көлік", days:"Күн", water:"Су, л",
-    fuel:"Жанармай, %", range:"Бак, км", temp:"Темп., °C", wind:"Жел, м/с", rain:"Жаңбыр 72 сағ, мм", cliff:"Аялдама: жарқабаққа дейін, м (міндетті емес)",
+    fuel:"Жанармай, %", range:"Бак, км", temp:"Темп., °C", wind:"Жел, м/с", rain:"Жаңбыр 72 сағ, мм",
+    wx_btn:"🌦 Қазіргі ауа райы", wx_busy:"Ауа райы жүктелуде…", wx_src:"Open-Meteo · болжам, өлшем емес · жаңартылды", wx_none:"Желі жоқ — ауа райын қолмен енгізіңіз",
+    wx_sor:"72 сағатта ≥ 5 мм жаңбыр: сорлар ылғалды және өтпейтін болуы мүмкін — сорға түспеңіз.", cliff:"Аялдама: жарқабаққа дейін, м (міндетті емес)",
     check:"Сапарды тексеру", n_trip:"Бағыт", n_places:"Орындар", n_ask:"Көмекші", lat:"Ендік", lon:"Бойлық", gps:"📍 Менің координатам", fromroute:"🏁 Бағыт соңы",
     car:"Көлік", ret:"Оралудың бақылау уақыты", inc:"Не болды", mksos:"📍 Геолокация мен SOS жіберу", ctx:"Қазір қайдасыз", here:"Мен мұндамын", goal:"Мақсат", now:"Қазір",
     sosinfo:"Нақты геолокацияны (картаны түртіңіз немесе «Менің координатам») 112 SMS, Telegram немесе WhatsApp арқылы жіберіңіз.",
@@ -927,7 +938,9 @@ const L10N = {
     res_card_title:"Құтқарушы кіруі", res_card_sub:"Барлық SOS ескертулері + дронмен іздеу (ИИ)",
     tour_card_title:"🧭 Турист кіруі", tour_card_sub:"Бағыт тәуекелін тексеру, жол картасы және SOS жіберу" },
   en: { sat:"Satellite · roads", depart:"Departure (UTC+5)", drive:"Drivetrain", cond:"Trip conditions", people:"People", cars:"Cars", days:"Days", water:"Water, L",
-    fuel:"Fuel, %", range:"Tank, km", temp:"Temp., °C", wind:"Wind, m/s", rain:"Rain 72 h, mm", cliff:"Camp: distance to cliff, m (optional)",
+    fuel:"Fuel, %", range:"Tank, km", temp:"Temp., °C", wind:"Wind, m/s", rain:"Rain 72 h, mm",
+    wx_btn:"🌦 Weather now", wx_busy:"Loading weather…", wx_src:"Open-Meteo · forecast, not a measurement · updated", wx_none:"No network — enter the weather manually",
+    wx_sor:"Rain ≥ 5 mm in 72 h: salt flats (sor) may be wet and impassable — do not drive onto a sor.", cliff:"Camp: distance to cliff, m (optional)",
     check:"Check the trip", n_trip:"Route", n_places:"Places", n_ask:"Assistant", lat:"Latitude", lon:"Longitude", gps:"📍 My location", fromroute:"🏁 Route end",
     car:"Vehicle", ret:"Return check-in time", inc:"What happened", mksos:"📍 Send location & SOS", ctx:"Where you are now", here:"I am at", goal:"Target", now:"Now",
     sosinfo:"Send your exact location (tap map or «My location») via SMS 112, Telegram, WhatsApp, or local alert log.",
@@ -975,6 +988,7 @@ const FACTOR_TITLE = {
 
 let lang = "ru", META = null, DRIVE = "4WD", LAST = null, MAP, SOS_MAP, SOS_PIN = null, LAYERS = {}, SHOW_VIA = false;
 let CAR_RAF = null, CAR_MARKERS = [];
+let WX = null;   // живая погода: null | {busy:true} | {ok:false} | {ok:true, data, place}
 let SESSION = null, USE_SLM = true, RES_SOS_MAP = null, RES_SOS_LAYER = null, DRONE_MAP = null, DRONE_LAYER = null, DRONE_AIR_LAYER = null;
 let DRONE_RAF = null, RESCUE_TIMER = null, RES_ALERTS = [], DRONE_STATE = null;
 const $ = (id) => document.getElementById(id);
@@ -1704,7 +1718,7 @@ function applyLang() {
     const tx = T(el.dataset.t);
     if (el.dataset.ic) el.innerHTML = ic(el.dataset.ic) + "<span>" + esc(tx) + "</span>"; else el.textContent = tx;   // PLATFORM:icons
   });
-  updOnline(); renderGeoNote();
+  updOnline(); renderGeoNote(); renderWx();
   $("q").placeholder = T("search"); $("qi").placeholder = T("ask");
   if ($("droneDesc")) $("droneDesc").placeholder = T("desc_ph");
   document.querySelectorAll("#lang button").forEach(b => b.classList.toggle("on", b.dataset.l === lang));
@@ -1911,7 +1925,37 @@ function renderQuick() {
   $("quick").innerHTML = QUICK.map(([a, b]) => `<button class="chip ${$("from").value === a && $("to").value === b && !SHOW_VIA ? "on" : ""}" data-a="${a}" data-b="${b}">${esc(pname(a))} → ${esc(pname(b))}</button>`).join("");
   $("quick").querySelectorAll(".chip").forEach(c => c.onclick = () => { SHOW_VIA = false; $("viaRow").style.display = "none"; $("toggleVia").textContent = T("addvia"); $("from").value = c.dataset.a; $("to").value = c.dataset.b; LAST = null; renderQuick(); drawMap(); });
 }
-["from", "via", "to"].forEach(id => $(id).onchange = () => { LAST = null; renderQuick(); drawMap(); });
+["from", "via", "to"].forEach(id => $(id).onchange = () => { LAST = null; if (id === "to") { WX = null; renderWx(); } renderQuick(); drawMap(); });
+
+/* --- живая погода (Open-Meteo через /api/weather) для конечной точки маршрута; значения остаются редактируемыми --- */
+function renderWx() {
+  const el = $("wxnote");
+  if (!el) return;
+  if (!WX) { el.innerHTML = ""; return; }
+  if (WX.busy) { el.textContent = T("wx_busy"); return; }
+  if (!WX.ok) { el.textContent = T("wx_none"); return; }
+  const d = WX.data, hhmm = String(d.fetched_at || "").slice(11, 16);
+  el.innerHTML = `<div>${esc(T("wx_src"))} ${esc(hhmm)} · ${esc(pname(WX.place))}</div>`
+    + `<div>Weather data by <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo.com</a> (<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>)</div>`
+    + (+d.rain_72h_mm >= 5 ? `<div class="wxwarn">⚠ ${esc(T("wx_sor"))}</div>` : "");
+}
+async function loadWx() {
+  const id = $("to").value, p = META && place(id);
+  if (!p || WX && WX.busy) return;
+  WX = { busy: true }; renderWx();
+  let r = null;
+  try {
+    const resp = await fetch(`/api/weather?lat=${encodeURIComponent(p.lat)}&lon=${encodeURIComponent(p.lon)}`);
+    r = await resp.json();
+  } catch (e) { r = null; }
+  if ($("to").value !== id) { WX = null; renderWx(); return; }   // пользователь сменил цель, пока шёл запрос
+  if (r && r.ok) {
+    $("temp").value = r.temp_c; $("wind").value = r.gust_m_s; $("rain").value = r.rain_72h_mm;
+    WX = { ok: true, data: r, place: id };
+  } else WX = { ok: false };
+  renderWx();
+}
+$("wxbtn").onclick = loadWx;
 $("toggleVia").onclick = () => {
   SHOW_VIA = !SHOW_VIA;
   $("viaRow").style.display = SHOW_VIA ? "flex" : "none";

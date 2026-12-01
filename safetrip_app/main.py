@@ -42,6 +42,7 @@ from safetrip.qa import Assistant, _classify_all, resolve_source  # noqa: E402
 from safetrip.slm import get_local_slm  # noqa: E402
 from safetrip.sos import load_checkin, make_sos  # noqa: E402
 from safetrip.sun import TZ_LOCAL  # noqa: E402
+from safetrip.weather import fetch_weather  # noqa: E402
 
 STATIC = BASE / "static"
 TILES = STATIC / "tiles"
@@ -329,6 +330,18 @@ def api_source(ref: str, lang: str = "ru") -> Any:
 @app.post("/api/sos")
 def api_sos(f: SosForm) -> Dict[str, Any]:
     return make_sos(f.lat, f.lon, f.people, f.vehicle, f.water_l, f.incident or "Need help", f.return_deadline)
+
+
+@app.get("/api/weather")
+def api_weather(lat: float, lon: float) -> Any:
+    """Live weather hint for the trip form (Open-Meteo, cached 30 min).  Open, no auth.
+
+    Only Mangystau-ish coordinates (lat 40..47, lon 49..57) -> otherwise 400.  Offline / any failure ->
+    200 with {"ok": false, "reason": ...}: the form then asks for manual input.
+    """
+    if not (40.0 <= lat <= 47.0 and 49.0 <= lon <= 57.0):
+        return JSONResponse({"ok": False, "reason": "out_of_range"}, status_code=400)
+    return fetch_weather(lat, lon)
 
 
 @app.get("/api/locate")
