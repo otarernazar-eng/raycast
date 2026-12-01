@@ -1,0 +1,24 @@
+# Render (бесплатный тариф: 512 МБ RAM). Контекст сборки: safetrip_app/ (см. render.yaml в корне).
+# Модель Gemma не скачиваем: в 512 МБ она не помещается, помощник отвечает по базе знаний.
+FROM python:3.11-slim
+
+ENV PYTHONUNBUFFERED=1 PYTHONDONTWRITEBYTECODE=1 \
+    SAFETRIP_HOST=0.0.0.0 \
+    SAFETRIP_DATA_DIR=/app/safetrip_app/data \
+    MALLOC_ARENA_MAX=2
+
+WORKDIR /app/safetrip_app
+COPY requirements.txt .
+RUN pip install --no-cache-dir -r requirements.txt
+
+COPY . .
+# ESP32-папка нужна только для файлов миссии дрона (настоящий дрон на хостинге не подключается).
+RUN mkdir -p /app/esp32_cam_usb data/local out \
+    && rm -f data/models/gemma-3-270m-q4/model_q4.onnx_data
+
+# Данные 3D для главных мест (необязательно): если не скачались, 3D покажет упрощённую карту.
+RUN timeout 900 python static/3d/tools/fetch_region.py --only bozzhyra sherkala tuzbair \
+    || echo "3D-регион не скачан"
+
+# Render передаёт порт в $PORT.
+CMD ["sh", "-c", "SAFETRIP_PORT=${PORT:-10000} exec python main.py"]

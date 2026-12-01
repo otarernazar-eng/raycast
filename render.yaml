@@ -1,0 +1,13 @@
+# Render Blueprint: New → Blueprint → выбрать этот репозиторий → Apply.
+services:
+  - type: web
+    name: safetrip-mangystau
+    runtime: docker
+    plan: free
+    dockerfilePath: ./safetrip_app/space/Dockerfile.render
+    dockerContext: ./safetrip_app
+    healthCheckPath: /api/meta
+    autoDeploy: true
+    envVars:
+      - key: SAFETRIP_SYNC
+        value: "0"
