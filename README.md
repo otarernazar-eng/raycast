@@ -1,8 +1,10 @@
 # SafeTrip Mangystau
 
-<p align="center"><img src="docs/assets/banner.svg" alt="SafeTrip Mangystau — одна система от SOS до находки" width="100%"></p>
+<p align="center"><a href="https://safetrip-mangystau.onrender.com"><img src="docs/assets/banner.svg" alt="SafeTrip Mangystau — одна система от SOS до находки. Живое демо: safetrip-mangystau.onrender.com" width="100%"></a></p>
 
 <p align="center">
+<a href="https://safetrip-mangystau.onrender.com"><img alt="Живое демо" src="https://img.shields.io/badge/%D0%B6%D0%B8%D0%B2%D0%BE%D0%B5%20%D0%B4%D0%B5%D0%BC%D0%BE-safetrip--mangystau.onrender.com-C42B2B"></a>
+<a href="https://github.com/otarernazar-eng/raycast/releases/latest"><img alt="Офлайн-пакет" src="https://img.shields.io/badge/%D0%BE%D1%84%D0%BB%D0%B0%D0%B9%D0%BD--%D0%BF%D0%B0%D0%BA%D0%B5%D1%82-release-0B2540"></a>
 <a href="https://github.com/otarernazar-eng/raycast/actions/workflows/docker-offline.yml"><img alt="docker-offline-check" src="https://github.com/otarernazar-eng/raycast/actions/workflows/docker-offline.yml/badge.svg?branch=main"></a>
 <a href="https://github.com/otarernazar-eng/raycast/actions/workflows/e2e.yml"><img alt="e2e-platform-check" src="https://github.com/otarernazar-eng/raycast/actions/workflows/e2e.yml/badge.svg?branch=main"></a>
 </p>
@@ -81,7 +83,7 @@ python tools/fetch_region.py --only bozzhyra tuzbair sherkala
 
 ### Чего мы не измеряли
 
-- **FPS на шлеме Meta Quest 2** — не измерено (шлем не подключался по ADB).
+- **FPS на шлеме Meta Quest 3** — не измерено (шлем не подключался по ADB).
 - **Точность и задержка ESP32-CAM в полёте на 5 / 10 / 15 м** — не измерено; профиль камеры в расчёте ячеек это допущение, не полевая цифра.
 - **Захват камеры DJI через `scrcpy`** — не измерено.
 - **Казахский текст** — машинный перевод, нужна проверка носителем.
@@ -174,7 +176,7 @@ The `val` set was generated for self-checking; it is not the jury's hidden test.
 
 ### What we did not measure
 
-- **FPS on a Meta Quest 2 headset** — not measured (headset was not connected over ADB).
+- **FPS on a Meta Quest 3 headset** — not measured (headset was not connected over ADB).
 - **ESP32-CAM accuracy and latency in flight at 5 / 10 / 15 m** — not measured; the camera profile in the cell planner is an assumption, not a field figure.
 - **DJI camera capture via `scrcpy`** — not measured.
 - **Kazakh text** — machine translation, needs a native-speaker check.
