@@ -16,9 +16,11 @@ COPY . .
 RUN mkdir -p /app/esp32_cam_usb data/local out \
     && rm -f data/models/gemma-3-270m-q4/model_q4.onnx_data
 
-# Данные 3D для главных мест (необязательно): если не скачались, 3D покажет упрощённую карту.
-RUN timeout 900 python static/3d/tools/fetch_region.py --only bozzhyra sherkala tuzbair \
-    || echo "3D-регион не скачан"
+# Данные 3D лежат в репозитории (static/3d/places, static/3d/region). Скачиваем, только если их нет:
+# серверы Overpass часто отказывают облачным адресам, поэтому на сборку не полагаемся.
+RUN if [ ! -f static/3d/places/index.json ]; then \
+      timeout 900 python static/3d/tools/fetch_region.py --only bozzhyra sherkala tuzbair || echo "3D-регион не скачан"; \
+    fi
 
 # Render передаёт порт в $PORT.
 CMD ["sh", "-c", "SAFETRIP_PORT=${PORT:-10000} exec python main.py"]
