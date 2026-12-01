@@ -1189,3 +1189,22 @@ class TestAskContextFromUi(PlatformCase):
         r = self.ask("где ближайшая заправка?", node="tuzbair")
         calc = next(v for k, v in r["calc"].items() if k.endswith("#nearest_fuel"))
         self.assertEqual(calc["from"], "tuzbair")
+
+
+@unittest.skipIf(TestClient is None, "httpx not installed")
+class TestAskPlainPhrasing(PlatformCase):
+    """Plain tourist phrasing on the site (found in the final team check)."""
+
+    def ask(self, q):
+        r = self.client.post("/api/ask", json={"lang": "ru", "question": q, "node": "aktau", "target": "shetpe"})
+        return r.json()
+
+    def test_kak_poekhat_is_a_route(self):
+        r = self.ask("как поехать на бозжыра")
+        self.assertFalse(r["abstained"])
+        self.assertTrue(any(k.endswith("#route") for k in r["calc"]))
+
+    def test_one_car_without_verb(self):
+        r = self.ask("можно ли на Бозжыру одной машиной?")
+        self.assertFalse(r["abstained"])
+        self.assertIn("kb:mitigation:second_vehicle", r["citations"])
