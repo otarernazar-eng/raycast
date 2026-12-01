@@ -348,14 +348,17 @@ class Assistant:
     def _nearest_service(
         self, qid: str, lang: str, ctx: Dict[str, Any], mentioned: List[str], service: str
     ) -> Dict[str, Any]:
-        node = ctx.get("node") or (mentioned[0] if mentioned else None)
-        if not node:
-            return _abstain(qid, lang, MISSING_TEXT["context"][lang])
         trip = self.trips.get(str(ctx.get("trip_id")), {})
         if service == "fuel":
             candidates = ctx.get("fuel_available") or trip.get("fuel_available") or self.kb.fuel_stations()
         else:
             candidates = self.kb.service_places(service)
+        # "nearest hospital from Tuzbair": the generic word "больница" may also match a hospital's
+        # own name; the starting point is the mentioned place that is NOT itself such a service.
+        origin = [p for p in mentioned if p not in set(candidates or [])] or mentioned
+        node = ctx.get("node") or (origin[0] if origin else None)
+        if not node:
+            return _abstain(qid, lang, MISSING_TEXT["context"][lang])
         if not candidates:
             return _abstain(qid, lang, MISSING_TEXT[service][lang])
         reach = self.graph.search(node)
