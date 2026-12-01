@@ -155,6 +155,13 @@ class TestAssistant(unittest.TestCase):
                         "context": {"node": "tuzbair", "fuel_available": ["zhanaozen", "shetpe"]}})
         self.assertIn("Shetpe", r["answer"])
 
+    def test_nearest_hospital_starts_from_named_place_not_from_a_hospital(self):
+        # "больница" also matches "Больница Бейнеу": the answer must not be "0.0 km from itself".
+        r = self.a.ask({"qid": "m", "lang": "ru", "question": "Где ближайшая больница от Тузбаира?"})
+        self.assertFalse(r["abstained"])
+        self.assertNotIn(" 0.0 км", r["answer"])
+        self.assertEqual(r["calc"][next(iter(r["calc"]))]["from"], "tuzbair")
+
     def test_explicit_lang_beats_detection(self):
         r = self.a.ask({"qid": "l", "lang": "en", "question": "Бекет-Ата rules?"})
         self.assertTrue(r["answer"].startswith("Visiting rules"))
