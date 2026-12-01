@@ -33,3 +33,4 @@ esp32_cam_usb/drone_telemetry.json
 safetrip_app/out/*.zip
 safetrip_app/out/ui.js
 *.onnx_data
+safetrip_app/tools/bin/
