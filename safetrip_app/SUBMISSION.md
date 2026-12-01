@@ -4,18 +4,20 @@
 - **Репозиторий**: https://github.com/otarernazar-eng/raycast
 - **Живое демо** (Render, бесплатный тариф; первая загрузка до минуты): https://safetrip-mangystau.onrender.com — код смены 112: `1120`; хостинг собирается из `render.yaml` + `safetrip_app/space/Dockerfile.render`, без модели Gemma (режим базы знаний), полёт дрона — симуляция
 - **Статус**: ОФИЦИАЛЬНАЯ СДАЧА (корневой слой репозитория оставлен как вспомогательный эталон, см. корневой `SUBMISSION.md`)
-- **Базовый коммит кода и CI-проверки**: `c7eeaf9b569d97f2d1abfc951ca1906089044aa9` (CI Docker `--network none`: `2df9dbb846211b0a6035b914ba1638d83838b5dd`)
+- **Базовый коммит кода и CI-проверки**: `46936fa4d9dc01befa4ba1a4e72071a0f8c0c91e` (CI Docker `--network none`: https://github.com/otarernazar-eng/raycast/actions/runs/46670470606; CI E2E: https://github.com/otarernazar-eng/raycast/actions/runs/46670470641 — оба success)
 - **Дата сборки пакета**: `2026-12-01`
 
 ## Чек-лист перед сдачей
 - [x] `git status` чистый, push выполнен, хэш коммита и ссылка на репозиторий вписаны выше.
 - [x] Офлайн-бандл собран (`out/safetrip_offline_bundle.zip`); размер и SHA-256 приведены ниже.
 - [x] Веса `Gemma-3-270M-IT Q4 ONNX` (`327.59 МБ` в `data/models/gemma-3-270m-q4/`) скачиваются через `python tools/download_slm.py` (или `--build-arg WITH_SLM=1`); без весов (`WITH_SLM=0`) образ собирается и работает полностью офлайн.
-- [x] Проверены `docker build --build-arg WITH_SLM=0 -t safetrip:latest .` и прогон `assess` / `ask` с `--network none` в GitHub Actions CI (https://github.com/otarernazar-eng/raycast/actions/runs/46494842418): `cmp -s` с `out/assess_val.jsonl` и `out/answers_val.jsonl` — `IDENTICAL`.
+- [x] Проверены `docker build --build-arg WITH_SLM=0 -t safetrip:latest .` и прогон `assess` / `ask` с `--network none` в GitHub Actions CI (https://github.com/otarernazar-eng/raycast/actions/runs/46670470606): `cmp -s` с `out/assess_val.jsonl` и `out/answers_val.jsonl` — `IDENTICAL`.
 
 ## Офлайн-пакет (`out/safetrip_offline_bundle.zip`)
-- **Размер архива (с весами Gemma-3-270M Q4 ONNX)**: `344 418 371` байт (`~328.5 МБ`, распакованный пакет `data/` + `static/` включая `Gemma-3-270M Q4 ONNX`: `359 764 218` байт; без весов в git-репозитории отслеживаемые файлы занимают `50 624 516` байт (`~48.3 МБ`), при лимите ТЗ `4 000 000 000` байт)
-- **SHA-256 (`out/safetrip_offline_bundle.zip`)**: `7b7de79fb151098722c5464d92c0f2ba29c5c752228687c15056ff941949cefd`
+- **Размер архива (с весами Gemma-3-270M Q4 ONNX)**: `346 914 729` байт (`~330.8 МиБ`), при лимите ТЗ `4 000 000 000` байт
+- **SHA-256 (`out/safetrip_offline_bundle.zip`)**: `280c6fd74c5fcc91e334081c2deb9dec40395fc9e976d1320add105914f323ab`
+- **Скачать офлайн-пакет**: https://github.com/otarernazar-eng/raycast/releases/download/v1.0-submission/safetrip_offline_bundle.zip (релиз: https://github.com/otarernazar-eng/raycast/releases/tag/v1.0-submission)
+- **Проверка пакета**: собран из коммита `46936fa`, распакован в чистую папку и запущен по README: 144 теста OK, ответы `val` IDENTICAL, локальная Gemma отвечает офлайн (плашка «🧠 Gemma-3-270M · ~3 с · офлайн»).
 
 ## Команды воспроизведения (100% офлайн)
 
@@ -35,7 +37,7 @@ docker run --rm --network none -v "$(pwd)/out:/app/out" safetrip ask --questions
 
 ### 3. Тесты и метрики валидации
 ```bash
-python -m unittest discover -s tests -v   # 141 тест (40 в test_spec.py + 90 в test_platform.py + 11 в test_weather.py): OK (skipped=1 без весов Gemma)
+python -m unittest discover -s tests -v   # 144 теста (43 в test_spec.py + 90 в test_platform.py + 11 в test_weather.py): OK (skipped=1 без весов Gemma)
 python tools/evaluate.py
 ```
 Метрики посчитаны на `val`, который сгенерировала команда для самопроверки; это не скрытый тест жюри.
