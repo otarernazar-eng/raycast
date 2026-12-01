@@ -9,6 +9,9 @@
 
 **Русский** · [English below](#english)
 
+> **Живое демо без установки: https://safetrip-mangystau.onrender.com** · консоль 112: код смены `1120` · 3D: [`/3d/?place=bozzhyra`](https://safetrip-mangystau.onrender.com/3d/?place=bozzhyra)
+> Бесплатный хостинг засыпает без посетителей: первая загрузка может занять до минуты. Демо-вызовы SOS вымышленные и помечены как учебные, полёт дрона на хостинге — симуляция. Помощник на хостинге отвечает по базе знаний без локальной модели Gemma (её нет в 512 МБ памяти); полная версия с моделью — офлайн-пакет ниже.
+
 ## По-русски: руководство для жюри
 
 **Единая офлайн-платформа безопасности туристов в Мангистау.** Турист планирует маршрут и получает оценку рисков, а при беде отправляет SOS, который работает без сети. Спасатель на пульте 112 принимает вызов и запускает дрон: он ищет человека по описанию и записывает находку в ячейку карты. Эта же сетка и та же находка видны в 3D/VR. Это не четыре отдельных демо, а одна цепочка с одним инцидентом внутри.
@@ -102,6 +105,9 @@ python tools/fetch_region.py --only bozzhyra tuzbair sherkala
 **An offline-first safety platform for tourists in Mangystau, Kazakhstan.** A tourist plans a route and gets a risk assessment; in trouble they send an SOS that works without a network. A rescuer at the 112 console takes the call and launches a drone that searches for the person by description and logs the find to a map cell. The same grid and the same find appear in 3D/VR. It is not four separate demos but one chain carrying one incident.
 
 AI Hackathon 2026 (Aktau, Mangystau Hub) · track **SafeTrip Mangystau** · official submission: [`safetrip_app/`](safetrip_app/) · manifest: [`SUBMISSION.md`](SUBMISSION.md)
+
+> **Live demo, nothing to install: https://safetrip-mangystau.onrender.com** · 112 console shift code `1120` · 3D: [`/3d/?place=bozzhyra`](https://safetrip-mangystau.onrender.com/3d/?place=bozzhyra)
+> Free hosting sleeps when idle, so the first load can take up to a minute. Demo SOS calls are fictional and marked as drills; the drone flight on the hosted site is simulated. The hosted assistant answers from the knowledge base without the local Gemma model (it does not fit in 512 MB); the full version with the model is the offline package.
 
 ### One system, four links
 
