@@ -25,8 +25,9 @@ KEYWORDS: Dict[str, List[str]] = {
               "nearest water", "drinking water", "spring", "well"],
     "medical": ["больниц", "медпункт", "скорая", "врач", "аурухана", "жедел жәрдем", "hospital", "clinic", "medical"],
     "route_info": ["маршрут до", "какой маршрут", "как доехать", "как добраться", "сколько км", "безопасно ли", "можно ли доехать",
-                   "қай жолмен", "қалай бару", "неше км", "қауіпсіз бе",
-                   "how to get", "which route", "how many km", "safe to drive", "drive to", "alone"],
+                   "как проехать", "как попасть", "қай жолмен", "қалай бару", "қалай бар", "қалай жет", "неше км", "қауіпсіз бе",
+                   "how to get", "how do we get", "how do i get", "how can i get", "route to", "directions to",
+                   "which route", "how many km", "safe to drive", "drive to", "alone"],
     "hours": ["часы работы", "режим работы", "когда открыт", "во сколько открыт", "жұмыс уақыт", "қашан ашық",
               "opening hours", "working hours", "opening time", "what time does"],
     "phone": ["телефон", "контакт", "номер", "нөмір", "байланыс нөмір", "phone", "contact", "call"],
@@ -36,6 +37,9 @@ KEYWORDS: Dict[str, List[str]] = {
     "description": ["расскаж", "что такое", "что за место", "описани", "туралы", "айтып бер", "не бұл", "деген не",
                     "tell me about", "what is", "describe"],
 }
+SIGNAL_WORDS = ("phone signal", "cell signal", "mobile signal", "signal at", "signal in", "coverage", "mobile network",
+                "есть ли связь", "связь есть", "ловит ли", "сотовая связь", "мобильная связь",
+                "байланыс бар", "байланыс жоқ", "ұялы байланыс")
 INTENT_ORDER = ["sunset", "fuel", "water", "medical", "route_info", "hours", "phone", "price", "rules", "description"]
 KB_FIELD_INTENTS = ("rules", "hours", "phone", "price", "description")
 
@@ -133,6 +137,10 @@ def _classify_all(text: str) -> List[str]:
     if any(oos in low for oos in OUT_OF_SCOPE):
         return []
     hits = [intent for intent in INTENT_ORDER if any(k in low for k in KEYWORDS[intent])]
+    # "phone signal", "есть ли связь", "байланыс бар ма" ask about mobile coverage, not a phone number:
+    # the place description says whether there is coverage.
+    if any(k in low for k in SIGNAL_WORDS):
+        hits = [h for h in hits if h != "phone"] or ["description"]
     # Do not let generic "what is" add "description" when a specific field/action intent already matched
     if "description" in hits and len(hits) > 1:
         explicit_desc = any(k in low for k in ("расскаж", "описани", "туралы", "айтып бер", "tell me about", "describe"))
@@ -249,7 +257,7 @@ class Assistant:
         if intent in ("fuel", "water", "medical"):
             return self._nearest_service(qid, lang, ctx, mentioned, intent)
         if intent == "route_info":
-            return self._route_info(qid, lang, ctx, mentioned)
+            return self._route_info(qid, lang, ctx, mentioned, text)
 
         place = mentioned[0] if mentioned else None
         if place is None and intent in KB_FIELD_INTENTS:
@@ -380,9 +388,13 @@ class Assistant:
                 "edges": [e["id"] for e in reach[sid][2]], "candidates": [{"id": s, "km": round(d, 1)} for d, s in cands]}},
         }
 
-    def _route_info(self, qid: str, lang: str, ctx: Dict[str, Any], mentioned: List[str]) -> Dict[str, Any]:
-        src = ctx.get("node") or (mentioned[0] if len(mentioned) >= 2 else None)
-        dst = ctx.get("target") or (mentioned[-1] if mentioned else None)
+    def _route_info(self, qid: str, lang: str, ctx: Dict[str, Any], mentioned: List[str], text: str = "") -> Dict[str, Any]:
+        # Without a context node, a start point is read from the text only when the question names one
+        # ("из X в Y", "from X to Y", "X-тен Y-ға"). Otherwise extra fuzzy matches ("бекет" ~ "Бокты")
+        # would turn "how do we get to Beket-Ata?" into a made-up route between two places.
+        has_from = bool(re.search(r"(^|\s)(из|от|from|бастап)\s|\w+(дан|ден|тан|тен|нан|нен)(\s|$)", text.lower())) if text else True
+        src = ctx.get("node") or (mentioned[0] if len(mentioned) >= 2 and has_from else None)
+        dst = ctx.get("target") or ((mentioned[1] if has_from and len(mentioned) >= 2 else mentioned[0]) if mentioned else None)
         if not src or not dst or src == dst:
             if dst:
                 fld = self.kb.field(dst, "description", lang)

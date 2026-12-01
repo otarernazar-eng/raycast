@@ -20,7 +20,10 @@ def build_bundle() -> tuple[Path, int, str]:
             if not dp.exists():
                 continue
             for f in sorted(dp.rglob("*")):
-                if f.is_file() and "__pycache__" not in f.parts and "local" not in f.parts and not f.name.endswith(".pyc"):
+                if (f.is_file() and "__pycache__" not in f.parts and "local" not in f.parts and not f.name.endswith(".pyc")
+                        # 3D region data and tunnel binaries are fetched on each machine (third-party imagery
+                        # is not redistributed); the jury bundle is for assess/ask and the web app.
+                        and not ("3d" in f.parts and "places" in f.parts) and "bin" not in f.parts):
                     comp = zipfile.ZIP_STORED if f.suffix.lower() in (".onnx_data", ".jpg") else zipfile.ZIP_DEFLATED
                     zf.write(f, f.relative_to(ROOT).as_posix(), compress_type=comp)
         for fn in INCLUDE_FILES:

@@ -162,6 +162,23 @@ class TestAssistant(unittest.TestCase):
         self.assertNotIn(" 0.0 км", r["answer"])
         self.assertEqual(r["calc"][next(iter(r["calc"]))]["from"], "tuzbair")
 
+    def test_brief_question_route_to_beket_ata_is_partial_not_a_made_up_route(self):
+        # Brief, section 12: "бекет атаға қай жолмен барамыз". "бекет" must not become a start/end at Mount Bokty.
+        r = self.a.ask({"qid": "b", "lang": "kk", "question": "Бекет атаға қай жолмен барамыз?"})
+        self.assertFalse(r["abstained"])
+        self.assertNotIn("Боқты", r["answer"])
+        self.assertIn("kb:place:beket_ata#description", r["citations"])
+
+    def test_route_from_to_in_text(self):
+        r = self.a.ask({"qid": "f", "lang": "en", "question": "route from Zhanaozen to Beket-Ata"})
+        self.assertFalse(r["abstained"])
+        self.assertIn("Zhanaozen → Beket-Ata", r["answer"])
+
+    def test_phone_signal_is_about_coverage_not_a_phone_number(self):
+        r = self.a.ask({"qid": "s", "lang": "en", "question": "is there phone signal at bozjyra"})
+        self.assertFalse(r["abstained"])
+        self.assertEqual(r["citations"], ["kb:place:bozzhyra#description"])
+
     def test_explicit_lang_beats_detection(self):
         r = self.a.ask({"qid": "l", "lang": "en", "question": "Бекет-Ата rules?"})
         self.assertTrue(r["answer"].startswith("Visiting rules"))
