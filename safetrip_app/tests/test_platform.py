@@ -1159,3 +1159,33 @@ class TestT20CloseIncidentFromConsole(PlatformCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+@unittest.skipIf(TestClient is None, "httpx not installed")
+class TestAskContextFromUi(PlatformCase):
+    """The UI always sends «Я здесь» / «Цель» (defaults Aktau / Shetpe); places named in the question win."""
+
+    def ask(self, q, lang="ru", node="aktau", target="shetpe"):
+        r = self.client.post("/api/ask", json={"lang": lang, "question": q, "node": node, "target": target})
+        self.assertEqual(r.status_code, 200)
+        return r.json()
+
+    def test_nearest_service_counts_from_named_place(self):
+        r = self.ask("where is the nearest hospital from Tuzbayir salt flat?", lang="en")
+        calc = next(v for k, v in r["calc"].items() if k.endswith("#nearest_medical"))
+        self.assertEqual(calc["from"], "tuzbair")
+
+    def test_route_to_one_named_place_starts_at_my_location(self):
+        r = self.ask("как доехать до Бозжыры?")
+        calc = next(v for k, v in r["calc"].items() if k.endswith("#route"))
+        self.assertEqual((calc["from"], calc["to"]), ("aktau", "bozzhyra"))
+
+    def test_route_between_two_named_places_ignores_selectors(self):
+        r = self.ask("Ақтаудан Бекет-Атаға қалай баруға болады?", lang="kk", node="zhanaozen")
+        calc = next(v for k, v in r["calc"].items() if k.endswith("#route"))
+        self.assertEqual((calc["from"], calc["to"]), ("aktau", "beket_ata"))
+
+    def test_no_place_in_question_uses_selector(self):
+        r = self.ask("где ближайшая заправка?", node="tuzbair")
+        calc = next(v for k, v in r["calc"].items() if k.endswith("#nearest_fuel"))
+        self.assertEqual(calc["from"], "tuzbair")

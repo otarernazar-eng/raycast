@@ -38,7 +38,7 @@ from safetrip.incidents import (  # noqa: E402
     valid_uid,
 )
 from safetrip.kb import DATA_DIR, KnowledgeBase  # noqa: E402
-from safetrip.qa import Assistant, resolve_source  # noqa: E402
+from safetrip.qa import Assistant, _classify_all, resolve_source  # noqa: E402
 from safetrip.slm import get_local_slm  # noqa: E402
 from safetrip.sos import load_checkin, make_sos  # noqa: E402
 from safetrip.sun import TZ_LOCAL  # noqa: E402
@@ -281,13 +281,31 @@ def api_assess(f: TripForm) -> Dict[str, Any]:
     return res
 
 
+def _ask_context(question: str, node: Optional[str], target: Optional[str]) -> Dict[str, Any]:
+    """The «Я здесь» / «Цель» selectors always hold a value, so places named in the question win over them:
+    «ближайшая больница от Тузбаира» is counted from Tuzbair, not from the selector's Aktau.
+    The selector start is kept only for a route or sunset to ONE named place («как доехать до Бозжыры»)."""
+    ctx: Dict[str, Any] = {"trip_id": "APP"}
+    named = KB.find_places(question)
+    if node:
+        ctx["node"] = node
+    if target:
+        ctx["target"] = target
+    if named:
+        ctx.pop("target", None)
+        intents = _classify_all(question)
+        keeps_start = len(named) == 1 and bool(intents) and intents[0] in ("route_info", "sunset") \
+            and named[0] != ctx.get("node")
+        if not keeps_start:
+            ctx.pop("node", None)
+        elif intents[0] == "sunset":
+            ctx["target"] = named[0]
+    return ctx
+
+
 @app.post("/api/ask")
 def api_ask(f: AskForm) -> Dict[str, Any]:
-    ctx: Dict[str, Any] = {"trip_id": "APP"}
-    if f.node:
-        ctx["node"] = f.node
-    if f.target:
-        ctx["target"] = f.target
+    ctx = _ask_context(f.question, f.node, f.target)
     if f.now:
         ctx["now"] = f.now if "+" in f.now[10:] else f.now + "+05:00"
     res = ASSISTANT.ask({"qid": "app", "lang": f.lang, "question": f.question, "context": ctx}, use_slm=f.use_slm)
