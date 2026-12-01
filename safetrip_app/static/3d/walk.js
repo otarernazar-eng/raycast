@@ -12,7 +12,7 @@ export function initWalk(ctx) {
   const { THREE, S, G, scene, rig, camera, renderer, nav } = ctx;
   // step — шаг самой мелкой решётки (2 м у ног, дальше 4 и 8 м — см. terrainfx.js); snap — привязка центра участка к сетке 8 м
   // rebuild — перестройка, когда отошли на 130 м (зона 2 м — 200 м от центра); в полёте выше 30 м — на 450 м
-  const P = { half: 800, step: 2, snap: 8, rebuild: 130, rebuildHigh: 450, blend: 120, tex: 1024, skirt: 40, maxTp: 300, budget: 5 };
+  const P = { half: 800, step: 2, snap: 8, rebuild: 130, rebuildHigh: 450, blend: 120, tex: 1024, texHi: 2048, skirt: 40, maxTp: 300, budget: 5 };
   const N = Math.round(2 * P.half / P.step) + 1;          // 801 × 801 узлов высоты (вершин меша — ~125k, сетка вложенная)
   const st = { area: null, dem: null, demP: null, patch: null, gen: 0, busy: false, noise: null, want: null };
   const clip = { value: new THREE.Vector4(1, 0, -1, 0) };  // прямоугольник, где грубый рельеф не рисуем (x0, z0, x1, z1); x0 > x1 — выкл.
@@ -67,8 +67,31 @@ export function initWalk(ctx) {
     cx.putImageData(im, 0, 0); cx.globalAlpha = 0.6; cx.imageSmoothingEnabled = true; cx.drawImage(sm, 0, 0, n, n); cx.globalAlpha = 1;
     return (st.noise = cv);
   }
-  function patchTexture(A, bb) { // bb = [w, s, e, n] участка
-    const g = G(), n = P.tex, cv = document.createElement('canvas'); cv.width = cv.height = n; const cx = cv.getContext('2d');
+  // чёткие снимки вблизи (tools/fetch_hires.py → meta.sat_hi, ~0.9 м/пикс.): тайлы, пересекающие участок
+  const hiCache = new Map();
+  const hiImg = (src) => { if (!hiCache.has(src)) { if (hiCache.size > 600) hiCache.delete(hiCache.keys().next().value);
+    hiCache.set(src, new Promise((ok) => { const im = new Image(); im.onload = () => ok(im); im.onerror = () => ok(null); im.src = src; })); } return hiCache.get(src); };
+  const hiOverlaps = (H, bb) => { const b = H?.bbox; return !!b && b[0] < bb[2] && b[2] > bb[0] && b[1] < bb[3] && b[3] > bb[1]; };
+  async function drawHi(A, bb, cx, n) {
+    const H = A.meta?.sat_hi, z = H.zoom, Z = 2 ** z;
+    const tx0 = Math.max(H.x_range[0], Math.floor(ctx.lon2tx(bb[0], z))), tx1 = Math.min(H.x_range[1], Math.floor(ctx.lon2tx(bb[2], z)));
+    const ty0 = Math.max(H.y_range[0], Math.floor(ctx.lat2ty(bb[3], z))), ty1 = Math.min(H.y_range[1], Math.floor(ctx.lat2ty(bb[1], z)));
+    const lonOf = (x) => x / Z * 360 - 180, latOf = (y) => 180 / Math.PI * Math.atan(Math.sinh(Math.PI - 2 * Math.PI * y / Z));
+    const X = (lon) => (lon - bb[0]) / (bb[2] - bb[0]) * n, Y = (lat) => (bb[3] - lat) / (bb[3] - bb[1]) * n;
+    const jobs = [];
+    for (let x = tx0; x <= tx1; x++) for (let y = ty0; y <= ty1; y++)
+      jobs.push(hiImg(`${A.base}/${H.path}/${z}/${x}/${y}.${H.ext || 'jpg'}`).then((im) => ({ im, x, y })));
+    let ok = 0;
+    for (const { im, x, y } of await Promise.all(jobs)) {
+      if (!im) continue; ok++;
+      const x0 = X(lonOf(x)), x1 = X(lonOf(x + 1)), y0 = Y(latOf(y)), y1 = Y(latOf(y + 1));
+      cx.drawImage(im, x0, y0, x1 - x0 + 0.6, y1 - y0 + 0.6);   // +0.6 пикс.: без волосяных щелей между тайлами
+    }
+    return ok;
+  }
+  async function patchTexture(A, bb) { // bb = [w, s, e, n] участка
+    const hi = hiOverlaps(A.meta?.sat_hi, bb);
+    const g = G(), n = hi ? P.texHi : P.tex, cv = document.createElement('canvas'); cv.width = cv.height = n; const cx = cv.getContext('2d');
     const src = A.tex?.image, [w, , e] = g.bbox;
     if (src) { // та же картинка, что у макета (спутник в родном разрешении или гипсометрия + слои), — шва по цвету нет
       const TW = src.width, TH = src.height, ty = (lat) => (ctx.lat2ty(lat, g.z) - g.ty0) / (g.ty1 - g.ty0);
@@ -76,7 +99,8 @@ export function initWalk(ctx) {
       cx.imageSmoothingEnabled = true; cx.imageSmoothingQuality = 'high';
       cx.drawImage(src, sx0, sy0, sx1 - sx0, sy1 - sy0, 0, 0, n, n);
     } else { cx.fillStyle = '#c4aa80'; cx.fillRect(0, 0, n, n); }
-    cx.globalCompositeOperation = 'soft-light'; cx.globalAlpha = 0.55; cx.drawImage(noiseCanvas(), 0, 0); // зерно вблизи
+    const sharp = hi ? await drawHi(A, bb, cx, n) : 0;   // поверх обзорной подложки; где чётких тайлов нет — остаётся она
+    cx.globalCompositeOperation = 'soft-light'; cx.globalAlpha = sharp ? 0.18 : 0.55; cx.drawImage(noiseCanvas(), 0, 0, n, n); // зерно вблизи (на чётком снимке — едва)
     cx.globalCompositeOperation = 'source-over'; cx.globalAlpha = 1;
     // дороги и обрывы заново, чётко (на макете они размыты до пикселя спутника ~7 м)
     const pxPerM = n / (2 * P.half), X = (lon) => (lon - bb[0]) / (bb[2] - bb[0]) * n, Y = (lat) => (bb[3] - lat) / (bb[3] - bb[1]) * n;
@@ -144,7 +168,7 @@ export function initWalk(ctx) {
       if (!out || my !== st.gen || !S.stand || S.area !== A) return;
       const t1 = performance.now();
       const h = out.h, bb = [L(ex0), B(ny0 - 2 * P.half), L(ex0 + 2 * P.half), B(ny0)];
-      const tex = patchTexture(A, bb); await idle(); if (my !== st.gen || !S.stand) { tex.dispose(); return; }
+      const tex = await patchTexture(A, bb); await idle(); if (my !== st.gen || !S.stand) { tex.dispose(); return; }
       const t2 = performance.now();
       // геометрия в локальных координатах world (как toLocal при exag = 1), начало — в центре участка
       const sc = g.scale, geo = new THREE.BufferGeometry();
