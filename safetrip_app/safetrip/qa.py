@@ -25,7 +25,7 @@ KEYWORDS: Dict[str, List[str]] = {
               "nearest water", "drinking water", "spring", "well"],
     "medical": ["больниц", "медпункт", "скорая", "врач", "аурухана", "жедел жәрдем", "hospital", "clinic", "medical"],
     "route_info": ["маршрут до", "какой маршрут", "как доехать", "как добраться", "сколько км", "безопасно ли", "можно ли доехать",
-                   "как проехать", "как попасть", "қай жолмен", "қалай бару", "қалай бар", "қалай жет", "неше км", "қауіпсіз бе",
+                   "как проехать", "как попасть", "как поехать", "как ехать", "поехать на", "поехать в", "дорога до", "дорога на", "қай жолмен", "қалай бару", "қалай бар", "қалай жет", "неше км", "қауіпсіз бе",
                    "how to get", "how do we get", "how do i get", "how can i get", "route to", "directions to",
                    "which route", "how many km", "safe to drive", "drive to", "alone"],
     "hours": ["часы работы", "режим работы", "когда открыт", "во сколько открыт", "во скока открыв", "открываетс",
@@ -260,7 +260,9 @@ class Assistant:
             if mit_hit:
                 return mit_hit
 
-        if not intents and not any(oos in low for oos in OUT_OF_SCOPE):
+        # "можно ли на Бозжыру одной машиной?": the one-car answer below, not a guessed intent
+        solo_q = bool(explicit_places) and any(k in low for k in SOLO_WORDS)
+        if not intents and not solo_q and not any(oos in low for oos in OUT_OF_SCOPE):
             hyb_intent = self.kb.retriever.classify_intent(text)
             if hyb_intent:
                 intents = [hyb_intent]
