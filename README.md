@@ -33,6 +33,27 @@ AI Hackathon 2026 (Актау, Mangystau Hub) · трек **SafeTrip Mangystau**
 
 Честность важнее эффекта: позиция по ячейке подписана «оценка», а не «координата». «Осмотрено» не значит «найдено». Находка по цвету без интернета остаётся кандидатом, и подтверждает её спасатель на месте.
 
+### Посмотреть за 1 минуту, ничего не устанавливая
+
+Всё работает на живом сайте: **https://safetrip-mangystau.onrender.com** (если сайт спал, первая загрузка до минуты).
+
+| Что | Ссылка |
+|---|---|
+| Приложение туриста: маршрут, риски, помощник, SOS, «Погода сейчас» | https://safetrip-mangystau.onrender.com/ |
+| Пульт 112 (код смены `1120`) | https://safetrip-mangystau.onrender.com/?role=rescuer |
+| Пульт на проектор | https://safetrip-mangystau.onrender.com/?display=wall&role=rescuer |
+| 3D-макет Бозжыры | https://safetrip-mangystau.onrender.com/3d/?place=bozzhyra |
+| VR: откройте в браузере Meta Quest 3 и нажмите ENTER VR | https://safetrip-mangystau.onrender.com/3d/?place=bozzhyra |
+
+Сквозной сценарий «SOS → пульт → облёт дрона → находка» прямо на живом сайте (нужен только Python):
+
+```bash
+git clone https://github.com/otarernazar-eng/raycast.git
+python raycast/scripts/demo_story.py --base https://safetrip-mangystau.onrender.com
+```
+
+На сайте полёт дрона — симуляция, а модель Gemma не помещается в бесплатный хостинг. Полная версия с локальным ИИ — офлайн-пакет или запуск ниже.
+
 ### Запуск за 3 минуты
 
 Нужен только Python 3.11+.
@@ -44,7 +65,7 @@ pip install -r requirements.txt
 SAFETRIP_DEMO=1 python main.py            # Windows PowerShell: $env:SAFETRIP_DEMO="1"; python main.py
 ```
 
-Откройте http://127.0.0.1:8000. Вход спасателя в демо-режиме: код смены `1120`. Веса локальной модели (308 МБ, не лежат в git) нужны только для ответов помощника: `python tools/download_slm.py`. Без них всё остальное работает полностью офлайн.
+Откройте http://127.0.0.1:8000. Вход спасателя в демо-режиме: код смены `1120`. Чтобы включить локальную модель Gemma (308 МБ, не лежит в git): `python tools/download_slm.py`. Без неё помощник отвечает по базе знаний, и всё работает офлайн.
 
 ### Прогон для жюри (≈ 1,5 минуты)
 
@@ -126,6 +147,27 @@ AI Hackathon 2026 (Aktau, Mangystau Hub) · track **SafeTrip Mangystau** · offi
 
 Honesty over spectacle: a cell position is labelled an estimate, not a coordinate. "Checked" does not mean "found". An offline colour match stays a candidate until a rescuer confirms it on site.
 
+### See it in 1 minute, nothing to install
+
+Everything runs on the live site: **https://safetrip-mangystau.onrender.com** (if it was asleep, the first load takes up to a minute).
+
+| What | Link |
+|---|---|
+| Tourist app: route, risks, assistant, SOS, "Weather now" | https://safetrip-mangystau.onrender.com/ |
+| 112 console (shift code `1120`) | https://safetrip-mangystau.onrender.com/?role=rescuer |
+| Console for a projector | https://safetrip-mangystau.onrender.com/?display=wall&role=rescuer |
+| 3D model of Bozzhyra | https://safetrip-mangystau.onrender.com/3d/?place=bozzhyra |
+| VR: open in the Meta Quest 3 browser and press ENTER VR | https://safetrip-mangystau.onrender.com/3d/?place=bozzhyra |
+
+End-to-end "SOS → console → drone sweep → find" right on the live site (Python only):
+
+```bash
+git clone https://github.com/otarernazar-eng/raycast.git
+python raycast/scripts/demo_story.py --base https://safetrip-mangystau.onrender.com
+```
+
+On the site the drone flight is simulated and the Gemma model does not fit free hosting. The full version with on-device AI is the offline package or the local run below.
+
 ### Run it in 3 minutes
 
 Python 3.11+ is the only requirement.
@@ -137,7 +179,7 @@ pip install -r requirements.txt
 SAFETRIP_DEMO=1 python main.py            # Windows PowerShell: $env:SAFETRIP_DEMO="1"; python main.py
 ```
 
-Open http://127.0.0.1:8000. Demo rescuer sign-in: shift code `1120`. The local model weights (308 MB, not in git) are only needed for the assistant's answers: `python tools/download_slm.py`. Everything else runs fully offline without them.
+Open http://127.0.0.1:8000. Demo rescuer sign-in: shift code `1120`. To enable the local Gemma model (308 MB, not in git): `python tools/download_slm.py`. Without it the assistant answers from the knowledge base and everything runs offline.
 
 ### Jury walk-through (≈ 1.5 minutes)
 
