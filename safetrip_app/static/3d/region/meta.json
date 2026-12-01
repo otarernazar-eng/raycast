@@ -1,0 +1,48 @@
+{
+  "id": "region",
+  "name_kk": "Маңғыстау",
+  "name_ru": "Мангистау",
+  "name_en": "Mangystau",
+  "bbox": [
+    50.8075,
+    43.0826,
+    54.4268,
+    44.606390000000005
+  ],
+  "dem": {
+    "zoom": 9,
+    "x_range": [
+      328,
+      333
+    ],
+    "y_range": [
+      184,
+      187
+    ],
+    "ok": 24,
+    "total": 24,
+    "path": "dem",
+    "ext": "png"
+  },
+  "sat": {
+    "zoom": 9,
+    "x_range": [
+      328,
+      333
+    ],
+    "y_range": [
+      184,
+      187
+    ],
+    "ok": 24,
+    "total": 24,
+    "path": "sat",
+    "ext": "jpg"
+  },
+  "layers": {
+    "roads": "roads.geojson",
+    "towers": "towers.geojson"
+  },
+  "attribution": "Рельеф: SRTM и GMTED2010 — USGS; ETOPO1 — NOAA; AWS Terrain Tiles (Tilezen Joerd) · Sentinel-2 cloudless 2020 by EOX IT Services GmbH (contains modified Copernicus Sentinel data), CC BY-NC-SA 4.0 · © участники OpenStreetMap, ODbL",
+  "downloaded_at": "2026-12-01T13:54:56+05:00"
+}
