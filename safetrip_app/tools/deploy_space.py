@@ -38,7 +38,7 @@ def copy_tree(src: Path, dst: Path, rel_root: Path = Path(".")) -> None:
 
 def main() -> int:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--repo", required=True, help="логин/имя-space, например otarernazar-eng/safetrip-mangystau")
+    ap.add_argument("--repo", required=True, help="логин/имя-space или просто имя (логин возьмём из токена)")
     ap.add_argument("--private", action="store_true")
     args = ap.parse_args()
     token = os.environ.get("HF_TOKEN", "").strip()
@@ -60,6 +60,8 @@ def main() -> int:
     shutil.rmtree(stage / "safetrip_app" / "space", ignore_errors=True)
 
     api = HfApi(token=token)
+    if "/" not in args.repo:  # ник берём из токена
+        args.repo = api.whoami()["name"] + "/" + args.repo
     api.create_repo(args.repo, repo_type="space", space_sdk="docker", private=args.private, exist_ok=True)
     api.upload_folder(folder_path=str(stage), repo_id=args.repo, repo_type="space",
                       commit_message="Deploy SafeTrip Mangystau")
