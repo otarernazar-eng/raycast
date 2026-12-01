@@ -17,7 +17,7 @@ const I18N = {
     noHard: 'Расчёт не нашёл крутых спусков, обрывов у дороги или сора на дорогах OSM этого района.',
     zoom: '🔍 Приблизить', stand: '👁 Встать здесь', exitStand: '↩ К макету', est: 'Оценка по рельефу ~30 м (SRTM) и дорогам OSM — не замер на месте.',
     loading: 'Загружаю макет…', noTiles: 'Нет данных региона', noTilesHow: 'Один раз, пока есть интернет, скачайте рельеф, спутник и дороги OSM (команда ниже). Выдуманный рельеф не показываем. Подробности: README.md рядом с макетом.', asofNone: 'Данных региона нет: макет без рельефа. Фактическая обстановка может отличаться.', noNode: 'Узел маршрута', road: 'Дорога', coords: 'Координаты', coordSrc: 'Координаты места',
-    vrHint: 'Левый курок — меню перед собой. Правый луч — выбрать, второй раз — встать на место. Левый стик — идти, правый — поворот и подъём. Захват — назад.', lookHint: 'Мышь — осмотреться · W/A/S/D — идти · Q/E — вниз/вверх · Shift — быстрее · Esc — выйти',
+    vrHint: 'Левый курок — меню перед собой. Правый луч — выбрать, второй раз — встать на место. Левый стик — идти, правый — поворот и подъём. Захват — назад.', vrHintTable: 'Макет: правый стик вперёд/назад — приблизить/отдалить, влево/вправо — вращать. Левый стик — двигать карту. Правый луч — выбрать место. Левый курок — меню.', lookHint: 'Мышь — осмотреться · W/A/S/D — идти · Q/E — вниз/вверх · Shift — быстрее · Esc — выйти',
     steepS: 'Уклон {p}%', cliffS: 'Обрыв {d} м', saltS: 'Сор {l} м',
     steepL: 'Крутой участок дороги: уклон до {p}%, перепад {h} м на {l} м', cliffL: 'Дорога у кромки обрыва: {d} м до края',
     saltL: 'Дорога идёт по солончаку {l} м', steepM: 'Пониженная передача, без обгонов и резких манёвров; не проезжать в темноте.',
@@ -32,7 +32,7 @@ const I18N = {
     noHard: 'Есеп бұл аудандағы OSM жолдарынан тік еңіс, жар немесе сор таппады.',
     zoom: '🔍 Жақындату', stand: '👁 Осында тұру', exitStand: '↩ Макетке', est: 'Бедер (~30 м, SRTM) мен OSM жолдары бойынша бағалау — жергілікті өлшем емес.',
     loading: 'Макет жүктелуде…', noTiles: 'Аймақ деректері жоқ', noTilesHow: 'Бір рет, интернет бар кезде, бедер, спутник және OSM жолдарын жүктеңіз (төмендегі команда). Ойдан шығарылған бедерді көрсетпейміз. Толығырақ: макет жанындағы README.md.', asofNone: 'Аймақ деректері жоқ: макет бедерсіз. Нақты жағдай басқаша болуы мүмкін.', noNode: 'Бағыт түйіні', road: 'Жол', coords: 'Координаттар', coordSrc: 'Орын координаттары',
-    vrHint: 'Сол шүріппе — мәзір. Оң сәуле — таңдау, екінші рет — сол жерге тұру. Сол стик — жүру, оң стик — бұрылу және көтерілу. Ұстау — артқа.', lookHint: 'Тышқан — қарау · W/A/S/D — жүру · Q/E — төмен/жоғары · Shift — жылдам · Esc — шығу',
+    vrHint: 'Сол шүріппе — мәзір. Оң сәуле — таңдау, екінші рет — сол жерге тұру. Сол стик — жүру, оң стик — бұрылу және көтерілу. Ұстау — артқа.', vrHintTable: 'Макет: оң стик алға/артқа — жақындату/алыстату, солға/оңға — бұру. Сол стик — картаны жылжыту. Оң сәуле — орын таңдау. Сол шүріппе — мәзір.', lookHint: 'Тышқан — қарау · W/A/S/D — жүру · Q/E — төмен/жоғары · Shift — жылдам · Esc — шығу',
     steepS: 'Еңіс {p}%', cliffS: 'Жар {d} м', saltS: 'Сор {l} м',
     steepL: 'Жолдың тік учаскесі: еңіс {p}%-ға дейін, {l} м-де {h} м айырма', cliffL: 'Жол жар жиегіне жақын: шетіне дейін {d} м',
     saltL: 'Жол сор арқылы {l} м өтеді', steepM: 'Төмен беріліспен, басып озбай, кенет маневрсіз жүріңіз; қараңғыда жүрмеңіз.',
@@ -47,7 +47,7 @@ const I18N = {
     noHard: 'No steep grades, cliff-side roads or salt-flat crossings found on OSM roads in this area.',
     zoom: '🔍 Zoom in', stand: '👁 Stand here', exitStand: '↩ Back to model', est: 'Estimate from ~30 m terrain (SRTM) and OSM roads — not a field measurement.',
     loading: 'Loading model…', noTiles: 'No region data', noTilesHow: 'Once, while online, download terrain, satellite imagery and OSM roads (command below). We do not show invented terrain. Details: README.md next to the model.', asofNone: 'No region data: the model has no terrain. Actual conditions may differ.', noNode: 'Route node', road: 'Road', coords: 'Coordinates', coordSrc: 'Place coordinates',
-    vrHint: 'Left trigger — menu in front of you. Right ray — select, again — stand there. Left stick — walk, right stick — turn and rise. Grip — back.', lookHint: 'Mouse — look · W/A/S/D — walk · Q/E — down/up · Shift — faster · Esc — exit',
+    vrHint: 'Left trigger — menu in front of you. Right ray — select, again — stand there. Left stick — walk, right stick — turn and rise. Grip — back.', vrHintTable: 'Table model: right stick forward/back — zoom in/out, left/right — rotate. Left stick — move the map. Right ray — pick a place. Left trigger — menu.', lookHint: 'Mouse — look · W/A/S/D — walk · Q/E — down/up · Shift — faster · Esc — exit',
     steepS: 'Grade {p}%', cliffS: 'Cliff {d} m', saltS: 'Sor {l} m',
     steepL: 'Steep road section: up to {p}% grade, {h} m elevation change over {l} m', cliffL: 'Road near a cliff edge: {d} m to the edge',
     saltL: 'Road crosses a salt flat for {l} m', steepM: 'Low gear, no overtaking or sharp manoeuvres; do not drive it in the dark.',
@@ -1125,7 +1125,17 @@ function vrInput(dt) {
     const gp = src.gamepad; if (!gp || gp.axes.length < 2) continue;
     const x = gp.axes.length >= 4 ? gp.axes[2] : gp.axes[0], y = gp.axes.length >= 4 ? gp.axes[3] : gp.axes[1];
     const dz = (v) => (Math.abs(v) < 0.15 ? 0 : v);
-    if (src.handedness === 'left') { if (S.stand && (dz(x) || dz(y))) moveStand(-dz(y), dz(x), 0, dt); }
+    if (src.handedness === 'left') {
+      if (S.stand) { if (dz(x) || dz(y)) moveStand(-dz(y), dz(x), 0, dt); }
+      else if (dz(x) || dz(y)) {                                               // макет: левый стик двигает карту
+        const head = new THREE.Vector3(); camera.getWorldPosition(head);
+        const fwd = new THREE.Vector3(); camera.getWorldDirection(fwd); fwd.y = 0;
+        if (fwd.lengthSq() < 1e-6) fwd.set(0, 0, -1); fwd.normalize();
+        const right = new THREE.Vector3(-fwd.z, 0, fwd.x);
+        const sp = 0.9 * dt;                                                   // ~0.9 м/с при полном отклонении
+        world.position.addScaledVector(right, -dz(x) * sp).addScaledVector(fwd, dz(y) * sp);
+      }
+    }
     else if (S.stand) {
       if (dz(y)) { moveStand(0, 0, -dz(y) * dt * 60, dt); }                    // вверх/вниз — «взгляд дрона»
       if (Math.abs(x) > 0.7 && nav.turnReady) {                               // плавный рывок поворота 30°
@@ -1134,7 +1144,15 @@ function vrInput(dt) {
       } else if (Math.abs(x) < 0.3) nav.turnReady = true;
     } else {                                                                   // макет на столе: вращать и масштабировать
       world.rotation.y += dz(x) * dt * 1.2;
-      if (dz(y)) world.scale.setScalar(Math.max(0.4, Math.min(5, world.scale.x * (1 - dz(y) * dt))));
+      if (dz(y)) {                                                             // масштаб вокруг точки перед глазами
+        const s0 = world.scale.x, s1 = Math.max(0.4, Math.min(40, s0 * (1 - dz(y) * dt * 1.5)));
+        const head = new THREE.Vector3(); camera.getWorldPosition(head);
+        const fwd = new THREE.Vector3(); camera.getWorldDirection(fwd); fwd.y = 0;
+        if (fwd.lengthSq() < 1e-6) fwd.set(0, 0, -1); fwd.normalize();
+        const pivot = head.clone().addScaledVector(fwd, 0.6); pivot.y = world.position.y;
+        world.position.sub(pivot).multiplyScalar(s1 / s0).add(pivot);
+        world.scale.setScalar(s1);
+      }
     }
   }
   // подсветка пункта меню под лучом правой руки
@@ -1148,13 +1166,13 @@ renderer.xr.addEventListener('sessionstart', () => {
   document.body.classList.add('xr');   // прячет ссылки-переходы (навигация закрыла бы сессию)
   try { renderer.xr.setFoveation(1); } catch { /* не везде есть */ } ambient.start();
   $('look').style.display = 'none'; if (S.stand) { rig.rotation.y = look.yaw; camera.position.set(0, 0, 0); camera.rotation.set(0, 0, 0); } else tableEnv();
-  setTimeout(() => { placeHud(); vrInfo.set(t('vrHint')); }, 300);
+  setTimeout(() => { placeHud(); vrInfo.set(t(S.stand ? 'vrHint' : 'vrHintTable')); }, 300);
 });
 renderer.xr.addEventListener('sessionend', () => {
   document.body.classList.remove('xr');
   ambient.stop();
   hud.visible = false;
-  if (!S.stand) { world.rotation.set(0, 0, 0); world.scale.setScalar(1); setTimeout(() => { tableEnv(); camera.position.set(0, 1.9, 0.7); controls.target.copy(WORLD_POS); camera.lookAt(WORLD_POS); }, 0); }
+  if (!S.stand) { world.rotation.set(0, 0, 0); world.scale.setScalar(1); world.position.copy(WORLD_POS); setTimeout(() => { tableEnv(); camera.position.set(0, 1.9, 0.7); controls.target.copy(WORLD_POS); camera.lookAt(WORLD_POS); }, 0); }
   else {   // остаёмся там, куда дошли; «взгляд дрона» сбрасываем на землю
     const x = rig.position.x, z = rig.position.z; look.yaw = rig.rotation.y; nav.alt = 0;
     setTimeout(() => { rig.rotation.set(0, 0, 0); rig.position.set(x, 0, z); camera.position.set(0, 1.7, 0); camera.rotation.set(look.pitch, look.yaw, 0, 'YXZ'); moveStand(0, 0, 0, 0); }, 0);
@@ -1164,7 +1182,7 @@ renderer.xr.addEventListener('sessionend', () => {
 // ---------- районы ----------
 function showMsg(html) { $('msg').innerHTML = html; $('msg').style.display = html ? 'block' : 'none'; }
 async function openArea(kind, base, meta, gridMax) {
-  if (S.stand) exitStand(); if (fly.on) stopFly(); S.hl = null; world.rotation.set(0, 0, 0); world.scale.setScalar(1);
+  if (S.stand) exitStand(); if (fly.on) stopFly(); S.hl = null; world.rotation.set(0, 0, 0); world.scale.setScalar(1); world.position.copy(WORLD_POS);
   showMsg(`<p>${t('loading')}</p>`);
   const grid = await loadTerrain(base, meta.dem, meta.bbox, gridMax);
   const sat = await loadSat(base, meta.sat, meta.bbox);
