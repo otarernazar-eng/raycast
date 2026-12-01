@@ -18,6 +18,8 @@
 
 AI Hackathon 2026 (Актау, Mangystau Hub) · трек **SafeTrip Mangystau** · официальная сдача: слой [`safetrip_app/`](safetrip_app/) · манифест: [`SUBMISSION.md`](SUBMISSION.md)
 
+**Локальный ИИ на устройстве, без интернета.** Помощник: квантованная `Gemma-3-270M` (Q4 ONNX, 308 МБ, CPU через onnxruntime, ответ ≈ 1,2 с, замер в [`SUBMISSION.md`](safetrip_app/SUBMISSION.md)) поверх гибридного поиска BM25 + TF-IDF. Дрон: `YOLO11n` ищет человека на кадре прямо на ноутбуке. Километры, минуты и факты считает не модель, а граф дорог и база знаний, и у каждого есть ссылка на источник. Модель лежит в офлайн-пакете; в облачном демо её нет только потому, что бесплатный хостинг даёт 512 МБ памяти.
+
 ### Одна система, четыре звена
 
 | Звено | Что делает | Что получает и отдаёт |
@@ -108,6 +110,8 @@ AI Hackathon 2026 (Aktau, Mangystau Hub) · track **SafeTrip Mangystau** · offi
 
 > **Live demo, nothing to install: https://safetrip-mangystau.onrender.com** · 112 console shift code `1120` · 3D: [`/3d/?place=bozzhyra`](https://safetrip-mangystau.onrender.com/3d/?place=bozzhyra)
 > Free hosting sleeps when idle, so the first load can take up to a minute. Demo SOS calls are fictional and marked as drills; the drone flight on the hosted site is simulated. The hosted assistant answers from the knowledge base without the local Gemma model (it does not fit in 512 MB); the full version with the model is the offline package.
+
+**On-device AI, no internet.** Assistant: quantized `Gemma-3-270M` (Q4 ONNX, 308 MB, CPU via onnxruntime, ≈ 1.2 s per answer, measured in [`SUBMISSION.md`](safetrip_app/SUBMISSION.md)) on top of hybrid BM25 + TF-IDF retrieval. Drone: `YOLO11n` finds a person in the frame right on the laptop. Kilometres, minutes and facts come from the road graph and the knowledge base, not from the model, and each one is cited. The model ships in the offline package; the cloud demo lacks it only because free hosting gives 512 MB of memory.
 
 ### One system, four links
 
