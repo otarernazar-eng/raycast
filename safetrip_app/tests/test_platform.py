@@ -1106,6 +1106,56 @@ class TestT20CloseIncidentFromConsole(PlatformCase):
         self.assertIn("/api/incidents/", html)
         self.assertIn("res_outbox", html)
 
+    def test_design_layers_and_incident_thread(self):
+        html = (self.main.BASE / "web" / "index.html").read_text(encoding="utf-8")
+        for css in ("safetrip.css", "tourist.css", "console.css", "thread.css"):
+            self.assertIn(f"/static/shared/{css}", html)
+            self.assertTrue((self.main.BASE / "static" / "shared" / css).exists(), css)
+        self.assertIn('id="thread"', html)
+        for step in ("prevent", "field", "console", "drone", "find"):
+            self.assertIn(f'data-step="{step}"', html)
+            self.assertEqual(html.count(f'th_{step}:'), 3)   # RU/KK/EN
+        # у туриста тоже есть SESSION: роль определяется по видимой навигации спасателя
+        self.assertIn('$("rescuerNav")', html[html.index("function threadNow"):][:400])
+
+    def test_one_system_console_3d_live_link(self):
+        """Пульт → 3D/VR: та же сетка с сервера, те же отметки пилота и находки; токен не в URL."""
+        html = (self.main.BASE / "web" / "index.html").read_text(encoding="utf-8")
+        js = (self.main.BASE / "static" / "3d" / "safety.js").read_text(encoding="utf-8")
+        self.assertIn('class="link3d live3d"', html)
+        self.assertIn('rel="opener"', html)                       # sessionStorage со сменой копируется в 3D
+        self.assertIn("/api/incidents/${encodeURIComponent(inc)}/cells?radius_m=150&profile=esp32cam", js)
+        self.assertIn("radius_m=150&profile=esp32cam", html)        # тот же радиус и профиль, что на пульте
+        self.assertIn("'/api/drone/state'", js)
+        self.assertIn("X-Shift-Token", js)
+        self.assertNotIn("token=", js)                              # токен никогда не уходит в URL
+        for k in ("liveOn", "liveLost", "liveAuth", "liveSeen", "liveFind"):
+            self.assertEqual(js.count(k + ":"), 3, k)               # RU/KK/EN
+
+    def test_tourist_tracks_own_incident_status(self):
+        html = (self.main.BASE / "web" / "index.html").read_text(encoding="utf-8")
+        self.assertIn("function pollMyIncident", html)
+        self.assertIn('INC_FLOW = ["new", "assigned", "searching", "found", "closed"]', html)
+        for st in ("new", "assigned", "searching", "found", "closed"):
+            self.assertEqual(html.count(f"trk_{st}:"), 3, st)
+        # статус туриста читается открытым GET без токена и без координат
+        r = self.client.post("/api/incidents", json={"uid": "inc_track_t1", "kind": "sos", "lat": 43.4, "lon": 54.0})
+        self.assertIn(r.status_code, (200, 201))
+        j = self.client.get("/api/incidents/inc_track_t1").json()
+        self.assertEqual(j["incident"]["status"], "new")
+        self.assertNotIn("lat", j["incident"])
+
+    def test_closing_incident_stops_its_drone_mission(self):
+        tok = self.client.post("/api/auth/login", json={"role": "rescuer", "name": "t", "code": "1120"}).json().get("token")
+        h = {"X-Shift-Token": tok} if tok else {}
+        uid = "inc_close_t1"
+        self.client.post("/api/incidents", json={"uid": uid, "kind": "sos", "lat": 43.4, "lon": 54.0})
+        m = self.client.post("/api/drone/missions", json={"description": "x", "incident_uid": uid, "target_lat": 43.4, "target_lon": 54.0}, headers=h).json()
+        self.assertTrue(m.get("ok"), m)
+        self.client.patch(f"/api/incidents/{uid}", json={"status": "closed"}, headers=h)
+        st = self.client.get("/api/drone/state", headers=h).json()
+        am = st.get("active_mission") or {}
+        self.assertNotEqual(am.get("status"), "searching")
 
 if __name__ == "__main__":
     unittest.main()

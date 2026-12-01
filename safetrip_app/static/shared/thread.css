@@ -1,0 +1,61 @@
+/* «Нить инцидента»: общий элемент, склеивающий интерфейс туриста и пульт. Только отображение. */
+.thread{list-style:none;margin:0;padding:8px 16px 10px;display:flex;align-items:flex-start;gap:0;background:var(--st-brand,#0B2540);position:relative}
+.thread li{flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center;gap:5px;position:relative;font-size:12px;line-height:1.2;color:var(--st-on-brand,#C9D6E6);text-align:center}
+.thread li i{width:12px;height:12px;border-radius:50%;border:2px solid rgba(201,214,230,.55);background:transparent;position:relative;z-index:1;transition:background-color .25s ease,border-color .25s ease,transform .35s cubic-bezier(.2,.7,.2,1)}
+/* линия между узлами; дорисовывается у пройденных шагов */
+.thread li::before{content:"";position:absolute;top:6px;right:50%;width:100%;height:2px;background:rgba(201,214,230,.28);z-index:0}
+.thread li:first-child::before{display:none}
+.thread li::after{content:"";position:absolute;top:6px;right:50%;width:100%;height:2px;background:#fff;transform:scaleX(0);transform-origin:right center;transition:transform .35s cubic-bezier(.2,.7,.2,1);z-index:0}
+.thread li:first-child::after{display:none}
+.thread li.done::after,.thread li.now::after{transform:scaleX(1)}
+.thread li.done i{background:#fff;border-color:#fff}
+.thread li.now i{background:var(--st-warn,#F2A900);border-color:#fff;transform:scale(1.35)}
+.thread li.now{color:#fff;font-weight:600}
+.thread li.done{color:#fff}
+/* телефон: подпись только у текущего шага, остальные узлы — точки (все подписи есть в aria-label) */
+@media (max-width:640px){.thread li:not(.now) span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}}
+@media (prefers-reduced-motion:reduce){.thread li i,.thread li::after{transition:none}}
+/* десктоп-пульт: шапка в одну строку, нити даём собственную ширину, подписи не налезают */
+@media (min-width:900px){
+  .shell:has(#rescuerNav:not(.hidden)) .thread{flex:0 1 520px;margin:0 auto;padding:0;align-self:center;min-width:420px}
+  .shell:has(#rescuerNav:not(.hidden)) .thread li span{white-space:nowrap}
+  .shell:has(#rescuerNav:not(.hidden)) .thread li:not(.now) span{position:static;width:auto;height:auto;clip:auto}
+}
+
+/* PLATFORM:track — путь вызова туриста (тот же язык, что «нить инцидента» и статусы пульта) */
+.inctrack { margin: 12px 0 4px; padding: 14px 14px 10px; border-radius: 12px; background: #F3F6FA; border: 1px solid #D5DEE8; }
+.inctrack .ittitle { display: block; font-size: 14px; font-weight: 700; color: var(--st-ink); margin-bottom: 12px; }
+.inctrack ol { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(5, 1fr); position: relative; }
+.inctrack ol::before, .inctrack ol::after { content: ""; position: absolute; top: 7px; left: 10%; height: 2px; border-radius: 2px; }
+.inctrack ol::before { right: 10%; background: #CBD3DC; }
+.inctrack ol::after { width: calc(80% * var(--i, 0) / 4); background: var(--st-ok); transition: width .6s cubic-bezier(.2, .8, .2, 1); }
+.inctrack li { position: relative; z-index: 1; display: flex; flex-direction: column; align-items: center; gap: 6px; text-align: center; font-size: 12px; line-height: 1.25; color: var(--st-ink-2); }
+.inctrack li i { width: 16px; height: 16px; border-radius: 50%; background: #fff; border: 2px solid #CBD3DC; box-sizing: border-box; }
+.inctrack li.done i { background: var(--st-ok); border-color: var(--st-ok); }
+.inctrack li.now { color: var(--st-ink); font-weight: 700; }
+.inctrack li.now i { background: #fff; border: 5px solid var(--st-primary); }
+.inctrack[data-now="found"] li.now i { border-color: var(--st-found); }
+.inctrack[data-now="closed"] li.now i { border-color: var(--st-ok); }
+.inctrack .itnote { margin: 10px 0 0; font-size: 12px; color: var(--st-ink-2); }
+.inctrack.bump li.now i { animation: trkBump .7s cubic-bezier(.2, .8, .2, 1); }
+@keyframes trkBump { 0% { transform: scale(.6); } 60% { transform: scale(1.25); } 100% { transform: scale(1); } }
+@media (prefers-reduced-motion: reduce) { .inctrack ol::after { transition: none; } .inctrack.bump li.now i { animation: none; } }
+
+/* PLATFORM:sysmap — на ноутбуке/проекторе слева от «телефона»: одна система из четырёх звеньев, текущее звено подсвечено */
+.sysmap { list-style: none; margin: 32px 0 0; padding: 0; position: relative; }
+.sysmap::before { content: ""; position: absolute; left: 7px; top: 10px; bottom: 26px; width: 2px; background: linear-gradient(#5CE1E6, rgba(92, 225, 230, .15)); border-radius: 2px; }
+.sysmap li { position: relative; padding: 0 0 18px 30px; }
+.sysmap li i { position: absolute; left: 0; top: 3px; width: 16px; height: 16px; border-radius: 50%; background: #0B2540; border: 2px solid #5C7A99; box-sizing: border-box; transition: border-color .3s ease, background-color .3s ease, box-shadow .3s ease; }
+.sysmap li strong { display: block; font-size: 15px; font-weight: 600; color: #F4EFE6; transition: color .3s ease; }
+.sysmap li small { display: block; margin-top: 2px; font-size: 13px; line-height: 1.4; color: #9FB3C8; }
+.sysmap[data-now="phone"] [data-node="phone"] i, .sysmap[data-now="console"] [data-node="console"] i,
+.sysmap[data-now="drone"] [data-node="drone"] i, .sysmap[data-now="vr"] [data-node="vr"] i { border-color: #5CE1E6; background: #5CE1E6; box-shadow: 0 0 0 5px rgba(92, 225, 230, .18); }
+@media (prefers-reduced-motion: reduce) { .sysmap li i, .sysmap li strong { transition: none; } }
+/* узкий экран и длинные казахские слова: подписи шагов не помещаются в 1/5 ширины — показываем только текущий шаг крупно под шкалой */
+.inctrack li span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.inctrack .itnow { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin: 12px 0 0; }
+.inctrack .itnow b { font-size: 16px; font-weight: 700; color: var(--st-ink); }
+.inctrack[data-now="found"] .itnow b { color: var(--st-found); }
+.inctrack[data-now="closed"] .itnow b { color: var(--st-ok-ink); }
+.inctrack .itnow span { font-size: 12px; color: var(--st-ink-2); font-variant-numeric: tabular-nums; }
+.inctrack .itnote { margin-top: 4px; }

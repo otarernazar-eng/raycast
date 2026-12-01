@@ -8,6 +8,9 @@
 <link rel="preload" href="/static/shared/fonts/golos-text-cyrillic-500-normal.woff2" as="font" type="font/woff2" crossorigin />
 <link rel="preload" href="/static/shared/fonts/golos-text-cyrillic-600-normal.woff2" as="font" type="font/woff2" crossorigin />
 <link rel="stylesheet" href="/static/shared/safetrip.css" />
+<link rel="stylesheet" href="/static/shared/tourist.css" />
+<link rel="stylesheet" href="/static/shared/console.css" />
+<link rel="stylesheet" href="/static/shared/thread.css" />
 <title>SafeTrip Mangystau</title>
 <link rel="stylesheet" href="/static/leaflet/leaflet.css" />
 <script src="/static/leaflet/leaflet.js"></script>
@@ -600,6 +603,10 @@
   <symbol id="i-danger" viewBox="0 0 24 24"><path d="M12 3 2 20h20z"/><path d="M12 10v4m0 3v.01"/></symbol>
   <symbol id="i-caution" viewBox="0 0 24 24"><path d="M12 2 22 12 12 22 2 12z"/><path d="M12 8v5m0 3.2v.01"/></symbol>
   <symbol id="i-ok" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m8 12.5 3 3 5-6"/></symbol>
+  <symbol id="i-people" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"/><path d="M3.5 19c.6-3.3 2.8-5 5.5-5s4.9 1.7 5.5 5"/><circle cx="16.5" cy="9" r="2.6"/><path d="M15.5 14.2c2.6-.3 4.6 1.2 5 4.8"/></symbol>
+  <symbol id="i-car" viewBox="0 0 24 24"><path d="M4 16v-4l2-5h12l2 5v4z"/><path d="M4 12h16"/><circle cx="7.5" cy="16.5" r="1.8"/><circle cx="16.5" cy="16.5" r="1.8"/></symbol>
+  <symbol id="i-find" viewBox="0 0 24 24"><path d="M12 3 21 12 12 21 3 12z"/><circle cx="12" cy="12" r="2.5"/></symbol>
+  <symbol id="i-water" viewBox="0 0 24 24"><path d="M12 3c3.5 4.5 6 7.8 6 11a6 6 0 0 1-12 0c0-3.2 2.5-6.5 6-11z"/></symbol>
 </defs></svg>
 <div class="shell">
   <!-- PLATFORM:design — единая шапка: знак · онлайн/офлайн (со словом) · язык; 2-я строка: роль · № инцидента · кнопки -->
@@ -617,6 +624,13 @@
       <button class="rswitch" id="quickSwitchBtn" style="background:#FFFFFF;color:var(--navy)"></button>
       <button class="rout" id="logoutBtn" data-t="logout">Выйти</button>
     </div>
+    <ol class="thread" id="thread" data-now="prevent" aria-label="Путь инцидента">
+      <li data-step="prevent"><i aria-hidden="true"></i><span data-t="th_prevent">Профилактика</span></li>
+      <li data-step="field"><i aria-hidden="true"></i><span data-t="th_field">В поле</span></li>
+      <li data-step="console"><i aria-hidden="true"></i><span data-t="th_console">Пульт 112</span></li>
+      <li data-step="drone"><i aria-hidden="true"></i><span data-t="th_drone">Дрон</span></li>
+      <li data-step="find"><i aria-hidden="true"></i><span data-t="th_find">Находка</span></li>
+    </ol>
   </header>
 
   <div class="mainarea">
@@ -673,7 +687,7 @@
 
     <!-- SOS + GEOLOCATION DISPATCH -->
     <section class="screen" id="s-sos">
-      <div class="banner"><h2>SOS и Геолокация</h2><p data-t="sosinfo">Отправьте точную геолокацию в 112/близким через SMS, мессенджеры или локальную базу.</p></div>
+      <div class="banner"><h2 data-t="sos_h">SOS и геолокация</h2><p data-t="sosinfo">Отправьте точную геолокацию в 112/близким через SMS, мессенджеры или локальную базу.</p></div>
       <div class="relay" id="relay"></div>
       <div class="pad">
         <div id="sosMap"></div>
@@ -792,7 +806,13 @@
   </nav>
 
   <!-- DUAL LOGIN OVERLAY -->
-  <div class="deskbrand" aria-hidden="true"><b>SafeTrip<br>Mangystau</b><span>Офлайн-штурман туриста: риски маршрута, SOS с геолокацией и поиск человека дроном для 112 / ДЧС.</span><em>AI Hackathon 2026 · Актау</em></div>
+  <div class="deskbrand" aria-hidden="true"><b>SafeTrip<br>Mangystau</b><span>Офлайн-штурман туриста: риски маршрута, SOS с геолокацией и поиск человека дроном для 112 / ДЧС.</span><em>AI Hackathon 2026 · Актау</em>
+    <ol class="sysmap" id="sysmap" aria-hidden="true">
+      <li data-node="phone"><i></i><strong data-t="sys_phone">Телефон туриста</strong><small data-t="sys_phone_s">маршрут, риски, SOS офлайн</small></li>
+      <li data-node="console"><i></i><strong data-t="sys_console">Пульт 112</strong><small data-t="sys_console_s">инцидент, план из 44 ячеек</small></li>
+      <li data-node="drone"><i></i><strong data-t="sys_drone">Дрон ESP32-CAM</strong><small data-t="sys_drone_s">ищет по описанию, пишет находку в ячейку</small></li>
+      <li data-node="vr"><i></i><strong data-t="sys_vr">3D / VR</strong><small data-t="sys_vr_s">те же ячейки и находка на рельефе</small></li>
+    </ol></div>
   <div class="authgate on" id="authGate">
     <div class="authhero" style="padding:16px 18px">
       <div style="font-size:13px;font-weight:800;letter-spacing:.02em;opacity:.9;margin-bottom:8px"><svg class="st-ic" aria-hidden="true"><use href="#i-logo"/></svg> SafeTrip Mangystau</div>
@@ -979,7 +999,7 @@ const P_L10N = {
     n_rsos: "Инциденты", kpi_new: "Активных инцидентов", kpi_found: "Находки", soslist_h: "Инциденты: SOS туристов",
     sosmaptag: "Инциденты · 112", no_sos: "Активных инцидентов нет.", dronemaptag: "Зона поиска · дрон + ИИ",
     drone_matches_h: "Находки дрона (кандидаты)", no_matches: "Находок с камеры дрона пока нет.",
-    st_new: "НОВЫЙ", st_searching: "ИЩЕТ ДРОН", st_resolved: "СПАСЁН",
+    st_new: "НОВЫЙ", st_assigned: "ЭКИПАЖ НАЗНАЧЕН", st_searching: "ИЩЕТ ДРОН", st_found: "НАЙДЕН — ПРОВЕРИТЬ", st_resolved: "СПАСЁН",
     bad_code: "Неверный код смены.", rate_limited: "Слишком много попыток. Подождите минуту.", demo_hint: "Демо-режим: код смены подставлен автоматически.",
     auth_needed: "Сессия смены истекла или не начата. Введите код смены.",
     sos_sending: "Отправляем на сервер…", sos_sent: "Отправлено ✓",
@@ -996,8 +1016,8 @@ const P_L10N = {
     geo_fail_insecure: "Браузер не даёт GPS на http:// по адресу в сети (нужен https или localhost).",
     geo_fail_denied: "Доступ к геолокации запрещён.", geo_fail_none: "Положение не определено: введите координаты вручную или тапните по карте.",
     sos_last: "Последний SOS", sos_last_status: "статус",
-    inc_st_new: "новый", inc_st_assigned: "назначен", inc_st_searching: "идёт поиск", inc_st_found: "найден", inc_st_closed: "закрыт",
-    plan_btn: "План поиска", zone3d: "Показать зону в 3D", view3d: "Показать в 3D / VR", plan_title: "План поиска",
+    sys_phone: "Телефон туриста", sys_phone_s: "маршрут, риски, SOS офлайн", sys_console: "Пульт 112", sys_console_s: "инцидент, план из 44 ячеек", sys_drone: "Дрон ESP32-CAM", sys_drone_s: "ищет по описанию, пишет находку в ячейку", sys_vr: "3D / VR", sys_vr_s: "те же ячейки и находка на рельефе", sos_h: "SOS и геолокация", track_title: "Ваш вызов на пульте 112", track_wait: "Ждём ответ пульта…", track_off: "Нет сети — показан последний известный статус", track_upd: (s) => s < 5 ? "Обновлено только что" : `Обновлено ${s} с назад`, trk_new: "Принят", trk_assigned: "Экипаж назначен", trk_searching: "Дрон ищет", trk_found: "Найден", trk_closed: "Закрыт", liters: "л", inc_st_new: "новый", inc_st_assigned: "назначен", inc_st_searching: "идёт поиск", inc_st_found: "найден", inc_st_closed: "закрыт",
+    plan_btn: "План поиска", zone3d: "Показать зону в 3D", live3d: "Облёт в 3D / VR — те же ячейки, онлайн", view3d: "Показать в 3D / VR", plan_title: "План поиска",
     plan_loading: "Строим план…", plan_err: "План недоступен", plan_close: "Закрыть план",
     plan_sum: (o) => `Что успеем: ${o.n} ${ruPl(o.n, "батарея покрывает", "батареи покрывают", "батарей покрывают")} радиус ${o.r} м (${o.cells} ${ruPl(+o.cells || 0, "ячейка", "ячейки", "ячеек")}, по ${o.perb} на батарею). Одна батарея ≈ радиус ${o.r1} м. Всё, что дальше ${o.r} м, не покрывается.`,
     plan_cov: (k, m, p) => `Покрыто: ${k} из ${m} ячеек (${p}%)`,
@@ -1006,7 +1026,7 @@ const P_L10N = {
     cs_pending: "ожидает", cs_flying: "летит", cs_done: "готово", cs_skipped: "пропущено",
     act_fly: "Лечу", act_done: "Готово", act_skip: "Пропустить",
     plan_no_mission: "Кнопки ячеек работают после запуска дрона для этого инцидента.",
-    est_zone: "Зона вероятного нахождения (оценка) — это не зона охвата дрона", cell_failed: "Не удалось записать отметку ячейки",
+    est_zone: "Зона вероятного нахождения (оценка) — это не зона охвата дрона", needs_net: "Telegram и WhatsApp работают только при интернете. SMS и звонок 112 — без него.", th_prevent: "Профилактика", th_field: "В поле", th_console: "Пульт 112", th_drone: "Дрон", th_find: "Находка", th_label: "Путь инцидента", dpos_unknown: "Положение дрона неизвестно: на борту нет GPS, ориентир — отметки ячеек пилотом", cell_failed: "Не удалось записать отметку ячейки",
     drone_no_gps: "Положение дрона неизвестно (нет бортового GPS)",
     find_in_cell: (c, r, age) => `Находка в ячейке ${c} · центр ±${r} м${age ? ` · отметка ${age} назад` : ""}`,
     find_unknown: "Положение неизвестно: показан центр сектора (оценка)",
@@ -1026,7 +1046,7 @@ const P_L10N = {
     n_rsos: "Оқиғалар", kpi_new: "Белсенді оқиғалар", kpi_found: "Табылғандар", soslist_h: "Оқиғалар: туристердің SOS",
     sosmaptag: "Оқиғалар · 112", no_sos: "Белсенді оқиғалар жоқ.", dronemaptag: "Іздеу аймағы · дрон + ИИ",
     drone_matches_h: "Дрон табқандар (кандидаттар)", no_matches: "Дрон камерасынан табылғандар әлі жоқ.",   // ?проверить носителем
-    st_new: "ЖАҢА", st_searching: "ДРОН ІЗДЕУДЕ", st_resolved: "ҚҰТҚАРЫЛДЫ",
+    st_new: "ЖАҢА", st_assigned: "ЭКИПАЖ ТАҒАЙЫНДАЛДЫ", st_searching: "ДРОН ІЗДЕУДЕ", st_found: "ТАБЫЛДЫ — ТЕКСЕРУ", st_resolved: "ҚҰТҚАРЫЛДЫ",
     bad_code: "Ауысым коды қате.", rate_limited: "Әрекет тым көп. Бір минут күтіңіз.", demo_hint: "Демо-режим: ауысым коды автоматты түрде енгізілді.",
     auth_needed: "Ауысым сессиясы аяқталды немесе басталмады. Ауысым кодын енгізіңіз.",
     sos_sending: "Серверге жіберілуде…", sos_sent: "Жіберілді ✓",
@@ -1043,8 +1063,8 @@ const P_L10N = {
     geo_fail_insecure: "Желідегі http:// мекенжайында браузер GPS бермейді (https немесе localhost қажет).",
     geo_fail_denied: "Геолокацияға рұқсат жоқ.", geo_fail_none: "Орын анықталмады: координаттарды қолмен енгізіңіз немесе картаны түртіңіз.",
     sos_last: "Соңғы SOS", sos_last_status: "күйі",
-    inc_st_new: "жаңа", inc_st_assigned: "тағайындалды", inc_st_searching: "іздеу жүріп жатыр", inc_st_found: "табылды", inc_st_closed: "жабылды",
-    plan_btn: "Іздеу жоспары", zone3d: "Аймақты 3D-да көрсету", view3d: "3D / VR-да көрсету", plan_title: "Іздеу жоспары",
+    sys_phone: "Туристің телефоны", sys_phone_s: "маршрут, тәуекел, офлайн SOS", sys_console: "112 пульті", sys_console_s: "оқиға, 44 ұяшық жоспары", sys_drone: "ESP32-CAM дроны", sys_drone_s: "сипаттама бойынша іздейді, табылғанды ұяшыққа жазады", sys_vr: "3D / VR", sys_vr_s: "сол ұяшықтар мен табылған нысан бедерде", sos_h: "SOS және геолокация", track_title: "Сіздің шақыруыңыз 112 пультінде", track_wait: "Пульттің жауабын күтеміз…", track_off: "Желі жоқ — соңғы белгілі мәртебе көрсетілген", track_upd: (s) => s < 5 ? "Жаңа ғана жаңартылды" : `${s} с бұрын жаңартылды`, trk_new: "Қабылданды", trk_assigned: "Экипаж тағайындалды", trk_searching: "Дрон іздеуде", trk_found: "Табылды", trk_closed: "Жабылды", liters: "л", inc_st_new: "жаңа", inc_st_assigned: "тағайындалды", inc_st_searching: "іздеу жүріп жатыр", inc_st_found: "табылды", inc_st_closed: "жабылды",
+    plan_btn: "Іздеу жоспары", zone3d: "Аймақты 3D-да көрсету", live3d: "3D / VR-дағы ұшу — сол ұяшықтар, онлайн", view3d: "3D / VR-да көрсету", plan_title: "Іздеу жоспары",
     plan_loading: "Жоспар құрылуда…", plan_err: "Жоспар қолжетімсіз", plan_close: "Жоспарды жабу",
     plan_sum: (o) => `Үлгеретініміз: ${o.n} батарея ${o.r} м радиусты жабады (${o.cells} ұяшық, әр батареяға ${o.perb}). Бір батарея ≈ ${o.r1} м радиус. ${o.r} м-ден әрі — жабылмайды.`,
     plan_cov: (k, m, p) => `Жабылды: ${m} ұяшықтың ${k}-і (${p}%)`,
@@ -1053,7 +1073,7 @@ const P_L10N = {
     cs_pending: "күтуде", cs_flying: "ұшуда", cs_done: "дайын", cs_skipped: "өткізілді",
     act_fly: "Ұшамын", act_done: "Дайын", act_skip: "Өткізу",
     plan_no_mission: "Ұяшық батырмалары осы оқиға үшін дрон іске қосылғаннан кейін жұмыс істейді.",
-    est_zone: "Табылуы ықтимал аймақ (бағалау) — дронның қамту аймағы емес", cell_failed: "Ұяшық белгісін жазу мүмкін болмады",
+    est_zone: "Табылуы ықтимал аймақ (бағалау) — дронның қамту аймағы емес", needs_net: "Telegram және WhatsApp тек интернетпен жұмыс істейді. 112-ге SMS және қоңырау — интернетсіз.", th_prevent: "Алдын алу", th_field: "Жолда", th_console: "112 пульті", th_drone: "Дрон", th_find: "Табылған", th_label: "Оқиға жолы", dpos_unknown: "Дронның орны белгісіз: бортта GPS жоқ, бағдар — ұшқыштың ұяшық белгілері", cell_failed: "Ұяшық белгісін жазу мүмкін болмады",
     drone_no_gps: "Дронның орны белгісіз (борттық GPS жоқ)",
     find_in_cell: (c, r, age) => `${c} ұяшығындағы табылған нысан · орталық ±${r} м${age ? ` · белгі ${age} бұрын` : ""}`,
     find_unknown: "Орны белгісіз: сектор орталығы көрсетілген (бағалау)",
@@ -1072,7 +1092,7 @@ const P_L10N = {
     n_rsos: "Incidents", kpi_new: "Active incidents", kpi_found: "Findings", soslist_h: "Incidents: tourist SOS",
     sosmaptag: "Incidents · 112", no_sos: "No active incidents.", dronemaptag: "Search area · drone + AI",
     drone_matches_h: "Drone findings (candidates)", no_matches: "No drone camera findings yet.",
-    st_new: "NEW", st_searching: "DRONE SEARCH", st_resolved: "RESCUED",
+    st_new: "NEW", st_assigned: "CREW ASSIGNED", st_searching: "DRONE SEARCH", st_found: "FOUND — VERIFY", st_resolved: "RESCUED",
     bad_code: "Wrong shift code.", rate_limited: "Too many attempts. Wait a minute.", demo_hint: "Demo mode: shift code filled in automatically.",
     auth_needed: "The shift session expired or has not started. Enter the shift code.",
     sos_sending: "Sending to the server…", sos_sent: "Sent ✓",
@@ -1089,8 +1109,8 @@ const P_L10N = {
     geo_fail_insecure: "The browser does not give GPS on a network http:// address (needs https or localhost).",
     geo_fail_denied: "Location access was denied.", geo_fail_none: "Position unknown: type coordinates or tap the map.",
     sos_last: "Last SOS", sos_last_status: "status",
-    inc_st_new: "new", inc_st_assigned: "assigned", inc_st_searching: "searching", inc_st_found: "found", inc_st_closed: "closed",
-    plan_btn: "Search plan", zone3d: "Show the area in 3D", view3d: "Show in 3D / VR", plan_title: "Search plan",
+    sys_phone: "Tourist phone", sys_phone_s: "route, risks, offline SOS", sys_console: "112 console", sys_console_s: "incident, 44-cell plan", sys_drone: "ESP32-CAM drone", sys_drone_s: "searches by description, logs the find to a cell", sys_vr: "3D / VR", sys_vr_s: "same cells and find on the terrain", sos_h: "SOS and location", track_title: "Your call at the 112 console", track_wait: "Waiting for the console…", track_off: "No network — showing the last known status", track_upd: (s) => s < 5 ? "Updated just now" : `Updated ${s} s ago`, trk_new: "Received", trk_assigned: "Crew assigned", trk_searching: "Drone searching", trk_found: "Found", trk_closed: "Closed", liters: "L", inc_st_new: "new", inc_st_assigned: "assigned", inc_st_searching: "searching", inc_st_found: "found", inc_st_closed: "closed",
+    plan_btn: "Search plan", zone3d: "Show the area in 3D", live3d: "Sweep in 3D / VR — same cells, live", view3d: "Show in 3D / VR", plan_title: "Search plan",
     plan_loading: "Building the plan…", plan_err: "Plan unavailable", plan_close: "Close plan",
     plan_sum: (o) => `What we can do: ${o.n} ${o.n === 1 ? "battery covers" : "batteries cover"} a radius of ${o.r} m (${o.cells} cells, ${o.perb} per battery). One battery ≈ radius ${o.r1} m. Everything beyond ${o.r} m is not covered.`,
     plan_cov: (k, m, p) => `Covered: ${k} of ${m} cells (${p}%)`,
@@ -1099,7 +1119,7 @@ const P_L10N = {
     cs_pending: "pending", cs_flying: "flying", cs_done: "done", cs_skipped: "skipped",
     act_fly: "Flying", act_done: "Done", act_skip: "Skip",
     plan_no_mission: "Cell buttons work after the drone is dispatched for this incident.",
-    est_zone: "Probable location zone (estimate) — not the drone coverage area", cell_failed: "Could not save the cell mark",
+    est_zone: "Probable location zone (estimate) — not the drone coverage area", needs_net: "Telegram and WhatsApp need internet. SMS and calling 112 work without it.", th_prevent: "Prevention", th_field: "In the field", th_console: "Console 112", th_drone: "Drone", th_find: "Found", th_label: "Incident path", dpos_unknown: "Drone position unknown: no onboard GPS, use the pilot's cell marks", cell_failed: "Could not save the cell mark",
     drone_no_gps: "Drone position unknown (no onboard GPS)",
     find_in_cell: (c, r, age) => `Finding in cell ${c} · centre ±${r} m${age ? ` · marked ${age} ago` : ""}`,
     find_unknown: "Position unknown: sector centre shown (estimate)",
@@ -1241,11 +1261,39 @@ function markSosPending() {
 function sosStateHtml(it) {
   const rt = SOS_RT[it.uid] || {};
   const n = it.dispatch_id != null ? it.dispatch_id : it.uid.slice(-4);
-  if (it.state === "sent") return `<div class="sosstate sent">${ic("ok")}<div><b>${T("sos_sent")} · ${T("incident_no")} ${esc(n)}</b>${it.neon_saved === false ? "" : ""}<small>${T("sos_sent_sub")}</small></div></div>`;
+  if (it.state === "sent") return `<div class="sosstate sent">${ic("ok")}<div><b>${T("sos_sent")} · ${T("incident_no")} ${esc(n)}</b>${it.neon_saved === false ? "" : ""}<small>${T("sos_sent_sub")}</small></div></div>` + incTrackHtml(it.uid);
   if (rt.phase === "sending") return `<div class="sosstate sending">${ic("clock")}<div><b>${T("sos_sending")}</b></div></div>`;
   if (it.state === "error") return `<div class="sosstate error">${ic("danger")}<div><b>${T("sos_err")} (${esc(it.err || "")})</b><small>${T("sos_queued_sub")}</small><button class="ghost solid" data-obx-retry="${esc(it.uid)}" style="margin-top:8px">${T("sos_retry")}</button></div></div>`;
   return `<div class="sosstate queued">${ic("caution")}<div><b>${T("sos_queued")}</b><small>${T("sos_queued_sub")}</small>${it.tries ? `<small>${it.tries}× · ${new Date(it.last_try || Date.now()).toTimeString().slice(0, 5)}</small>` : ""}</div></div>`;
 }
+/* PLATFORM:track — турист видит путь СВОЕГО вызова на пульте 112: принят → экипаж → дрон ищет → найден → закрыт.
+   GET /api/incidents/{uid} открыт и отдаёт только статус (без координат). Каждые 10 с, пока вкладка видна. */
+const INC_FLOW = ["new", "assigned", "searching", "found", "closed"], INC_LIVE = {};
+function incTrackHtml(uid) {
+  const L = INC_LIVE[uid]; if (!L || !L.status) return `<div class="inctrack" id="incTrack" data-uid="${esc(uid)}"><p class="itnote">${T("track_wait")}</p></div>`;
+  const ni = INC_FLOW.indexOf(L.status), age = Math.max(0, Math.round((Date.now() - L.at) / 1000));
+  const steps = INC_FLOW.map((st, i) => `<li class="${i < ni ? "done" : i === ni ? "now" : ""}"${i === ni ? ' aria-current="step"' : ""}><i aria-hidden="true"></i><span>${T("trk_" + st)}</span></li>`).join("");
+  const note = L.offline ? `${ic("caution")} ${T("track_off")}` : T("track_upd")(age);
+  return `<div class="inctrack" id="incTrack" data-uid="${esc(uid)}" data-now="${esc(L.status)}"><b class="ittitle">${T("track_title")}</b><ol style="--i:${ni}">${steps}</ol>`
+    + `<p class="itnow"><b>${T("trk_" + L.status)}</b><span>${ni + 1} / ${INC_FLOW.length}</span></p><p class="itnote">${note}</p></div>`;
+}
+async function pollMyIncident() {
+  const uid = CUR_SOS_UID; if (!uid || document.hidden) return;
+  const ls = lastSos(); if (!ls || ls.uid !== uid || ls.pending) return;
+  const prev = INC_LIVE[uid] || {};
+  try {
+    const r = await fetch(`/api/incidents/${encodeURIComponent(uid)}`, { cache: "no-store" });
+    if (!r.ok) throw new Error("HTTP " + r.status);
+    const j = await r.json(); const st = j.incident && j.incident.status;
+    if (INC_FLOW.includes(st)) INC_LIVE[uid] = { status: st, at: Date.now(), offline: false, changed: prev.status && prev.status !== st };
+  } catch { if (prev.status) INC_LIVE[uid] = Object.assign({}, prev, { offline: true }); }
+  const el = $("incTrack"); if (!el || el.dataset.uid !== uid) return;
+  const was = el.dataset.now; el.outerHTML = incTrackHtml(uid);
+  const now = $("incTrack"); if (now && was && now.dataset.now && was !== now.dataset.now) now.classList.add("bump");   // смена статуса — единственная анимация трекера
+}
+setInterval(pollMyIncident, 10000);
+document.addEventListener("visibilitychange", () => { if (!document.hidden) pollMyIncident(); });
+
 function renderSosState(uid, itOverride) {
   if (uid !== CUR_SOS_UID) return;
   const el = $("sosState"); if (!el) return;
@@ -1253,7 +1301,7 @@ function renderSosState(uid, itOverride) {
   if (!it) return;
   el.innerHTML = sosStateHtml(it);
   el.querySelectorAll("[data-obx-retry]").forEach(b => b.onclick = () => obxFlush(true));
-  if (it.state === "sent") setIncChip(it.dispatch_id != null ? it.dispatch_id : it.uid.slice(-4));
+  if (it.state === "sent") { setIncChip(it.dispatch_id != null ? it.dispatch_id : it.uid.slice(-4)); if (!INC_LIVE[uid]) setTimeout(pollMyIncident, 400); }
 }
 
 /* блок «SMS на 112 / Telegram / WhatsApp» — не зависит от сети и сервера */
@@ -1279,7 +1327,8 @@ function renderSosBlock(it) {
         <a class="ghost solid" href="sms:112?body=${encodeURIComponent(shareText)}">${T("sms")}</a>
         <button class="ghost" id="cp">${T("copy")}</button>
       </div>
-      <div class="g2" style="margin-top:8px">
+      <p class="netnote" style="font-size:12px;margin:10px 0 0;color:var(--st-ink-2)">${T("needs_net")}</p>
+      <div class="g2" style="margin-top:6px">
         <a class="ghost" target="_blank" rel="noopener" href="${tgUrl}">Telegram</a>
         <a class="ghost" target="_blank" rel="noopener" href="${waUrl}">WhatsApp</a>
       </div>
@@ -1291,6 +1340,7 @@ function renderSosBlock(it) {
     safeCopy(shareText).then(() => { $("shareGeo").textContent = T("copied"); }, () => {});
   };
   renderSosState(it.uid, it); renderGeoNote();
+  if (window.__sosScrolled !== it.uid) { window.__sosScrolled = it.uid; const sc = $("s-sos"); if (sc && sc.scrollTo) sc.scrollTo({ top: 0, behavior: "smooth" }); }
 }
 
 function geoWarnHtml(src, acc) {
@@ -1501,7 +1551,9 @@ function renderPlanPanel() {
     html += `<p class="plan-sum">${esc(T("plan_sum")({ n: nBat, r: cov.radius_m ?? 150, cells: cov.cells_total ?? cells.length, perb: cov.cells_per_battery ?? "—", r1: cov.covered_by_one_battery_radius_m ?? "—" }))}</p>`;
     html += `<div class="plan-cov"><b>${esc(T("plan_cov")(done, cells.length, cells.length ? Math.round(done / cells.length * 100) : 0))}</b><div class="bar plan-bar"><i style="width:${cells.length ? done / cells.length * 100 : 0}%"></i></div></div>`;
     html += `<p class="note-warn">${ic("caution")} ${T("plan_cov_note")}</p>`;
-    html += `<div class="plan-legend">${["pending", "flying", "done", "skipped"].map(s => `<span class="cl ${s}">${ic(CELL_IC[s])} ${T("cs_" + s)}</span>`).join("")}<span class="cl est">${T("est_zone")}</span></div>`;
+    html += `<div class="plan-legend">${["pending", "flying", "done", "skipped"].map(s => `<span class="cl ${s}">${ic(CELL_IC[s])} ${T("cs_" + s)}</span>`).join("")}</div>`;
+    if (HAS_3D && PLAN.uid && PLAN.lat != null && PLAN.lon != null)   // PLATFORM:link — та же сетка и отметки в 3D/VR, онлайн
+      html += `<a class="link3d live3d" target="_blank" rel="opener" href="${esc(url3dLost(PLAN.lat, PLAN.lon, 3, PLAN.uid))}">${ic("drone")} ${T("live3d")}</a>`;
     if (!(DRONE_STATE && DRONE_STATE.active_mission)) html += `<p class="note-warn">${ic("caution")} ${T("plan_no_mission")}</p>`;
     if (PLAN.err2) html += `<div class="note-bad">${ic("danger")} ${esc(PLAN.err2)}</div>`;
     const dis = (DRONE_STATE && DRONE_STATE.active_mission) ? "" : "disabled";
@@ -2186,7 +2238,7 @@ function extractClothingHint(text) {
 
 function renderRescueSos() {
   const alerts = RES_ALERTS || [];
-  const activeNew = alerts.filter(a => a.status === "new").length;
+  const activeNew = alerts.filter(a => !["resolved", "closed"].includes(a.status)).length;   // активные = все незакрытые
   const activeSearch = alerts.filter(a => a.status === "searching").length;
   $("kpiNew").textContent = activeNew;
   $("kpiSearch").textContent = activeSearch;
@@ -2194,9 +2246,9 @@ function renderRescueSos() {
   if (RES_SOS_LAYER && RES_SOS_MAP) {
     RES_SOS_LAYER.clearLayers();
     const pts = [];
-    alerts.filter(a => a.status !== "resolved" && a.lat != null && a.lon != null).forEach(a => {
+    alerts.filter(a => !["resolved", "closed"].includes(a.status) && a.lat != null && a.lon != null).forEach(a => {
       pts.push([a.lat, a.lon]);
-      const cls = a.status === "searching" ? "sos-pin-blue" : "sos-pin-pulse";
+      const cls = a.status === "searching" ? "sos-pin-blue" : a.status === "found" ? "sos-pin-found" : "sos-pin-pulse";
       const m = L.marker([a.lat, a.lon], {
         icon: L.divIcon({ className: "car-icon", html: `<div class="${cls}"></div>`, iconSize: [18, 18], iconAnchor: [9, 9] })
       }).addTo(RES_SOS_LAYER);
@@ -2217,9 +2269,10 @@ function renderRescueSos() {
   }
 
   $("resSosList").innerHTML = alerts.map(a => {
-    const st = a.status === "resolved" ? "resolved" : (a.status === "searching" ? "searching" : "new");
-    const stLbl = st === "resolved" ? T("st_resolved") : (st === "searching" ? T("st_searching") : T("st_new"));
-    const stIc = st === "resolved" ? "ok" : (st === "searching" ? "drone" : "danger");   // статус = цвет + слово + форма значка
+    // все 5 статусов инцидента, как у туриста и в 3D (раньше «назначен»/«найден» показывались как «НОВЫЙ»)
+    const st = ({ resolved: "resolved", closed: "resolved", searching: "searching", found: "found", assigned: "assigned", accepted: "assigned" })[a.status] || "new";
+    const stLbl = T("st_" + st);
+    const stIc = ({ resolved: "ok", searching: "drone", found: "find", assigned: "people", new: "danger" })[st];   // статус = цвет + слово + форма значка
     const uid3 = alertUid(a);
     const hasCoords = a.lat != null && a.lon != null && isFinite(a.lat) && isFinite(a.lon);
     const href3d = hasCoords ? url3dLost(a.lat, a.lon, hoursSince(a.created_at), uid3) : "";
@@ -2232,10 +2285,10 @@ function renderRescueSos() {
         </div>
         <div class="sosinc">${esc(a.incident)}</div>
         <div class="ev">
-          <i>👥 ${a.people}</i>
-          <i>🚙 ${esc(a.vehicle)}</i>
-          <i>💧 ${a.water_l} л</i>
-          ${a.return_deadline ? `<i>⏰ ${esc(String(a.return_deadline).slice(0, 16).replace("T", " "))}</i>` : ""}
+          <i>${ic("people")} ${a.people}</i>
+          <i>${ic("car")} ${esc(a.vehicle)}</i>
+          <i>${ic("water")} ${a.water_l} ${T("liters")}</i>
+          ${a.return_deadline ? `<i>${ic("clock")} ${esc(String(a.return_deadline).slice(0, 16).replace("T", " "))}</i>` : ""}
           ${a.search_query ? `<i style="background:#D3E2F1;border-color:#1560A8">${ic("drone")} «${esc(a.search_query)}»</i>` : ""}
         </div>
         <div style="margin-top:8px;font-size:12px;font-weight:700">
@@ -2252,7 +2305,7 @@ function renderRescueSos() {
           </div>
         ` : ""}
         <div class="g2" style="margin-top:8px">
-          ${HAS_3D && hasCoords ? `<a class="ghost" target="_blank" rel="noopener" href="${esc(href3d)}" data-zone3d="${a.id}">${T("zone3d")}</a>` : `<span></span>`}
+          ${HAS_3D && hasCoords ? `<a class="ghost" target="_blank" rel="opener" href="${esc(href3d)}" data-zone3d="${a.id}">${T("zone3d")}</a>` : `<span></span>`}
           <button class="ghost solid" data-plan="${a.id}">${T("plan_btn")}</button>
         </div>
       </div>`;
@@ -2310,6 +2363,33 @@ function takeSosToDrone(sosId) {
   renderDroneMapOnly();
   $("droneDesc").focus();
 }
+
+/* PLATFORM:thread — «нить инцидента»: где сейчас инцидент (турист: профилактика → в поле; пульт: консоль → дрон → находка).
+   Только отображение: считается из уже имеющегося состояния, ничего не пишет на сервер. */
+function threadNow() {
+  const rn = $("rescuerNav");
+  if (rn && !rn.classList.contains("hidden")) {   // пульт спасателя (у туриста тоже есть SESSION, поэтому смотрим на видимую навигацию роли)
+    const act = DRONE_STATE && DRONE_STATE.active_mission;
+    const curUid = act && act.status !== "stopped" ? act.incident_uid : null;   // находка считается только для текущего инцидента
+    if (curUid && (DRONE_STATE.matches || []).some(m => m.incident_uid === curUid)) return "find";
+    if (act && (act.status === "searching" || act.status === "matched")) return act.status === "matched" ? "find" : "drone";
+    return "console";
+  }
+  try { if (localStorage.getItem(LAST_KEY) || (JSON.parse(localStorage.getItem(OBX_KEY) || "[]")).length) return "field"; } catch {}
+  return "prevent";
+}
+function updateThread() {
+  const el = $("thread"); if (!el) return;
+  const order = ["prevent", "field", "console", "drone", "find"], now = threadNow();
+  if (el.dataset.now === now && el.dataset.ready) return;
+  el.dataset.now = now; el.dataset.ready = "1";
+  const ni = order.indexOf(now);
+  el.querySelectorAll("li").forEach((li, i) => { li.classList.toggle("done", i < ni); li.classList.toggle("now", i === ni); li.setAttribute("aria-current", i === ni ? "step" : "false"); });
+  el.setAttribute("aria-label", T("th_label") + ": " + T("th_" + now));
+  const sm = $("sysmap"); if (sm) sm.dataset.now = ({ prevent: "phone", field: "phone", console: "console", drone: "drone", find: "vr" })[now] || "phone";
+}
+setInterval(updateThread, 1500); setTimeout(updateThread, 300);
+
 
 const RES_OBX_KEY = "res_outbox";
 const resObxLoad = () => { try { return JSON.parse(localStorage.getItem(RES_OBX_KEY) || "[]"); } catch { return []; } };
@@ -2507,7 +2587,7 @@ function autoPlan() {
   const m = DRONE_STATE && DRONE_STATE.active_mission;
   if (!m || PLAN || !m.incident_uid || AUTOPLAN_TRIED.has(m.incident_uid)) return;
   AUTOPLAN_TRIED.add(m.incident_uid);
-  PLAN = { sosId: m.sos_id, num: m.sos_id != null ? m.sos_id : m.incident_uid.slice(-4), uid: m.incident_uid, lat: m.target_lat, lon: m.target_lon, status: "loading", data: null, fitted: false };
+  PLAN = { sosId: m.sos_id, num: m.sos_id != null ? m.sos_id : m.incident_uid.replace(/^inc_/, ""), uid: m.incident_uid, lat: m.target_lat, lon: m.target_lon, status: "loading", data: null, fitted: false };
   rfetch(`/api/incidents/${encodeURIComponent(m.incident_uid)}/cells?radius_m=150&profile=esp32cam`).then(r => r.json().then(j => ({ r, j }))).then(({ r, j }) => {
     if (!r.ok || !Array.isArray(j.cells)) throw new Error(j.error || "HTTP " + r.status);
     PLAN.data = j; PLAN.status = "ok"; renderPlanPanel(); renderDroneMapOnly();
