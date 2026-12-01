@@ -413,3 +413,31 @@ if __name__ == "__main__":
     unittest.main()
 
 
+
+
+class TestSlmTipFilter(unittest.TestCase):
+    """The on-device model's tip: clean, grounded, never a dangling number (no weights needed)."""
+    ANS = ("Маршрут Актау → Урочище Бозжыра: 300.0 км, около 555 мин (Актау → Жанаозен → Шопан-Ата → Урочище Бозжыра). "
+           "Есть бездорожье (нужен 4WD) и участок без сотовой связи; не рекомендуется ехать одной машиной.")
+
+    def nums(self):
+        import re
+        return set(re.findall(r"\d+", self.ANS + " как доехать до Бозжыры"))
+
+    def test_cut_by_token_limit_is_trimmed_not_dropped(self):
+        from safetrip.slm import pick_tip
+        raw = "**Урочище Бозжыра (Маршрут Актау → Урочище Бозжыра)** -  300.0 км, около 555"
+        tip = pick_tip(raw, self.nums())
+        self.assertTrue(tip.endswith("300.0 км."), tip)
+        self.assertNotIn("555", tip)
+
+    def test_complete_sentence_kept(self):
+        from safetrip.slm import pick_tip
+        self.assertEqual(pick_tip("До Бозжыры 300 км по бездорожью, нужен 4WD.", self.nums()),
+                         "До Бозжыры 300 км по бездорожью, нужен 4WD.")
+
+    def test_invented_number_and_chatter_rejected(self):
+        from safetrip.slm import pick_tip
+        self.assertEqual(pick_tip("До Бозжыры 999 км.", self.nums()), "")
+        self.assertEqual(pick_tip("Привет! Вот ответ.", self.nums()), "")
+        self.assertEqual(pick_tip("", self.nums()), "")
