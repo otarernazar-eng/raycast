@@ -18,8 +18,8 @@ const I18N = {
     zoom: '🔍 Приблизить', stand: '👁 Встать здесь', exitStand: '↩ К макету', est: 'Оценка по рельефу ~30 м (SRTM) и дорогам OSM — не замер на месте.',
     loading: 'Загружаю макет…', noTiles: 'Нет данных региона', noTilesHow: 'Один раз, пока есть интернет, скачайте рельеф, спутник и дороги OSM (команда ниже). Выдуманный рельеф не показываем. Подробности: README.md рядом с макетом.', asofNone: 'Данных региона нет: макет без рельефа. Фактическая обстановка может отличаться.', noNode: 'Узел маршрута', road: 'Дорога', coords: 'Координаты', coordSrc: 'Координаты места',
     vrHint: 'Левый курок — меню перед собой. Правый луч — выбрать, второй раз — встать на место. Левый стик — идти, правый — поворот и подъём. Захват — назад.', vrHintTable: 'Макет: правый стик вперёд/назад — приблизить/отдалить, влево/вправо — вращать. Левый стик — двигать карту. Правый луч — выбрать место. Левый курок — меню.', lookHint: 'Мышь — осмотреться · W/A/S/D — идти · Q/E — вниз/вверх · Shift — быстрее · Esc — выйти',
-    steepS: 'Уклон {p}%', cliffS: 'Обрыв {d} м', saltS: 'Сор {l} м',
-    steepL: 'Крутой участок дороги: уклон до {p}%, перепад {h} м на {l} м', cliffL: 'Дорога у кромки обрыва: {d} м до края',
+    steepS: 'Уклон {p}%', cliffS: 'Обрыв ~{h} м (по рельефу ±25 м)', cliffS0: 'Обрыв (высота не определена)', cliffEdgeAt: 'у самой кромки (данные ±30 м)', cliffEdgeTo: 'до кромки {d}', saltS: 'Сор {l} м',
+    steepL: 'Крутой участок дороги: уклон до {p}%, перепад {h} м на {l} м', cliffL: 'Дорога у кромки обрыва: {d} м до края', cliffL0: 'Дорога проходит у самой кромки обрыва (ближе ±30 м по данным не определить)',
     saltL: 'Дорога идёт по солончаку {l} м', steepM: 'Пониженная передача, без обгонов и резких манёвров; не проезжать в темноте.',
     cliffM: 'Не останавливаться и не ставить лагерь у кромки; держаться дальше 50 м от края (положение кромки по данным ±30 м).',
     saltM: 'После дождя не ехать: проверьте осадки за 72 ч (порог 5 мм) и ищите объезд.', open: 'Открыть',
@@ -33,8 +33,8 @@ const I18N = {
     zoom: '🔍 Жақындату', stand: '👁 Осында тұру', exitStand: '↩ Макетке', est: 'Бедер (~30 м, SRTM) мен OSM жолдары бойынша бағалау — жергілікті өлшем емес.',
     loading: 'Макет жүктелуде…', noTiles: 'Аймақ деректері жоқ', noTilesHow: 'Бір рет, интернет бар кезде, бедер, спутник және OSM жолдарын жүктеңіз (төмендегі команда). Ойдан шығарылған бедерді көрсетпейміз. Толығырақ: макет жанындағы README.md.', asofNone: 'Аймақ деректері жоқ: макет бедерсіз. Нақты жағдай басқаша болуы мүмкін.', noNode: 'Бағыт түйіні', road: 'Жол', coords: 'Координаттар', coordSrc: 'Орын координаттары',
     vrHint: 'Сол шүріппе — мәзір. Оң сәуле — таңдау, екінші рет — сол жерге тұру. Сол стик — жүру, оң стик — бұрылу және көтерілу. Ұстау — артқа.', vrHintTable: 'Макет: оң стик алға/артқа — жақындату/алыстату, солға/оңға — бұру. Сол стик — картаны жылжыту. Оң сәуле — орын таңдау. Сол шүріппе — мәзір.', lookHint: 'Тышқан — қарау · W/A/S/D — жүру · Q/E — төмен/жоғары · Shift — жылдам · Esc — шығу',
-    steepS: 'Еңіс {p}%', cliffS: 'Жар {d} м', saltS: 'Сор {l} м',
-    steepL: 'Жолдың тік учаскесі: еңіс {p}%-ға дейін, {l} м-де {h} м айырма', cliffL: 'Жол жар жиегіне жақын: шетіне дейін {d} м',
+    steepS: 'Еңіс {p}%', cliffS: 'Жар ~{h} м (бедер бойынша ±25 м)', cliffS0: 'Жар (биіктігі анықталмаған)', cliffEdgeAt: 'дәл жиегінде (дерек ±30 м)', cliffEdgeTo: 'жиегіне дейін {d}', saltS: 'Сор {l} м',
+    steepL: 'Жолдың тік учаскесі: еңіс {p}%-ға дейін, {l} м-де {h} м айырма', cliffL: 'Жол жар жиегіне жақын: шетіне дейін {d} м', cliffL0: 'Жол жардың дәл жиегімен өтеді (дерек дәлдігі ±30 м, жақынырақ анықтау мүмкін емес)',
     saltL: 'Жол сор арқылы {l} м өтеді', steepM: 'Төмен беріліспен, басып озбай, кенет маневрсіз жүріңіз; қараңғыда жүрмеңіз.',
     cliffM: 'Жар жиегінде тоқтамаңыз, лагерь құрмаңыз; шетінен 50 м-ден алыс болыңыз (жиектің орны ±30 м).',
     saltM: 'Жаңбырдан кейін жүрмеңіз: 72 сағаттағы жауын-шашынды тексеріңіз (шегі 5 мм), айналма жол іздеңіз.', open: 'Ашу',
@@ -48,8 +48,8 @@ const I18N = {
     zoom: '🔍 Zoom in', stand: '👁 Stand here', exitStand: '↩ Back to model', est: 'Estimate from ~30 m terrain (SRTM) and OSM roads — not a field measurement.',
     loading: 'Loading model…', noTiles: 'No region data', noTilesHow: 'Once, while online, download terrain, satellite imagery and OSM roads (command below). We do not show invented terrain. Details: README.md next to the model.', asofNone: 'No region data: the model has no terrain. Actual conditions may differ.', noNode: 'Route node', road: 'Road', coords: 'Coordinates', coordSrc: 'Place coordinates',
     vrHint: 'Left trigger — menu in front of you. Right ray — select, again — stand there. Left stick — walk, right stick — turn and rise. Grip — back.', vrHintTable: 'Table model: right stick forward/back — zoom in/out, left/right — rotate. Left stick — move the map. Right ray — pick a place. Left trigger — menu.', lookHint: 'Mouse — look · W/A/S/D — walk · Q/E — down/up · Shift — faster · Esc — exit',
-    steepS: 'Grade {p}%', cliffS: 'Cliff {d} m', saltS: 'Sor {l} m',
-    steepL: 'Steep road section: up to {p}% grade, {h} m elevation change over {l} m', cliffL: 'Road near a cliff edge: {d} m to the edge',
+    steepS: 'Grade {p}%', cliffS: 'Cliff ~{h} m (from terrain ±25 m)', cliffS0: 'Cliff (height unknown)', cliffEdgeAt: 'right at the edge (data ±30 m)', cliffEdgeTo: '{d} to the edge', saltS: 'Sor {l} m',
+    steepL: 'Steep road section: up to {p}% grade, {h} m elevation change over {l} m', cliffL: 'Road near a cliff edge: {d} m to the edge', cliffL0: 'Road runs right along the cliff edge (data are ±30 m, cannot tell closer)',
     saltL: 'Road crosses a salt flat for {l} m', steepM: 'Low gear, no overtaking or sharp manoeuvres; do not drive it in the dark.',
     cliffM: 'Do not stop or camp at the edge; stay more than 50 m away (edge position in the data is ±30 m).',
     saltM: 'Do not drive after rain: check 72 h precipitation (threshold 5 mm) and look for a detour.', open: 'Open',
@@ -316,7 +316,7 @@ function analyzePoint(c) {
   // сор, обрыв
   if (polysOf(A?.layers?.salt).some((poly) => pointInPoly(c, poly))) add('salt', t('aSalt'), t('inSalt'), 'red');
   const cl = nearestOf(c, linesOf(A?.layers?.cliffs).flatMap((x) => resample(x.cs, 25).map((q) => ({ geometry: { coordinates: q.c } }))));
-  if (cl && cl.d < 300) add('cliff', t('aCliff'), km(cl.d), cl.d < CLIFF_RED ? 'red' : cl.d < CLIFF_YEL ? 'yellow' : 'ok');
+  if (cl && cl.d < 300) add('cliff', t('aCliff'), cl.d < CLIFF_ACC ? t('cliffEdgeAt') : fmt(t('cliffEdgeTo'), { d: km(cl.d) }), cl.d < CLIFF_RED ? 'red' : cl.d < CLIFF_YEL ? 'yellow' : 'ok');
   // жильё и помощь
   const P = S.poi?.features;
   const st = nearestOf(c, P, (f) => f.properties.kind === 'settlement');
@@ -358,7 +358,26 @@ function pointInPoly(pt, poly) {
   return inside;
 }
 // Пороги обрыва едины для всего приложения. Погрешность положения кромки по OSM и SRTM ±20–30 м, поэтому «красный» до 50 м, «внимание» до 150 м.
-const CLIFF_RED = 50, CLIFF_YEL = 150, STEEP_MIN_H = 10;
+const CLIFF_RED = 50, CLIFF_YEL = 150, STEEP_MIN_H = 10, CLIFF_ACC = 30, CLIFF_H_ERR = 25;
+// Высота обрыва по рельефу: перепад (max − min) высот в круге вокруг точки кромки. SRTM сглаживает стену на 30–90 м,
+// поэтому радиус не меньше 75 м и двух ячеек сетки. Точка вне сетки, нет высот или перепад не больше погрешности
+// (±25 м: «~10 м ±25 м» ничего не говорит и занижает опасность) — высота не определена (null): подписываем честно
+// «высота не определена», а не «0 м». Реальная стена обычно выше: SRTM её сглаживает.
+function cliffDrop(c) {
+  const g = G(); if (!g?.elev?.length || !(g.gw > 1) || !(g.gh > 1)) return null;
+  const [u0, v0] = gridUV(c[0], c[1]); if (!(u0 >= 0 && u0 <= 1 && v0 >= 0 && v0 <= 1)) return null;
+  const cellM = (g.bbox[2] - g.bbox[0]) * g.mPerLon / (g.gw - 1), R = Math.max(75, 2 * cellM), step = Math.max(10, cellM / 2);
+  let lo = Infinity, hi = -Infinity;
+  for (let dx = -R; dx <= R; dx += step) for (let dy = -R; dy <= R; dy += step) {
+    if (dx * dx + dy * dy > R * R) continue;
+    const q = [c[0] + dx / g.mPerLon, c[1] + dy / g.mPerLat], [u, v] = gridUV(q[0], q[1]);
+    if (!(u >= 0 && u <= 1 && v >= 0 && v <= 1)) continue;
+    const e = elevAtLL(q[0], q[1]); if (!Number.isFinite(e)) continue;
+    if (e < lo) lo = e; if (e > hi) hi = e;
+  }
+  const h = hi - lo;
+  return Number.isFinite(h) && h > CLIFF_H_ERR ? Math.round(h / 5) * 5 : null;
+}
 function computeSpots(A) {
   const roads = linesOf(A.layers.roads).filter((r) => CAR_HW.test(r.p.highway || '') && r.cs.some(inBBox));
   const cliffPts = linesOf(A.layers.cliffs).flatMap((c) => resample(c.cs, 20).map((q) => q.c));
@@ -387,10 +406,11 @@ function computeSpots(A) {
     if (cliffPts.length) {
       let best = null;
       for (const q of P) {
-        let md = Infinity; for (const c of cliffPts) { const dd = meters(q.c, c); if (dd < md) md = dd; }
-        if (md < CLIFF_YEL && (!best || md < best.md)) best = { md, c: q.c };
+        let md = Infinity, mc = null; for (const c of cliffPts) { const dd = meters(q.c, c); if (dd < md) { md = dd; mc = c; } }
+        if (md < CLIFF_YEL && (!best || md < best.md)) best = { md, c: q.c, edge: mc };
       }
-      if (best) spots.push({ kind: 'cliff', c: best.c, level: best.md < CLIFF_RED ? 'red' : 'yellow', score: 60 - best.md, v: { d: Math.round(best.md) }, road: roadInfo(r), osm: r.id });
+      // d — расстояние от дороги до линии обрыва (OSM), h — высота стены по рельефу или null, если не определить
+      if (best) spots.push({ kind: 'cliff', c: best.c, level: best.md < CLIFF_RED ? 'red' : 'yellow', score: 60 - best.md, v: { d: Math.round(best.md), h: cliffDrop(best.edge) }, road: roadInfo(r), osm: r.id });
     }
     // 3) дорога по солончаку
     if (salt.length) {
@@ -409,8 +429,15 @@ function computeSpots(A) {
   for (const s of spots) { if (out.length >= 12) break; if (out.every((o) => meters(o.c, s.c) > 400)) out.push(s); }
   return out.map((s, k) => ({ ...s, id: `${A.meta.id}-spot-${k + 1}` }));
 }
-const spotShort = (s) => fmt(t(`${s.kind}S`), s.v);
-const spotLong = (s) => fmt(t(`${s.kind}L`), s.v);
+// Обрыв: короткая подпись — высота стены (~N м по рельефу) или «высота не определена», никогда «0 м»;
+// подробная — расстояние до кромки, а ближе точности данных (±30 м) — «у самой кромки» без ложной цифры.
+const spotKey = (s, suf) => {
+  if (s.kind === 'cliff' && suf === 'S' && !(Number(s.v?.h) > 0)) return 'cliffS0';
+  if (s.kind === 'cliff' && suf === 'L' && !(Number(s.v?.d) >= CLIFF_ACC)) return 'cliffL0';
+  return `${s.kind}${suf}`;
+};
+const spotShort = (s) => fmt(t(spotKey(s, 'S')), s.v);
+const spotLong = (s) => fmt(t(spotKey(s, 'L')), s.v);
 
 // ---------- сцена ----------
 const renderer = new THREE.WebGLRenderer({ antialias: true, logarithmicDepthBuffer: true });
