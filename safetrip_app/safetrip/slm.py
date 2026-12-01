@@ -178,33 +178,10 @@ class LocalSLM:
             "en": f"Summarize briefly in one clean sentence without quotes:\n{verified_answer}",
         }
         prompt = prompts.get(lang, prompts["ru"])
-        raw_text, latency_ms, n_tok = self.generate(prompt, max_new_tokens=40)
+        # 40 tokens cut a Cyrillic sentence before its full stop, and the strict filter then dropped every tip.
+        raw_text, latency_ms, n_tok = self.generate(prompt, max_new_tokens=72)
         allowed_nums = set(re.findall(r"\d+", verified_answer + " " + question))
-
-        cleaned_raw = re.sub(r"^(Совет|Кеңес|Reminder|Tip|Summary)\s*:\s*", "", raw_text.strip(), flags=re.I)
-        bad_prefixes = ("здравствуй", "привет", "текст из базы", "мәтін", "дерек", "fact:", "of course", "here is", "sure,")
-
-        tip = ""
-        if cleaned_raw:
-            for seg in re.split(r"(?<=[.!?])\s+|\n+", cleaned_raw):
-                cleaned = re.sub(r"^[\-\*\•\#\s]+", "", seg).replace("**", "").strip()
-                cleaned = re.sub(r"^(Совет|Кеңес|Reminder|Tip|Summary)\s*:\s*", "", cleaned, flags=re.I).strip()
-                low = cleaned.lower()
-                if len(cleaned) < 12 or len(cleaned.split()) < 3:
-                    continue
-                if any(low.startswith(bp) for bp in bad_prefixes):
-                    continue
-                if any(ch in cleaned for ch in ("`", "<", ">", "{", "}", '"', "«", "»")):
-                    continue
-                if cleaned[-1] not in ".!?":
-                    continue
-                nums = set(re.findall(r"\d+", cleaned))
-                if not nums.issubset(allowed_nums):
-                    continue
-                if len(cleaned) > 200:
-                    cleaned = cleaned[:197].rstrip() + "…"
-                tip = cleaned
-                break
+        tip = pick_tip(raw_text, allowed_nums)
 
         return {
             "used": bool(tip),
@@ -213,6 +190,52 @@ class LocalSLM:
             "tokens": n_tok,
             "tip": tip,
         }
+
+
+BAD_PREFIXES = ("здравствуй", "привет", "текст из базы", "мәтін", "дерек", "fact:", "of course", "here is", "sure,")
+
+
+def _clean_segment(seg: str) -> str:
+    cleaned = re.sub(r"^[\-\*\•\#\s]+", "", seg).replace("**", "").strip()
+    cleaned = re.sub(r"^(Совет|Кеңес|Reminder|Tip|Summary)\s*:\s*", "", cleaned, flags=re.I).strip()
+    return re.sub(r"\s{2,}", " ", cleaned)
+
+
+def _acceptable(cleaned: str, allowed_nums: set) -> bool:
+    low = cleaned.lower()
+    if len(cleaned) < 12 or len(cleaned.split()) < 3:
+        return False
+    if any(low.startswith(bp) for bp in BAD_PREFIXES):
+        return False
+    if any(ch in cleaned for ch in ("`", "<", ">", "{", "}", '"', "«", "»")):
+        return False
+    return set(re.findall(r"\d+", cleaned)).issubset(allowed_nums)
+
+
+def pick_tip(raw_text: str, allowed_nums: set) -> str:
+    """One clean, grounded sentence from the model output, or "".
+
+    A complete sentence (ends with . ! ?) wins. If generation stopped mid-sentence (token limit), the text is cut
+    back to the last comma / dash / colon so no dangling number without its unit is shown, and a full stop is added.
+    Numbers must all come from the verified answer or the question; quotes and markup are rejected.
+    """
+    raw = re.sub(r"^(Совет|Кеңес|Reminder|Tip|Summary)\s*:\s*", "", (raw_text or "").strip(), flags=re.I)
+    if not raw:
+        return ""
+    segs = [_clean_segment(x) for x in re.split(r"(?<=[.!?])\s+|\n+", raw)]
+    for cleaned in segs:
+        if cleaned and cleaned[-1] in ".!?" and _acceptable(cleaned, allowed_nums):
+            return cleaned if len(cleaned) <= 200 else cleaned[:197].rstrip() + "…"
+    for cleaned in segs:
+        if not cleaned or cleaned[-1] in ".!?":
+            continue
+        cut = max(cleaned.rfind(", "), cleaned.rfind(" - "), cleaned.rfind(" — "), cleaned.rfind(": "))
+        if cut <= 0:
+            continue
+        cand = cleaned[:cut].rstrip(" ,-—:") + "."
+        if _acceptable(cand, allowed_nums):
+            return cand if len(cand) <= 200 else cand[:197].rstrip() + "…"
+    return ""
 
 
 _SLM_SINGLETON: Optional[LocalSLM] = None
