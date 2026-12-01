@@ -158,14 +158,26 @@ class KnowledgeBase:
                     # typos need a very high similarity. This avoids matching glued neighbouring words.
                     prefix = len(alias_sk) >= 3 and diff <= 2 and (sk.startswith(alias_sk) or alias_sk.startswith(sk)) and len(sk) >= 3
                     typo = len(alias_sk) >= 4 and diff <= 1 and ratio >= 0.9
-                    if not (exact or prefix or typo):
+                    # short names with a case ending: "Ақтаудан", "Актауға" -> aktau (the skeleton "kt" is too short)
+                    short_case = (len(alias_sk) < 3 and len(alias_tr) >= 5 and tr.startswith(alias_tr)
+                                  and len(tr) - len(alias_tr) <= 4)
+                    if not (exact or prefix or typo or short_case):
                         continue
-                    if len(alias_sk) < 3 and difflib.SequenceMatcher(None, tr, alias_tr).ratio() < 0.8:
+                    # a fuzzy match glued from several words needs real words, not "мы стоим" ~ "Масат" or "бар ма"
+                    if not exact and n > 1 and any(len(t) <= 3 for t in tokens[i:i + n]):
                         continue
-                    found.append((i, (1.5 if exact else ratio) + 0.01 * n, pid))
+                    if len(alias_sk) < 3 and not short_case and difflib.SequenceMatcher(None, tr, alias_tr).ratio() < 0.8:
+                        continue
+                    closeness = difflib.SequenceMatcher(None, tr, alias_tr).ratio()
+                    found.append((i, (1.5 if exact else ratio) + 0.01 * n + 0.1 * closeness, pid))
         found.sort(key=lambda x: (x[0], -x[1]))
+        # one word names one place: "бекет" has the same skeleton as "Бокты", keep the closest spelling only
+        best_at: Dict[int, str] = {}
+        for i, _, pid in found:
+            best_at.setdefault(i, pid)
         out: List[str] = []
-        for _, _, pid in found:
-            if pid not in out:
-                out.append(pid)
+        for i, _, pid in found:
+            if best_at[i] != pid or pid in out:
+                continue
+            out.append(pid)
         return out

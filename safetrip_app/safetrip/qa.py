@@ -28,8 +28,9 @@ KEYWORDS: Dict[str, List[str]] = {
                    "как проехать", "как попасть", "қай жолмен", "қалай бару", "қалай бар", "қалай жет", "неше км", "қауіпсіз бе",
                    "how to get", "how do we get", "how do i get", "how can i get", "route to", "directions to",
                    "which route", "how many km", "safe to drive", "drive to", "alone"],
-    "hours": ["часы работы", "режим работы", "когда открыт", "во сколько открыт", "жұмыс уақыт", "қашан ашық",
-              "opening hours", "working hours", "opening time", "what time does"],
+    "hours": ["часы работы", "режим работы", "когда открыт", "во сколько открыт", "во скока открыв", "открываетс",
+              "открываеться", "до скольки работ", "круглосуточно", "жұмыс уақыт", "қашан ашық", "түнде істей",
+              "тәулік бойы", "opening hours", "working hours", "opening time", "what time does", "open at night", "24/7"],
     "phone": ["телефон", "контакт", "номер", "нөмір", "байланыс нөмір", "phone", "contact", "call"],
     "price": ["цена", "стоимость", "сколько стоит", "билет", "баға", "қанша тұрады", "price", "ticket", "cost", "fee"],
     "rules": ["правил", "что нельзя", "как вести себя", "как одеться", "ереже", "қағида", "тәртіп", "қалай киін",
@@ -39,7 +40,16 @@ KEYWORDS: Dict[str, List[str]] = {
 }
 SIGNAL_WORDS = ("phone signal", "cell signal", "mobile signal", "signal at", "signal in", "coverage", "mobile network",
                 "есть ли связь", "связь есть", "ловит ли", "сотовая связь", "мобильная связь",
-                "байланыс бар", "байланыс жоқ", "ұялы байланыс")
+                "байланыс бар", "байланыс жоқ", "ұялы байланыс", "связь", "связи", "svyaz", "сеть", "интернет",
+                "internet", "желі")
+# "after rain": the place description says what rain does to the ground there
+RAIN_WORDS = ("дожд", "ливн", "жаңбыр", "жауын", "rain")
+# "one car / no 4WD / solo": answered with the place, its access roads from the graph and the safety measures
+SOLO_WORDS = ("одной машин", "одна машин", "одну машин", "в одиночку", "одному ", "без 4wd", "без 4х4", "без 4x4",
+              "без полного привода", "кроссовер", "бір машин", "бір көлік", "жалғыз", "4wd-сыз",
+              "solo", "one car", "single car", "single vehicle", "without 4x4", "without 4wd", "without a 4x4",
+              "without another 4x4")
+NEAREST_WORDS = ("ближайш", "где ", "ең жақын", "қайда", "nearest", "closest", "where")
 INTENT_ORDER = ["sunset", "fuel", "water", "medical", "route_info", "hours", "phone", "price", "rules", "description"]
 KB_FIELD_INTENTS = ("rules", "hours", "phone", "price", "description")
 
@@ -98,6 +108,10 @@ T = {
         "kk": "{src} → {dst} бағыты: {km} км, шамамен {minutes} мин ({legs}). {warn}",
         "en": "Route {src} → {dst}: {km} km, about {minutes} min ({legs}). {warn}",
     },
+    "access": {"ru": "Подъезд по графу дорог: {flags}.", "kk": "Жол графы бойынша кіре беріс: {flags}.",
+               "en": "Access roads in the road graph: {flags}."},
+    "flag_4wd": {"ru": "бездорожье, нужен 4WD", "kk": "жолсыз учаске, 4WD қажет", "en": "off-road, 4WD needed"},
+    "flag_nocov": {"ru": "участки без сотовой связи", "kk": "ұялы байланыссыз аймақ", "en": "stretches without mobile coverage"},
     "warn_4wd_nocov": {
         "ru": "Есть бездорожье (нужен 4WD) и участок без сотовой связи; не рекомендуется ехать одной машиной.",
         "kk": "Жолсыз учаске (4WD қажет) және байланыссыз аймақ бар; жалғыз көлікпен бару ұсынылмайды.",
@@ -141,6 +155,11 @@ def _classify_all(text: str) -> List[str]:
     # the place description says whether there is coverage.
     if any(k in low for k in SIGNAL_WORDS):
         hits = [h for h in hits if h != "phone"] or ["description"]
+    if not hits and any(k in low for k in RAIN_WORDS):
+        hits = ["description"]
+    # "во сколько открывается АЗС", "ЖҚС жұмыс уақыты": opening hours of that station, not the nearest one
+    if "hours" in hits and not any(k in low for k in NEAREST_WORDS):
+        hits = [h for h in hits if h not in ("fuel", "water", "medical")]
     # Do not let generic "what is" add "description" when a specific field/action intent already matched
     if "description" in hits and len(hits) > 1:
         explicit_desc = any(k in low for k in ("расскаж", "описани", "туралы", "айтып бер", "tell me about", "describe"))
@@ -252,10 +271,25 @@ class Assistant:
             mentioned = [pid for pid, _ in hyb_places]
 
         intent = intents[0] if intents else None
+        if mentioned and intent in (None, "route_info", "description") and any(k in low for k in SOLO_WORDS):
+            routed = self._route_info(qid, lang, ctx, mentioned, text) if intent == "route_info" else None
+            if routed is not None and "calc" in routed:
+                return routed  # a built route already carries the 4WD / one-car warning
+            return self._solo_safety(qid, lang, mentioned[0], low)
         if intent == "sunset":
             return self._sunset(qid, lang, ctx, mentioned)
         if intent in ("fuel", "water", "medical"):
-            return self._nearest_service(qid, lang, ctx, mentioned, intent)
+            services = [i for i in intents if i in ("fuel", "water", "medical")]
+            res = self._nearest_service(qid, lang, ctx, mentioned, intent)
+            # "nearest hospital and gas station": answer every service asked about
+            for extra in services[1:]:
+                more = self._nearest_service(qid, lang, ctx, mentioned, extra)
+                if res.get("abstained") or more.get("abstained"):
+                    continue
+                res["answer"] += " " + more["answer"]
+                res["citations"] += [c for c in more["citations"] if c not in res["citations"]]
+                res.setdefault("calc", {}).update(more.get("calc", {}))
+            return res
         if intent == "route_info":
             return self._route_info(qid, lang, ctx, mentioned, text)
 
@@ -272,17 +306,22 @@ class Assistant:
                 return _abstain(qid, lang, FIELD_LABEL["phone"][lang])
             if place is None:
                 return _abstain(qid, lang, MISSING_TEXT["place"][lang])
-            pname = self.kb.name(place, lang)
+            # "часы работы АЗС в Шетпе и у Бозжыры", "связь на Бозжыре и Бекет-Ата": answer for each named place
+            # Only with a joining word, otherwise an ordinary word that resembles a name ("керек" ~ Құрық) would add a place.
+            joined = bool(re.search(r"(^|\s)(и|или|мен|және|немесе|and|or)(\s|$)|/", low))
+            targets = explicit_places[:3] if joined and len(explicit_places) > 1 and place == explicit_places[0] else [place]
             found_parts: List[str] = []
             cites: List[str] = []
             missing_parts: List[str] = []
-            for fld_name in kb_intents:
-                fld = self.kb.field(place, fld_name, lang)
-                if fld:
-                    found_parts.append(T[fld_name][lang].format(place=pname, text=fld["text"]))
-                    cites.append(f"kb:place:{place}#{fld_name}")
-                else:
-                    missing_parts.append(f"{FIELD_LABEL[fld_name][lang]} — {pname}")
+            for tgt in targets:
+                pname = self.kb.name(tgt, lang)
+                for fld_name in kb_intents:
+                    fld = self.kb.field(tgt, fld_name, lang)
+                    if fld:
+                        found_parts.append(T[fld_name][lang].format(place=pname, text=fld["text"]))
+                        cites.append(f"kb:place:{tgt}#{fld_name}")
+                    else:
+                        missing_parts.append(f"{FIELD_LABEL[fld_name][lang]} — {pname}")
             if not found_parts:
                 return _abstain(qid, lang, "; ".join(missing_parts))
             answer = " ".join(found_parts)
@@ -304,6 +343,38 @@ class Assistant:
             if mit_hit:
                 return mit_hit
         return _abstain(qid, lang, MISSING_TEXT["intent"][lang])
+
+    def _solo_safety(self, qid: str, lang: str, place: str, low: str) -> Dict[str, Any]:
+        parts: List[str] = []
+        cites: List[str] = []
+        fld = self.kb.field(place, "description", lang)
+        if fld:
+            parts.append(T["description"][lang].format(place=self.kb.name(place, lang), text=fld["text"]))
+            cites.append(f"kb:place:{place}#description")
+        edges = [e for e in self.graph.edges if place in (e.get("from"), e.get("to"))]
+        needs_4wd = any(e.get("requires_4wd") or e.get("offroad") for e in edges)
+        no_cov = any(e.get("no_coverage") for e in edges)
+        flags = [T["flag_4wd"][lang]] if needs_4wd else []
+        flags += [T["flag_nocov"][lang]] if no_cov else []
+        calc_key = f"calc:{qid}#access"
+        calc: Dict[str, Any] = {}
+        if flags:
+            parts.append(T["access"][lang].format(flags=", ".join(flags)))
+            cites.append(calc_key)
+            calc[calc_key] = {"place": place, "edges": [e["id"] for e in edges],
+                              "requires_4wd": needs_4wd, "no_coverage": no_cov}
+        codes = ["second_vehicle"]
+        if needs_4wd and any(k in low for k in ("4wd", "4x4", "4х4", "кроссовер", "полного привода", "crossover")):
+            codes.append("use_4wd_vehicle")
+        for code in codes:
+            row = next((r for r in self.mitigations.rows if r.get("code") == code), None)
+            if row:
+                parts.append(row.get(f"text_{lang}") or row.get("text_ru", ""))
+                cites.append(f"kb:mitigation:{code}")
+        res: Dict[str, Any] = {"qid": qid, "lang": lang, "answer": " ".join(parts), "citations": cites, "abstained": False}
+        if calc:
+            res["calc"] = calc
+        return res
 
     # ---- calculators ----
     def _sunset(self, qid: str, lang: str, ctx: Dict[str, Any], mentioned: List[str]) -> Dict[str, Any]:

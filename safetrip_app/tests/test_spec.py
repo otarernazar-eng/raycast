@@ -179,6 +179,51 @@ class TestAssistant(unittest.TestCase):
         self.assertFalse(r["abstained"])
         self.assertEqual(r["citations"], ["kb:place:bozzhyra#description"])
 
+    # ---- live tourist questions (team check, 2026-12-01) ----
+    def test_we_are_standing_is_not_masat_ata(self):
+        r = self.a.ask({"qid": "L03", "lang": "ru", "question": "где ближайшая запрвка если мы стоим у Бозжыры?"})
+        self.assertEqual(r["calc"]["calc:L03#nearest_fuel"]["from"], "bozzhyra")
+
+    def test_kazakh_ablative_aktau_is_the_start(self):
+        r = self.a.ask({"qid": "L09", "lang": "kk", "question": "Ақтаудан Бекет-Атага калай баруға болады, қанша км жол?"})
+        calc = r["calc"]["calc:L09#route"]
+        self.assertEqual((calc["from"], calc["to"]), ("aktau", "beket_ata"))
+
+    def test_station_opening_hours_are_not_a_distance(self):
+        r = self.a.ask({"qid": "L14", "lang": "kk", "question": "Жаңаөзен Оңтүстік ЖҚС жұмыс уақыты қандай, түнде істей ме?"})
+        self.assertEqual(r["citations"], ["kb:place:azs_zhanaozen_south#hours"])
+
+    def test_hours_unknown_abstains_instead_of_nearest_station(self):
+        r = self.a.ask({"qid": "L06", "lang": "ru", "question": "во скока открываеться АЗС в Шетпе и какие часы работы у Бозжыры?"})
+        self.assertTrue(r["abstained"])
+
+    def test_coverage_in_kazakh_for_two_places(self):
+        r = self.a.ask({"qid": "L10", "lang": "kk", "question": "Bozjyra мен Оғланды жақта сеть бар ма, интернет ұстайма?"})
+        self.assertFalse(r["abstained"])
+        self.assertEqual(r["citations"], ["kb:place:bozzhyra#description", "kb:place:beket_ata#description"])
+
+    def test_after_rain_in_kazakh_uses_place_description(self):
+        r = self.a.ask({"qid": "L12", "lang": "kk", "question": "жаңбырдан кейін Тұзбайыр сорына машинамен кіруге болама?"})
+        self.assertEqual(r["citations"], ["kb:place:tuzbair#description"])
+
+    def test_one_car_without_4wd_gives_safety_measures(self):
+        for qid, lang, q in (("L08", "ru", "можно ли ехать на Боджиру одной машиной на кроссовере без 4WD?"),
+                             ("L16", "kk", "Тұзбайырға бір машинамен ғана шығуға бола ма или опасно?"),
+                             ("L24", "en", "is it safe to go to Bozjyra solo in one car without another 4x4?")):
+            r = self.a.ask({"qid": qid, "lang": lang, "question": q})
+            self.assertFalse(r["abstained"], qid)
+            self.assertIn("kb:mitigation:second_vehicle", r["citations"], qid)
+            self.assertIn(f"calc:{qid}#access", r["citations"], qid)
+
+    def test_nearest_hospital_and_fuel_both_answered(self):
+        r = self.a.ask({"qid": "L19", "lang": "en", "question": "where is the nearest hospital and gas station from Tuzbayir salt flat?"})
+        self.assertIn("calc:L19#nearest_fuel", r["citations"])
+        self.assertIn("calc:L19#nearest_medical", r["citations"])
+
+    def test_ordinary_word_does_not_add_a_second_place(self):
+        r = self.a.ask({"qid": "QT", "lang": "kk", "question": "Бекет атаға қалай киіну керек?"})
+        self.assertNotIn("Құрық", r["answer"])
+
     def test_explicit_lang_beats_detection(self):
         r = self.a.ask({"qid": "l", "lang": "en", "question": "Бекет-Ата rules?"})
         self.assertTrue(r["answer"].startswith("Visiting rules"))
