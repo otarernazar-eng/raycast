@@ -1,64 +1,184 @@
-# SafeTrip Mangystau — RayCast
+# SafeTrip Mangystau
 
-Комплексная офлайн-платформа для безопасности туристов в Мангистауской области и координации спасательных операций 112 / ДЧС (AI Hackathon 2026 — Актау).
+<p align="center"><img src="docs/assets/banner.svg" alt="SafeTrip Mangystau — одна система от SOS до находки" width="100%"></p>
 
-## Какой слой что содержит (читать первым)
+<p align="center">
+<a href="https://github.com/otarernazar-eng/raycast/actions/workflows/docker-offline.yml"><img alt="docker-offline-check" src="https://github.com/otarernazar-eng/raycast/actions/workflows/docker-offline.yml/badge.svg?branch=main"></a>
+<a href="https://github.com/otarernazar-eng/raycast/actions/workflows/e2e.yml"><img alt="e2e-platform-check" src="https://github.com/otarernazar-eng/raycast/actions/workflows/e2e.yml/badge.svg?branch=main"></a>
+</p>
 
-| Слой | Что внутри | Статус | Сборка и запуск |
-|---|---|---|---|
-| **`safetrip_app/`** | Приложение (туристы + пульт 112 + SOS + дрон), CLI `python -m safetrip`, гибридный RAG и Gemma-3-270M (веса опциональны), 106 объектов, 52 поездки, 96 вопросов | **Официальная сдача** | `cd safetrip_app`, см. [`safetrip_app/README.md`](safetrip_app/README.md) и [`safetrip_app/SUBMISSION.md`](safetrip_app/SUBMISSION.md) |
-| **корень** (`safetrip/`, `data/`, `Dockerfile`, `tests/`) | Эталонный CLI `safetrip assess/ask/serve` и веб-демо на своей базе (117 объектов, 25 поездок, 90 вопросов), 11 тестов | Рабочий, вспомогательный | `pip install -r requirements-dev.txt && python -m pytest -q`; `docker build -t safetrip-mangystau .`; команды в [`SUBMISSION.md`](SUBMISSION.md) |
-| `esp32_cam_usb/`, `models/` | Модуль камеры дрона (YOLO11n) и 3D-крепления | Дополнительно | см. раздел ниже |
+**Русский** · [English below](#english)
 
-Данные слоёв несовместимы (разные графы дорог): запускайте каждый слой только со своими `data/`.
+## По-русски: руководство для жюри
 
-### Где искать `data/` (корневой слой)
-Порядок поиска: переменная `SAFETRIP_DATA_DIR`, затем `./data` относительно текущего каталога, затем рядом с пакетом. Если `kb/places.jsonl` нигде не найден, в stderr выводится предупреждение, а CLI завершается с кодом 2 (раньше молча работал с пустой базой). В Docker-образе: `WORKDIR /app`, `SAFETRIP_DATA_DIR=/app/data`.
+**Единая офлайн-платформа безопасности туристов в Мангистау.** Турист планирует маршрут и получает оценку рисков, а при беде отправляет SOS, который работает без сети. Спасатель на пульте 112 принимает вызов и запускает дрон: он ищет человека по описанию и записывает находку в ячейку карты. Эта же сетка и та же находка видны в 3D/VR. Это не четыре отдельных демо, а одна цепочка с одним инцидентом внутри.
 
-Необязательные зависимости: `psycopg2-binary` для синхронизации с Neon (`pip install -r requirements-neon.txt` или `pip install ".[neon]"`); офлайн-сборке он не нужен.
+AI Hackathon 2026 (Актау, Mangystau Hub) · трек **SafeTrip Mangystau** · официальная сдача: слой [`safetrip_app/`](safetrip_app/) · манифест: [`SUBMISSION.md`](SUBMISSION.md)
 
-## Структура репозитория
+### Одна система, четыре звена
 
-- **`safetrip_app/`** — Основное мобильно-адаптивное приложение SafeTrip Mangystau (FastAPI + офлайн-спутник Leaflet):
-  - **Два входа**: режим **Туриста** (`Маршрут`, `Места`, `SOS` с геолокацией, `Помощник`) и пульт **Спасателя 112** (входящие СОС-предупреждения на карте + отправка поисковых заданий на дрон).
-  - **Оценка рисков маршрута (`safetrip/assess.py`)**: 12 факторов риска, 106 объектов Мангистау, 45 дорожных участков (реальная геометрия OSRM/степи + анимированные 4WD маркеры), обходной безопасный маршрут (`Graph.safer_path`) и астрономический закат/восход NOAA (`safetrip/sun.py`).
-  - **Локальная малая LLM на устройстве (`safetrip/slm.py`) + Hybrid RAG (`safetrip/hybrid.py`, `safetrip/qa.py`)**: квантованная 4-битная `Gemma-3-270M-IT` (ONNX Runtime CPU / Mobile NPU, `~327.6 МБ`), работающая полностью без интернета с контролем чисел и честным отказом (`96/96` на валидации `RU/KK/EN`, `0` выдуманных фактов).
-- **`esp32_cam_usb/`** — Модуль бортовой камеры дрона (ESP32-CAM по USB-UART / CH340 + `YOLO11n` + Vision AI Gemini / OpenAI / Offline HSV):
-  - `person_finder.py` — потоковый детектор людей и проверка описания (например, `человек в черной футболке`), автоматически принимает задания с пульта спасателя через `active_mission.json` и сохраняет совпадения с фото и GPS в Neon Postgres (`person_matches`).
-  - `dashboard.py` — веб-дэшборд инцидентов камеры.
-  - `esp32_cam_usb.ino` — прошивка ESP32-CAM.
-- **`models/`** и **`scripts/generate_mini2_clip.py`** — 3D-печатные крепления DJI Mini 2 + ESP32-CAM (`.scad`, `.stl`, `.3mf`, `.obj`).
+| Звено | Что делает | Что получает и отдаёт |
+|---|---|---|
+| **Телефон туриста** | Маршрут, 12 факторов риска, помощник, SOS с геолокацией (в очередь, если нет сети) | отдаёт `uid` вызова; видит путь своего вызова: принят → экипаж → дрон ищет → найден → закрыт |
+| **Пульт 112** | Карточки инцидентов (5 статусов), план облёта из 16 / 44 / 172 / 716 ячеек, проекторный режим `?display=wall` | меняет статус инцидента, запускает миссию; «Спасён» закрывает инцидент и останавливает дрон |
+| **Дрон ESP32-CAM** | Ищет человека по описанию (YOLO11n + проверка описания), пишет находку в `alerts.json` с номером ячейки | находка попадает в пульт и в 3D |
+| **3D / VR** | Рельеф Мангистау (three.js, WebXR) | те же ячейки с сервера, отметки пилота и находка онлайн, строка в VR-табло |
 
-## Быстрый запуск SafeTrip Mangystau
+Честность важнее эффекта: позиция по ячейке подписана «оценка», а не «координата». «Осмотрено» не значит «найдено». Находка по цвету без интернета остаётся кандидатом, и подтверждает её спасатель на месте.
 
-1. Скопируйте `.env.example` в `.env.local` (опционально, для синхронизации SOS и совпадений дрона через Neon Postgres и Telegram).
-2. Установите зависимости. Веса локальной модели (`308 МБ`, исключены из Git по ограничению GitHub 100 МБ) ОПЦИОНАЛЬНЫ: без них приложение работает в режиме «база знаний». Чтобы скачать их (нужен интернет; для офлайна см. `safetrip_app/README.md`):
+### Запуск за 3 минуты
+
+Нужен только Python 3.11+.
 
 ```bash
-cd safetrip_app
+git clone https://github.com/otarernazar-eng/raycast.git
+cd raycast/safetrip_app
 pip install -r requirements.txt
-python tools/download_slm.py
+SAFETRIP_DEMO=1 python main.py            # Windows PowerShell: $env:SAFETRIP_DEMO="1"; python main.py
 ```
 
-3. Запустите веб-приложение (офлайн, http://127.0.0.1:8000):
+Откройте http://127.0.0.1:8000. Вход спасателя в демо-режиме: код смены `1120`. Веса локальной модели (308 МБ, не лежат в git) нужны только для ответов помощника: `python tools/download_slm.py`. Без них всё остальное работает полностью офлайн.
+
+### Прогон для жюри (≈ 1,5 минуты)
+
+1. Откройте на проекторе пульт: `http://127.0.0.1:8000/?display=wall&role=rescuer`.
+2. Откройте на телефоне туриста: `http://127.0.0.1:8000/`.
+3. В третьем окне запустите сквозной сценарий:
 
 ```bash
-python main.py
+python scripts/demo_story.py
 ```
 
-### Тесты, метрики и CLI (100% офлайн)
+Он отправит SOS, назначит экипаж, запустит миссию дрона, закрасит ячейки по одной и запишет находку. Те же события видны на телефоне, на пульте и по кнопке «Облёт в 3D / VR» в карточке миссии. **Это симуляция полёта**, она так и подписана в самом скрипте (`provider = DEMO-симуляция`); контракты API и файлов те же, что у настоящего вылета.
+
+### 3D / VR: данные рельефа
+
+3D-сцене нужны открытые данные региона (рельеф, снимки Sentinel-2, дороги OSM, 30–80 МБ). В git их нет, скачайте один раз с интернетом:
 
 ```bash
-cd safetrip_app
-python -m unittest discover -s tests -v
-python tools/evaluate.py
-python -m safetrip assess --trips data/trips_val.jsonl --graph data/geo/test_graph.geojson --out assess_val.jsonl
-python -m safetrip ask --questions data/qa_val.jsonl --out answers_val.jsonl
+cd safetrip_app/static/3d
+python tools/fetch_region.py --only bozzhyra tuzbair sherkala
 ```
 
-### Запуск модуля камеры дрона (`esp32_cam_usb`)
+Без них страница честно пишет «Нет данных региона», а плашка связи с пультом всё равно работает.
+
+### Что можно проверить
+
+| Утверждение | Как проверить | Статус |
+|---|---|---|
+| CLI `assess` и `ask` работают без сети и дают те же байты | Docker `--network none`, побайтовое сравнение с эталоном (`cmp -s`) | проверяется в CI на каждом коммите |
+| Сквозной контракт: вход → SOS → инцидент → миссия → ячейки → находка → пульт | `python scripts/e2e_platform.py` (7 шагов, без сети) | CI, 7/7 |
+| Официальный слой | `cd safetrip_app && python -m unittest discover -s tests` | 113 тестов, 1 пропускается без Node |
+| Корневой слой / модуль дрона | `python -m pytest -q` / `cd esp32_cam_usb && python -m pytest -q tests` | 11 / 45 |
+| Время ответа `ask` на CPU | `python tools/evaluate.py` | без модели: среднее 39 мс, P95 66 мс (N=96); с Gemma-3-270M Q4: среднее 1,2 с (N=11) |
+
+Выборка `val` сгенерирована для самопроверки и не является скрытым тестом жюри.
+
+### Чего мы не измеряли
+
+- **FPS на шлеме Meta Quest 2** — не измерено (шлем не подключался по ADB).
+- **Точность и задержка ESP32-CAM в полёте на 5 / 10 / 15 м** — не измерено; профиль камеры в расчёте ячеек это допущение, не полевая цифра.
+- **Захват камеры DJI через `scrcpy`** — не измерено.
+- **Казахский текст** — машинный перевод, нужна проверка носителем.
+- На дроне нет собственного GPS: положение находки — ячейка сетки облёта, а не координата.
+
+### Устройство репозитория
+
+| Папка | Что внутри |
+|---|---|
+| [`safetrip_app/`](safetrip_app/) | приложение: туристы, пульт 112, SOS, дрон, 3D/VR, локальная модель |
+| `esp32_cam_usb/` | модуль камеры дрона (YOLO11n), прошивка ESP32-CAM |
+| `models/` | 3D-печатные крепления DJI Mini 2 + ESP32-CAM |
+| корень (`safetrip/`, `data/`, `Dockerfile`, `tests/`) | эталонный CLI `safetrip assess/ask/serve` для проверки офлайн в Docker |
+| `scripts/` | `e2e_platform.py` (контракт), `demo_story.py` (сквозной прогон) |
+| `reports/`, `tasks/` | отчёты по проверкам и очередь задач |
+
+Подробности для разработчиков (слои данных, CLI, модуль камеры): [`docs/DEVELOPERS.md`](docs/DEVELOPERS.md).
+
+---
+
+## English
+
+**An offline-first safety platform for tourists in Mangystau, Kazakhstan.** A tourist plans a route and gets a risk assessment; in trouble they send an SOS that works without a network. A rescuer at the 112 console takes the call and launches a drone that searches for the person by description and logs the find to a map cell. The same grid and the same find appear in 3D/VR. It is not four separate demos but one chain carrying one incident.
+
+AI Hackathon 2026 (Aktau, Mangystau Hub) · track **SafeTrip Mangystau** · official submission: [`safetrip_app/`](safetrip_app/) · manifest: [`SUBMISSION.md`](SUBMISSION.md)
+
+### One system, four links
+
+| Link | What it does | What it takes and gives |
+|---|---|---|
+| **Tourist phone** | Route, 12 risk factors, assistant, SOS with location (queued if offline) | sends the call `uid`; shows the call's path: received → crew → drone searching → found → closed |
+| **112 console** | Incident cards (5 statuses), sweep plan of 16 / 44 / 172 / 716 cells, projector mode `?display=wall` | changes incident status, starts a mission; "Rescued" closes the incident and stops the drone |
+| **ESP32-CAM drone** | Searches for a person by description (YOLO11n + description check), writes the find with its cell id to `alerts.json` | the find reaches the console and 3D |
+| **3D / VR** | Mangystau terrain (three.js, WebXR) | the same server cells, pilot marks and the find live, plus a line on the VR panel |
+
+Honesty over spectacle: a cell position is labelled an estimate, not a coordinate. "Checked" does not mean "found". An offline colour match stays a candidate until a rescuer confirms it on site.
+
+### Run it in 3 minutes
+
+Python 3.11+ is the only requirement.
 
 ```bash
-cd esp32_cam_usb
-python person_finder.py --port COM9 --query "человек в черной футболке"
+git clone https://github.com/otarernazar-eng/raycast.git
+cd raycast/safetrip_app
+pip install -r requirements.txt
+SAFETRIP_DEMO=1 python main.py            # Windows PowerShell: $env:SAFETRIP_DEMO="1"; python main.py
 ```
+
+Open http://127.0.0.1:8000. Demo rescuer sign-in: shift code `1120`. The local model weights (308 MB, not in git) are only needed for the assistant's answers: `python tools/download_slm.py`. Everything else runs fully offline without them.
+
+### Jury walk-through (≈ 1.5 minutes)
+
+1. Open the console on the projector: `http://127.0.0.1:8000/?display=wall&role=rescuer`.
+2. Open the tourist app on a phone: `http://127.0.0.1:8000/`.
+3. In a third window run the end-to-end scenario:
+
+```bash
+python scripts/demo_story.py
+```
+
+It sends an SOS, assigns a crew, starts a drone mission, fills cells one by one and writes a find. The same events show on the phone, on the console, and via the "Sweep in 3D / VR" button on the mission card. **This is a flight simulation**, labelled as such in the script itself (`provider = DEMO-симуляция`); the API and file contracts are the same as on a real flight.
+
+### 3D / VR: terrain data
+
+The 3D scene needs open regional data (terrain, Sentinel-2 imagery, OSM roads, 30–80 MB). It is not in git; download it once while online:
+
+```bash
+cd safetrip_app/static/3d
+python tools/fetch_region.py --only bozzhyra tuzbair sherkala
+```
+
+Without it the page honestly says "No region data", while the console link badge still works.
+
+### What you can verify
+
+| Claim | How to check | Status |
+|---|---|---|
+| CLI `assess` and `ask` run offline and produce identical bytes | Docker `--network none`, byte-for-byte compare with the reference (`cmp -s`) | checked in CI on every commit |
+| End-to-end contract: sign-in → SOS → incident → mission → cells → find → console | `python scripts/e2e_platform.py` (7 steps, no network) | CI, 7/7 |
+| Official layer | `cd safetrip_app && python -m unittest discover -s tests` | 113 tests, 1 skipped without Node |
+| Root layer / drone module | `python -m pytest -q` / `cd esp32_cam_usb && python -m pytest -q tests` | 11 / 45 |
+| `ask` latency on CPU | `python tools/evaluate.py` | no model: mean 39 ms, P95 66 ms (N=96); with Gemma-3-270M Q4: mean 1.2 s (N=11) |
+
+The `val` set was generated for self-checking; it is not the jury's hidden test.
+
+### What we did not measure
+
+- **FPS on a Meta Quest 2 headset** — not measured (headset was not connected over ADB).
+- **ESP32-CAM accuracy and latency in flight at 5 / 10 / 15 m** — not measured; the camera profile in the cell planner is an assumption, not a field figure.
+- **DJI camera capture via `scrcpy`** — not measured.
+- **Kazakh text** — machine translation, needs a native-speaker check.
+- The drone has no onboard GPS: a find's position is a sweep-grid cell, not a coordinate.
+
+### Repository map
+
+| Folder | Contents |
+|---|---|
+| [`safetrip_app/`](safetrip_app/) | the app: tourists, 112 console, SOS, drone, 3D/VR, local model |
+| `esp32_cam_usb/` | drone camera module (YOLO11n), ESP32-CAM firmware |
+| `models/` | 3D-printed DJI Mini 2 + ESP32-CAM mounts |
+| root (`safetrip/`, `data/`, `Dockerfile`, `tests/`) | reference CLI `safetrip assess/ask/serve` for the offline Docker check |
+| `scripts/` | `e2e_platform.py` (contract), `demo_story.py` (end-to-end run) |
+| `reports/`, `tasks/` | verification reports and the task queue |
+
+Developer details (data layers, CLI, camera module): [`docs/DEVELOPERS.md`](docs/DEVELOPERS.md).

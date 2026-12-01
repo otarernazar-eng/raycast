@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 420" role="img" aria-labelledby="t d">
+  <title id="t">SafeTrip Mangystau</title>
+  <desc id="d">Один вызов — одна система: телефон туриста, пульт 112, дрон, 3D/VR. Офлайн, честные цифры.</desc>
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#06142A"/><stop offset=".62" stop-color="#0E2F52"/><stop offset="1" stop-color="#1B4C73"/></linearGradient>
+    <linearGradient id="s1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F1E7D6"/><stop offset="1" stop-color="#D9C7A6"/></linearGradient>
+    <linearGradient id="s2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#D9A56B"/><stop offset="1" stop-color="#B9784A"/></linearGradient>
+    <linearGradient id="s3" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#B5606A"/><stop offset="1" stop-color="#7C3E52"/></linearGradient>
+    <linearGradient id="s4" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3B2A4D"/><stop offset="1" stop-color="#1A1530"/></linearGradient>
+  </defs>
+  <rect width="1280" height="420" fill="url(#sky)"/>
+  <!-- звёзды ночной степи -->
+  <g fill="#E8F3FF" opacity=".75">
+    <circle cx="96" cy="48" r="1.4"/><circle cx="210" cy="92" r="1"/><circle cx="388" cy="40" r="1.2"/><circle cx="560" cy="76" r="1"/>
+    <circle cx="742" cy="38" r="1.5"/><circle cx="905" cy="84" r="1"/><circle cx="1090" cy="46" r="1.3"/><circle cx="1210" cy="104" r="1"/>
+    <circle cx="1160" cy="190" r="1"/><circle cx="640" cy="150" r="1"/>
+  </g>
+  <!-- слои Бозжыры: мел, охра, розовый, ночь -->
+  <g transform="translate(0 44)">
+  <path d="M0 330 L120 296 L214 316 L340 270 L470 300 L610 262 L760 304 L910 276 L1060 310 L1180 284 L1280 306 L1280 420 L0 420Z" fill="url(#s1)"/>
+  <path d="M0 356 L150 330 L290 350 L430 318 L590 346 L740 322 L900 352 L1050 330 L1170 348 L1280 334 L1280 420 L0 420Z" fill="url(#s2)"/>
+  <path d="M0 382 L170 364 L330 380 L520 358 L700 378 L880 360 L1060 380 L1280 362 L1280 420 L0 420Z" fill="url(#s3)"/>
+  <path d="M0 402 L240 392 L520 402 L800 390 L1040 402 L1280 394 L1280 420 L0 420Z" fill="url(#s4)"/>
+  </g>
+
+  <text x="64" y="46" font-family="Consolas,Menlo,'DejaVu Sans Mono',monospace" font-size="15" letter-spacing="1.6" fill="#5CE1E6">● AI HACKATHON 2026 // AKTAU · SAFETRIP MANGYSTAU</text>
+  <text x="60" y="158" font-family="'Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="112" font-weight="800" letter-spacing="-3" fill="#FFFFFF">SafeTrip</text>
+  <text x="64" y="202" font-family="'Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="30" font-weight="500" fill="#F1E7D6">Mangystau — одна система от SOS до находки</text>
+  <text x="64" y="236" font-family="'Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="19" fill="#9FB8D0">офлайн · честные оценки · проверено в CI: Docker без сети + сквозной E2E</text>
+
+  <!-- четыре звена одной системы -->
+  <g font-family="'Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="16" font-weight="600" fill="#0B2540">
+    <line x1="150" y1="272" x2="650" y2="272" stroke="#5CE1E6" stroke-width="2" stroke-dasharray="2 7" stroke-linecap="round" opacity=".8"/>
+    <g><circle cx="150" cy="272" r="9" fill="#5CE1E6"/><text x="150" y="302" text-anchor="middle" fill="#F1E7D6" font-size="15" font-weight="500">телефон</text></g>
+    <g><circle cx="317" cy="272" r="9" fill="#5CE1E6"/><text x="317" y="302" text-anchor="middle" fill="#F1E7D6" font-size="15" font-weight="500">пульт 112</text></g>
+    <g><circle cx="484" cy="272" r="9" fill="#5CE1E6"/><text x="484" y="302" text-anchor="middle" fill="#F1E7D6" font-size="15" font-weight="500">дрон</text></g>
+    <g><circle cx="650" cy="272" r="9" fill="#5CE1E6"/><text x="650" y="302" text-anchor="middle" fill="#F1E7D6" font-size="15" font-weight="500">3D / VR</text></g>
+  </g>
+
+  <!-- команда прогона -->
+  <g transform="translate(790 96)">
+    <rect x="8" y="8" width="430" height="58" rx="12" fill="#5CE1E6" opacity=".35"/>
+    <rect width="430" height="58" rx="12" fill="#FFF8EA"/>
+    <text x="22" y="36" font-family="Consolas,Menlo,'DejaVu Sans Mono',monospace" font-size="19" font-weight="700" fill="#0B2540">$ python scripts/demo_story.py</text>
+    <text x="22" y="86" font-family="Consolas,Menlo,'DejaVu Sans Mono',monospace" font-size="13" fill="#9FB8D0">SOS → пульт → облёт ячеек → находка → «Найден»</text>
+  </g>
+</svg>
