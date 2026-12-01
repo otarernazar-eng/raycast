@@ -1,0 +1,50 @@
+[
+  {
+    "id": "bozzhyra",
+    "name_kk": "Бозжыра",
+    "name_ru": "Бозжыра",
+    "name_en": "Bozzhyra",
+    "lat": 43.4326,
+    "lon": 54.0768,
+    "radius_km": 7,
+    "bbox": [
+      53.99020787529503,
+      43.3692745069658,
+      54.16339212470497,
+      43.4959254930342
+    ],
+    "coord_source": "places_override.json"
+  },
+  {
+    "id": "tuzbair",
+    "name_kk": "Тұзбайыр",
+    "name_ru": "Тузбаир",
+    "name_en": "Tuzbair",
+    "lat": 44.0511,
+    "lon": 53.2121,
+    "radius_km": 8,
+    "bbox": [
+      53.11210988341378,
+      43.97872800796092,
+      53.31209011658622,
+      44.12347199203908
+    ],
+    "coord_source": "places_override.json"
+  },
+  {
+    "id": "sherkala",
+    "name_kk": "Шерқала",
+    "name_ru": "Шеркала",
+    "name_en": "Sherkala",
+    "lat": 44.25639,
+    "lon": 52.00611,
+    "radius_km": 4,
+    "bbox": [
+      51.95594072175867,
+      44.22020400398046,
+      52.05627927824133,
+      44.29257599601954
+    ],
+    "coord_source": "places_override.json"
+  }
+]
