@@ -35,7 +35,7 @@ docker run --rm --network none -v "$(pwd)/out:/app/out" safetrip ask --questions
 
 ### 3. Тесты и метрики валидации
 ```bash
-python -m unittest discover -s tests -v   # 105 тестов (27 в test_spec.py + 78 в test_platform.py): OK
+python -m unittest discover -s tests -v   # 141 тест (40 в test_spec.py + 90 в test_platform.py + 11 в test_weather.py): OK (skipped=1 без весов Gemma)
 python tools/evaluate.py
 ```
 Метрики посчитаны на `val`, который сгенерировала команда для самопроверки; это не скрытый тест жюри.
@@ -58,6 +58,7 @@ python main.py
 - [x] Код и модули (`safetrip/`, `main.py`, `web/index.html`, `static/3d/`, `static/shared/`)
 - [x] `Makefile`, `Dockerfile`, `pyproject.toml`, `requirements.txt`, `requirements-neon.txt`
 - [x] `README.md` и `SUBMISSION.md`
+- [x] Сторонние компоненты, данные и ИИ-инструменты (п. 5.4.5): [`docs/THIRD_PARTY.md`](../docs/THIRD_PARTY.md)
 - [x] `data/kb/places.jsonl` (106 объектов Мангистау с источниками и датами)
 - [x] `data/geo/roads.geojson` и геослои (`sor`, `coverage`, `cliffs`, `restricted`) + `test_graph.geojson`
 - [x] `data/mitigations.csv` (13 мер на 3 языках ко всем 12 факторам)
