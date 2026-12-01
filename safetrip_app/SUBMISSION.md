@@ -2,6 +2,7 @@
 
 - **Задача**: SafeTrip Mangystau — офлайн-помощник туриста, пульт 112, поиск дроном и 3D/VR-макет (AI Hackathon 2026, Актау)
 - **Репозиторий**: https://github.com/otarernazar-eng/raycast
+- **Живое демо** (Render, бесплатный тариф; первая загрузка до минуты): https://safetrip-mangystau.onrender.com — код смены 112: `1120`; хостинг собирается из `render.yaml` + `safetrip_app/space/Dockerfile.render`, без модели Gemma (режим базы знаний), полёт дрона — симуляция
 - **Статус**: ОФИЦИАЛЬНАЯ СДАЧА (корневой слой репозитория оставлен как вспомогательный эталон, см. корневой `SUBMISSION.md`)
 - **Базовый коммит кода и CI-проверки**: `c7eeaf9b569d97f2d1abfc951ca1906089044aa9` (CI Docker `--network none`: `2df9dbb846211b0a6035b914ba1638d83838b5dd`)
 - **Дата сборки пакета**: `2026-12-01`
