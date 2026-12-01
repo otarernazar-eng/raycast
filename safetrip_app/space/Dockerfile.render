@@ -5,7 +5,8 @@ FROM python:3.11-slim
 ENV PYTHONUNBUFFERED=1 PYTHONDONTWRITEBYTECODE=1 \
     SAFETRIP_HOST=0.0.0.0 \
     SAFETRIP_DATA_DIR=/app/safetrip_app/data \
-    MALLOC_ARENA_MAX=2
+    MALLOC_ARENA_MAX=2 \
+    SAFETRIP_HOSTED_DEMO=1
 
 WORKDIR /app/safetrip_app
 COPY requirements.txt .

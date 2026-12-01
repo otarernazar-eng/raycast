@@ -315,7 +315,10 @@ def api_ask(f: AskForm) -> Dict[str, Any]:
 
 @app.get("/api/slm/status")
 def api_slm_status() -> Dict[str, Any]:
-    return get_local_slm().status()
+    st = dict(get_local_slm().status())
+    # Cloud demo (Render, 512 MB) cannot hold the 308 MB model; say so instead of looking like there is no local AI.
+    st["hosted_demo"] = os.environ.get("SAFETRIP_HOSTED_DEMO") == "1"
+    return st
 
 
 @app.get("/api/source")

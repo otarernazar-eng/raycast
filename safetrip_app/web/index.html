@@ -2088,7 +2088,8 @@ async function updateSlmStatus() {
     if ($("slmTitle") && s.name) $("slmTitle").textContent = `🧠 ${s.name}`;
     if ($("slmSub")) {
       const ST = { ru: ["в памяти", "готов офлайн", "веса не загружены — ответы из базы знаний"], kk: ["жадта", "офлайн дайын", "салмақ жүктелмеген — жауаптар білім базасынан"], en: ["in memory", "ready offline", "weights not loaded — answers come from the knowledge base"] }[lang];
-      const stateTxt = s.loaded ? ST[0] : (s.available ? ST[1] : ST[2]);
+      const HOSTED = { ru: "облачное демо: 512 МБ памяти не вмещают модель, ответы из базы знаний. Локальная Gemma работает на устройстве в офлайн-пакете и на ноутбуке, без интернета", kk: "бұлттағы демо: 512 МБ жад модельді сыйғызбайды, жауаптар білім базасынан. Жергілікті Gemma офлайн-пакетте және ноутбукта интернетсіз жұмыс істейді", en: "cloud demo: 512 MB of memory cannot hold the model, answers come from the knowledge base. The local Gemma runs on-device in the offline package and on the laptop, without internet" }[lang];
+      const stateTxt = s.loaded ? ST[0] : (s.available ? ST[1] : (s.hosted_demo ? HOSTED : ST[2]));
       $("slmSub").textContent = s.available ? `${T("slm_sub")} · ${s.size_mb || 328} МБ · ${stateTxt}` : stateTxt;
       if (!s.available && USE_SLM) { USE_SLM = false; $("slmToggle").textContent = T("slm_off"); $("slmToggle").classList.remove("on"); }
     }
