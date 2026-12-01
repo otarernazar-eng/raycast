@@ -1296,9 +1296,21 @@ main().catch((e) => { console.error(e); showMsg(`<h3>Ошибка</h3><pre>${Str
 // ?q=light|full — фиксированный режим; по умолчанию auto. В VR цель 72 fps (13.9 мс), на ПК — 50.
 const QP = new URLSearchParams(location.search).get('q') || 'auto', perf = { ema: 16, t: 0, q: 1 };
 const fpsBadge = new URLSearchParams(location.search).has('fps') ? Object.assign(document.body.appendChild(document.createElement('div')), { style: 'position:fixed;right:8px;bottom:40px;z-index:99;font:12px monospace;background:#000a;color:#fff;padding:3px 6px;border-radius:4px' }) : null;
+// ?fps в шлеме: DOM-плашку в VR не видно, поэтому та же строка — табличкой у края поля зрения (для замера T09 на Quest)
+const fpsVR = fpsBadge ? canvasPanel(0.2, 0.045, 512) : null;
+if (fpsVR) { fpsVR.mesh.position.set(0.16, -0.14, -0.7); fpsVR.mesh.visible = false; camera.add(fpsVR.mesh); }
+let fpsT = 0;
 function stepPerf(ms) {
   perf.ema += (ms - perf.ema) * 0.05;
-  if (fpsBadge) fpsBadge.textContent = `${(1000 / perf.ema).toFixed(0)} fps · видимость ${Math.round(perf.q * 100)}%`;
+  if (fpsBadge && performance.now() - fpsT > 500) {
+    fpsT = performance.now();
+    const line = `${(1000 / perf.ema).toFixed(0)} fps · видимость ${Math.round(perf.q * 100)}%`;
+    fpsBadge.textContent = line;
+    fpsVR.mesh.visible = renderer.xr.isPresenting;
+    if (fpsVR.mesh.visible) { const { cv, tex } = fpsVR, cx = cv.getContext('2d'); cx.clearRect(0, 0, cv.width, cv.height);
+      cx.fillStyle = 'rgba(0,0,0,.65)'; cx.fillRect(0, 0, cv.width, cv.height); cx.fillStyle = '#fff'; cx.font = '600 56px monospace';
+      cx.textBaseline = 'middle'; cx.fillText(line, 16, cv.height / 2); tex.needsUpdate = true; }
+  }
   if (!S.stand) return;
   if (QP === 'light') perf.q = 0.5; else if (QP === 'full') perf.q = 1;
   else if (performance.now() - perf.t > 2000) {
