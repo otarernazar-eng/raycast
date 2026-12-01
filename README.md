@@ -81,7 +81,7 @@ python tools/fetch_region.py --only bozzhyra tuzbair sherkala
 
 ### Чего мы не измеряли
 
-- **FPS на шлеме Meta Quest 2** — не измерено (шлем не подключался по ADB).
+- **FPS на шлеме Meta Quest 3** — не измерено (шлем не подключался по ADB).
 - **Точность и задержка ESP32-CAM в полёте на 5 / 10 / 15 м** — не измерено; профиль камеры в расчёте ячеек это допущение, не полевая цифра.
 - **Захват камеры DJI через `scrcpy`** — не измерено.
 - **Казахский текст** — машинный перевод, нужна проверка носителем.
@@ -174,7 +174,7 @@ The `val` set was generated for self-checking; it is not the jury's hidden test.
 
 ### What we did not measure
 
-- **FPS on a Meta Quest 2 headset** — not measured (headset was not connected over ADB).
+- **FPS on a Meta Quest 3 headset** — not measured (headset was not connected over ADB).
 - **ESP32-CAM accuracy and latency in flight at 5 / 10 / 15 m** — not measured; the camera profile in the cell planner is an assumption, not a field figure.
 - **DJI camera capture via `scrcpy`** — not measured.
 - **Kazakh text** — machine translation, needs a native-speaker check.
